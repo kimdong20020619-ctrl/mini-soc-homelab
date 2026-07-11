@@ -1,0 +1,15 @@
+# MITRE ATT&CK 매핑
+
+> 홈랩에서 재현·탐지한 기법 요약. `탐지` 열은 실제 Wazuh 알림 확인 후 ✅ 표기.
+
+| 시나리오 | Tactic | Technique | 탐지 | 완화 |
+|---------|--------|:---:|:---:|------|
+| SSH 브루트포스 | Credential Access | T1110 | ⬜ | fail2ban·키 인증 |
+| PowerShell 실행 | Execution | T1059.001 | ⬜ | PS 로깅·AMSI |
+| 스케줄 작업 | Persistence | T1053.005 | ⬜ | 작업 감사 |
+| 파일 삭제 | Defense Evasion | T1070.004 | ⬜ | 원격 로그·FIM |
+| 도구 반입 | Command and Control | T1105 | ⬜ | 이그레스 필터 |
+
+## 참고
+- [MITRE ATT&CK](https://attack.mitre.org/)
+- 각 기법 상세: `detections/` 폴더

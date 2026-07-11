@@ -1,0 +1,16 @@
+# 대용량/민감 산출물은 커밋 금지
+*.pcap
+*.evtx
+*.log
+vm/
+*.vdi
+*.ova
+
+# OS / IDE
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+
+# 스크린샷은 필요한 것만 명시적으로 추가
+screenshots/*.tmp
