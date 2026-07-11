@@ -45,6 +45,13 @@ VirtualBox · Ubuntu 22.04 · Windows 10 · **Wazuh 4.x** · Sysmon · Atomic Re
 | 4 | 파일 삭제(흔적 제거) | T1070.004 | `detections/T1070.004-file-deletion.md` |
 | 5 | 도구 반입 | T1105 | `detections/T1105-ingress-tool.md` |
 
+## 설계 노트
+
+- **왜 Wazuh**: 무료 오픈소스 SIEM으로 인덱서·대시보드·룰 엔진을 한 번에 실습할 수 있어 관제 실무와 가깝다.
+- **왜 Atomic Red Team**: 익스플로잇을 직접 짜지 않고 MITRE ATT&CK에 매핑된 **표준 테스트**로 탐지를 검증한다(방어 중심).
+- **왜 Host-Only 격리망**: 시뮬레이션이 외부로 나가지 않게 격리한다.
+- **한계**: Wazuh 올인원은 RAM 요구가 커(4GB+) 저사양 호스트에서는 구동이 어렵다 → `homelab-soc-setup` 참조.
+
 ## 구조
 ```
 docs/          설치·설정 절차
