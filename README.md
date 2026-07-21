@@ -4,6 +4,7 @@
 공격 기법을 재현한 뒤 **탐지 룰 작성 → MITRE ATT&CK 매핑**까지 수행하는 방어(Detection Engineering) 프로젝트.
 
 > ⚠️ **격리 홈랩 전용.** 외부·타인 시스템 대상 실행 금지. 방어(탐지) 목적의 프로젝트다.
+> 🔧 **인프라 자동 구축**은 짝 레포 [`homelab-soc-setup`](https://github.com/kimdong20020619-ctrl/homelab-soc-setup)(VM 생성+Wazuh 설치 IaC). 이 레포는 **탐지 룰·시나리오 콘텐츠** 담당 — 둘은 중복이 아니라 인프라/콘텐츠 분리다.
 
 ## 목표
 
