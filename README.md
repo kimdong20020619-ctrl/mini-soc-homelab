@@ -4,7 +4,7 @@
 공격 기법을 재현한 뒤 **탐지 룰 작성 → MITRE ATT&CK 매핑**까지 수행하는 방어(Detection Engineering) 프로젝트.
 
 > ⚠️ **격리 홈랩 전용.** 외부·타인 시스템 대상 실행 금지. 방어(탐지) 목적의 프로젝트다.
-> 🔧 **인프라 자동 구축**은 짝 레포 [`homelab-soc-setup`](https://github.com/kimdong20020619-ctrl/homelab-soc-setup)(VM 생성+Wazuh 설치 IaC). 이 레포는 **탐지 룰·시나리오 콘텐츠** 담당 — 둘은 중복이 아니라 인프라/콘텐츠 분리다.
+> 🔧 **인프라 구축 기록**은 [`docs/02-stage1-log.md`](docs/02-stage1-log.md) (VirtualBox VM 생성·Ubuntu 설치·Wazuh 설치·에이전트 등록, 트러블슈팅 포함).
 
 ## 목표
 
@@ -26,9 +26,10 @@ VirtualBox · Ubuntu 22.04 · Windows 10 · **Wazuh 4.x** · Sysmon · Atomic Re
 
 ## 진행 상태 (체크리스트)
 
-- [ ] 네트워크 구성 → `docs/01-setup.md`
-- [ ] Wazuh 서버 설치
-- [ ] 에이전트(Ubuntu·Windows) 등록
+- [x] 네트워크 구성 → `docs/01-setup.md` (2026-11-28)
+- [x] Wazuh 서버 설치 — 4.14.11 All-in-One (2026-11-28)
+- [x] Windows 에이전트 등록 — 호스트 노트북(Windows 11) Active, 로그온 실패(4625) 알림 확인 (2026-11-28)
+- [ ] 에이전트(Ubuntu 타깃·Windows 10 타깃 VM) 등록
 - [ ] Sysmon 연동
 - [ ] Atomic Red Team 설치
 - [ ] 탐지 시나리오 5개 → `detections/`
@@ -56,7 +57,7 @@ AWS **CloudTrail·GuardDuty**를 Wazuh로 수집해 **클라우드+온프렘 통
 - **왜 Wazuh**: 무료 오픈소스 SIEM으로 인덱서·대시보드·룰 엔진을 한 번에 실습할 수 있어 관제 실무와 가깝다.
 - **왜 Atomic Red Team**: 익스플로잇을 직접 짜지 않고 MITRE ATT&CK에 매핑된 **표준 테스트**로 탐지를 검증한다(방어 중심).
 - **왜 Host-Only 격리망**: 시뮬레이션이 외부로 나가지 않게 격리한다.
-- **한계**: Wazuh 올인원은 RAM 요구가 커(4GB+) 저사양 호스트에서는 구동이 어렵다 → `homelab-soc-setup` 참조.
+- **한계**: Wazuh 올인원은 RAM 요구가 커 저사양 호스트에서는 구동이 어렵다. 2026-07 RAM 8GB 노트북에서 막혔고, 2026-11 RAM 32GB 노트북에서 서버 VM 8GB로 구동했다.
 
 ## 구조
 ```
@@ -71,7 +72,7 @@ mitre-mapping.md
 > `systemctl restart wazuh-manager`. 실제 로그 필드를 보며 튜닝한다.
 
 ## 배운 점 / 트러블슈팅
-(홈랩 진행하며 작성)
+1단계(서버·에이전트) 기록과 트러블슈팅은 [`docs/02-stage1-log.md`](docs/02-stage1-log.md).
 
 ## 참고
 [Wazuh 문서](https://documentation.wazuh.com/current/) · [Atomic Red Team](https://www.atomicredteam.io/) · [MITRE ATT&CK](https://attack.mitre.org/)

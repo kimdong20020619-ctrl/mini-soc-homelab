@@ -14,3 +14,8 @@ Desktop.ini
 
 # 스크린샷은 필요한 것만 명시적으로 추가
 screenshots/*.tmp
+
+# Wazuh 설치 산출물(비밀번호 포함)·설치 이미지
+*.iso
+*.msi
+wazuh-install-files.tar
