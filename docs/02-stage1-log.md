@@ -59,7 +59,8 @@
 - [x] 에이전트 `ossec.conf`에 `Microsoft-Windows-Sysmon/Operational` eventchannel 추가(수정 전 백업) → `WazuhSvc` 재시작
 - [x] 수집 확인: `data.win.system.channel:"Microsoft-Windows-Sysmon/Operational"` → 257 hits(1시간), 기본 룰 92201·92029·92213 알림 발생 ![sysmon](../screenshots/03-sysmon-ingest.png)
   - 92213(level 15) "Executable file dropped in folder commonly used by malware" — 설치 작업 중 발생, 오탐 추정이나 원인 미확인
-- [x] 탐지 시나리오 2개 → `detections/T1059.001-powershell.md`, `detections/T1053.005-scheduled-task.md`
+- [x] 탐지 시나리오 3개 → `detections/T1059.001-powershell.md`, `detections/T1053.005-scheduled-task.md`, `detections/T1110-ssh-bruteforce.md`, `detections/T1105-ingress-tool.md`
+  - T1105는 룰을 3차까지 튜닝(미탐 2회·오탐 1회 → 2/2 탐지). Sysmon 원본 이벤트를 관리자 권한으로 내보내 명령줄 형식을 확인
 - 트러블슈팅
   - 서버 VM이 부팅 중 `Loading essential drivers`에서 약 10분 멈춤 → `VBoxManage controlvm wazuh-server reset`으로 재시작해 해결(원인 미확인)
   - 커스텀 룰 저장 후 탐지가 안 됨 → 매니저가 재시작되지 않았음(`wazuh-analysisd` 시작 시각이 부팅 시각 그대로) → 대시보드에서 재시작 후 반영
