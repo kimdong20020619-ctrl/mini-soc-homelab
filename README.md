@@ -47,11 +47,6 @@ VirtualBox · Ubuntu 22.04 · Windows 10 · **Wazuh 4.x** · Sysmon · Atomic Re
 | 4 | 파일 삭제(흔적 제거) | T1070.004 | `detections/T1070.004-file-deletion.md` |
 | 5 | 도구 반입 | T1105 | `detections/T1105-ingress-tool.md` |
 
-## ☁️ 클라우드 확장 (AWS)
-
-AWS **CloudTrail·GuardDuty**를 Wazuh로 수집해 **클라우드+온프렘 통합 SOC**로 확장 → `docs/03-aws-integration.md`.
-탐지 예: 루트 로그인(T1078)·S3 공개·IAM 변경·GuardDuty findings. (AWS Free Tier 실습)
-
 ## 설계 노트
 
 - **왜 Wazuh**: 무료 오픈소스 SIEM으로 인덱서·대시보드·룰 엔진을 한 번에 실습할 수 있어 관제 실무와 가깝다.
