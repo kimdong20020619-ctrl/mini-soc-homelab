@@ -30,9 +30,9 @@ VirtualBox · Ubuntu 22.04 · Windows 10 · **Wazuh 4.x** · Sysmon · Atomic Re
 - [x] Wazuh 서버 설치 — 4.14.11 All-in-One (2026-11-28)
 - [x] Windows 에이전트 등록 — 호스트 노트북(Windows 11) Active, 로그온 실패(4625) 알림 확인 (2026-11-28)
 - [ ] 에이전트(Ubuntu 타깃·Windows 10 타깃 VM) 등록
-- [ ] Sysmon 연동
+- [x] Sysmon 연동 — Sysmon 15.22 + SwiftOnSecurity 설정, 노트북 에이전트 수집 확인 (2026-11-29)
 - [ ] Atomic Red Team 설치
-- [ ] 탐지 시나리오 5개 → `detections/`
+- [ ] 탐지 시나리오 5개 → `detections/` (2/5: T1059.001 기본 룰 92057, T1053.005 커스텀 룰 100102 — 2026-11-29, 호스트에서 무해한 명령으로 재현)
 - [ ] MITRE 매핑 → `mitre-mapping.md`
 
 > 상세 구축 절차는 `docs/01-setup.md`. 각 탐지 결과·스크린샷은 홈랩 실행 후 `detections/`에 채운다.
