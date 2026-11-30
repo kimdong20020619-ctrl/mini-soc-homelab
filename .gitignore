@@ -19,3 +19,8 @@ screenshots/*.tmp
 *.iso
 *.msi
 wazuh-install-files.tar
+
+# OPNsense 이미지·설정 백업(비밀번호 해시 포함)
+*.bz2
+*.xml.bak
+config-*.xml
