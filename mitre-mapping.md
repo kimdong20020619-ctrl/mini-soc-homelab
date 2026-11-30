@@ -7,7 +7,7 @@
 | SSH 브루트포스 | Credential Access | T1110 | ✅ 기본 룰 5710·5712 | fail2ban·키 인증 |
 | PowerShell 실행 | Execution | T1059.001 | ✅ 기본 룰 92057 | PS 로깅·AMSI |
 | 스케줄 작업 | Persistence | T1053.005 | ✅ 커스텀 룰 100102 | 작업 감사 |
-| 파일 삭제 | Defense Evasion | T1070.004 | ⬜ | 원격 로그·FIM |
+| 파일 삭제 | Defense Evasion | T1070.004 | ✅ FIM 기본 룰 553 | 원격 로그·FIM |
 | 도구 반입 | Command and Control | T1105 | ✅ 커스텀 룰 100103 (3차 튜닝) | 이그레스 필터 |
 
 ## 참고

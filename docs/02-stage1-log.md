@@ -66,6 +66,10 @@
   - 커스텀 룰 저장 후 탐지가 안 됨 → 매니저가 재시작되지 않았음(`wazuh-analysisd` 시작 시각이 부팅 시각 그대로) → 대시보드에서 재시작 후 반영
   - VM 사용자 비밀번호 분실로 `sudo` 불가 → 룰 편집·재시작은 대시보드로 수행. 비밀번호 복구(GRUB 복구 모드)는 보류
 
+### 2026-11-30
+- [x] T1070.004 → `detections/T1070.004-file-deletion.md`: 에이전트 FIM에 시험 폴더 실시간 감시 추가(ossec.conf 백업 후 수정), 가짜 기록 파일 생성(554)·삭제(553 level 7) 탐지 확인 — 탐지 시나리오 5/5
+  - 발견: 기본 FIM 설정이 `.log`·`.evtx`를 제외 → 로그 파일 삭제는 이 설정으로 못 잡음(한계로 기록)
+
 ## 다음 (2단계)
 - Sysmon 연동, Windows 10 타깃 VM + Atomic Red Team, Ubuntu 타깃 VM(auditd), 탐지 시나리오 5개
 - 운영 메모: 노트북 재시작 시 VM도 꺼짐 → `VBoxManage startvm wazuh-server --type headless`

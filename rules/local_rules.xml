@@ -44,7 +44,11 @@
     <mitre><id>T1105</id></mitre>
   </rule>
 
-  <!-- T1070.004 파일 삭제 (Sysmon EventID 23/26 FileDelete) -->
+  <!-- T1070.004 파일 삭제 (Sysmon EventID 23/26 FileDelete)
+       2026-11-30: 서버에 적용하지 않음. SwiftOnSecurity 설정에 FileDelete 이벤트가 없고,
+       에이전트 FIM(syscheck) 기본 룰 553 "File deleted"로 탐지함 → detections/T1070.004-file-deletion.md -->
+
+  <!-- 미적용 초안 (Sysmon FileDelete 설정 추가 시 사용) -->
   <rule id="100104" level="8">
     <if_group>sysmon</if_group>
     <field name="win.system.eventID">^(23|26)$</field>

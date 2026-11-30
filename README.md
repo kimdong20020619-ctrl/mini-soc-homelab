@@ -32,8 +32,8 @@ VirtualBox · Ubuntu 22.04 · Windows 10 · **Wazuh 4.x** · Sysmon · Atomic Re
 - [ ] 에이전트(Ubuntu 타깃·Windows 10 타깃 VM) 등록
 - [x] Sysmon 연동 — Sysmon 15.22 + SwiftOnSecurity 설정, 노트북 에이전트 수집 확인 (2026-11-29)
 - [ ] Atomic Red Team 설치
-- [ ] 탐지 시나리오 5개 → `detections/` (4/5: T1059.001 기본 룰 92057, T1053.005 커스텀 룰 100102, T1110 기본 룰 5712, T1105 커스텀 룰 100103 — 2026-11-29, 무해한 명령으로 재현. 남은 것: T1070.004)
-- [ ] MITRE 매핑 → `mitre-mapping.md`
+- [x] 탐지 시나리오 5개 → `detections/` (T1059.001 기본 룰 92057, T1053.005 커스텀 룰 100102, T1110 기본 룰 5712, T1105 커스텀 룰 100103 — 2026-11-29 / T1070.004 FIM 기본 룰 553 — 2026-11-30, 무해한 명령으로 재현. Atomic Red Team 재검증은 다음 단계)
+- [x] MITRE 매핑 → `mitre-mapping.md` (5/5)
 
 > 상세 구축 절차는 `docs/01-setup.md`. 각 탐지 결과·스크린샷은 홈랩 실행 후 `detections/`에 채운다.
 
