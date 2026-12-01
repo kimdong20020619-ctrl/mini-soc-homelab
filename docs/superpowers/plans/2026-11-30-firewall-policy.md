@@ -39,25 +39,25 @@
 - [x] 확인: `VBoxManage showvminfo <vm> --machinereadable | grep -E 'nic[1-3]|memory|cpus'` 값이 위와 같음.
 
 ### Task 3: OPNsense 설치·인터페이스
-- [ ] 콘솔(`keyboardputscancode`/`screenshotpng`)로 설치. root 비밀번호 화면에서 **멈추고 사용자가 입력**.
-- [ ] 콘솔 메뉴 1 인터페이스 할당: WAN=vtnet0/em0(NIC1), LAN=NIC2, OPT1=NIC3. 메뉴 2: LAN 192.168.56.2/24, 게이트웨이 없음, **LAN DHCP 서버 끔**, GUI HTTPS. OPT1은 GUI에서 활성화·10.10.10.1/24.
-- [ ] 확인: 노트북 `Test-NetConnection 192.168.56.2 -Port 443` → True, 브라우저 로그인 화면 표시. 확인: VirtualBox DHCP 임대 목록에 새 충돌 없음.
+- [x] 콘솔(`keyboardputscancode`/`screenshotpng`)로 설치. root 비밀번호 화면에서 **멈추고 사용자가 입력**.
+- [x] 콘솔 메뉴 1 인터페이스 할당: WAN=vtnet0/em0(NIC1), LAN=NIC2, OPT1=NIC3. 메뉴 2: LAN 192.168.56.2/24, 게이트웨이 없음, **LAN DHCP 서버 끔**, GUI HTTPS. OPT1은 GUI에서 활성화·10.10.10.1/24.
+- [x] 확인: 노트북 `Test-NetConnection 192.168.56.2 -Port 443` → True, 브라우저 로그인 화면 표시. 확인: VirtualBox DHCP 임대 목록에 새 충돌 없음.
 
 ### Task 4: target-web 설치
-- [ ] Ubuntu 설치(주소 10.10.10.20/24, 게이트웨이 10.10.10.1, DNS 10.10.10.1, OpenSSH 설치). 사용자 비밀번호는 **사용자 입력**. 노트북 공개키(`~\.ssh\homelab_ed25519.pub`)를 authorized_keys에 등록.
-- [ ] 이 시점 OPT1 규칙 임시 허용(설치 중 패키지 받기) → Task 6에서 정책으로 교체.
-- [ ] `nginx` 설치. 확인: target에서 `curl -s localhost | grep -c nginx` ≥ 1.
+- [x] Ubuntu 설치(주소 10.10.10.20/24, 게이트웨이 10.10.10.1, DNS 10.10.10.1, OpenSSH 설치). 사용자 비밀번호는 **사용자 입력**. 노트북 공개키(`~\.ssh\homelab_ed25519.pub`)를 authorized_keys에 등록.
+- [x] 이 시점 OPT1 규칙 임시 허용(설치 중 패키지 받기) → Task 6에서 정책으로 교체.
+- [x] `nginx` 설치. 확인: target에서 `curl -s localhost | grep -c nginx` ≥ 1.
 
 ### Task 5: 노트북 정적 경로
-- [ ] 관리자 권한(UAC): `route -p add 10.10.10.0 mask 255.255.255.0 192.168.56.2`.
-- [ ] 확인: `route print 10.10.10.*`에 1줄, 기본 경로(0.0.0.0) 변화 없음(전·후 비교). `ping 10.10.10.1` 응답.
+- [x] 관리자 권한(UAC): `route -p add 10.10.10.0 mask 255.255.255.0 192.168.56.2`.
+- [x] 확인: `route print 10.10.10.*`에 1줄, 기본 경로(0.0.0.0) 변화 없음(전·후 비교). `ping 10.10.10.1` 응답.
 - [ ] 제거 명령 `route delete 10.10.10.0`을 `docs/03-firewall-setup.md`에 기록.
 
 ### Task 6: 정책 8개 적용
 **Files:** Create `firewall/policy.md`
-- [ ] spec §6 표를 규칙 번호·인터페이스·출발·목적지·포트·동작·로그·근거 열로 `firewall/policy.md`에 확정(별칭: `MGMT_PC`=192.168.56.1, `TARGET_WEB`=10.10.10.20, `WEB_OUT`=53,80,443).
-- [ ] GUI에 적용(사용자가 로그인 → AI가 Playwright로 조작, 또는 단계 안내). 차단 규칙 전부 "Log" 켬. 정책 1 확인 후 anti-lockout 끔.
-- [ ] 확인: Firewall → Rules 화면 스크린샷, 규칙 수 = 문서 규칙 수.
+- [x] spec §6 표를 규칙 번호·인터페이스·출발·목적지·포트·동작·로그·근거 열로 `firewall/policy.md`에 확정(별칭: `MGMT_PC`=192.168.56.1, `TARGET_WEB`=10.10.10.20, `WEB_OUT`=53,80,443).
+- [x] GUI에 적용(사용자가 로그인 → AI가 Playwright로 조작, 또는 단계 안내). 차단 규칙 전부 "Log" 켬. 정책 1 확인 후 anti-lockout 끔.
+- [x] 확인: Firewall → Rules 화면 스크린샷, 규칙 수 = 문서 규칙 수.
 
 ### Task 7: 시험 + Wazuh 연동
 **Files:** Create `firewall/tests.md`
@@ -91,3 +91,8 @@
 - 남은 Task 3: 웹 GUI 로그인 후 root 비밀번호 변경(사용자), OPT1 활성화 10.10.10.1/24. → 둘 다 사용자 완료. CORP 임시 Pass 규칙 추가(사용자). target-web 설치기 미러 시험 통과(kr.archive.ubuntu.com) = OPT1·임시 규칙 동작 확인.
 - 트러블슈팅: target-web 설치 화면 렉. VBox.log `HM: VT-x is not available → fall back to NEM` — Windows VBS(메모리 무결성)·Hyper-V가 VT-x 점유. Hyper-V 끄기는 WSL·Docker(캡스톤) 영향으로 보류. Ruling: 설치 동안 target-web 1 vCPU·1GB → 2 vCPU·2GB(사용자 선택), 설치 재시작. 설치 후 1GB 복귀 여부는 사용감 보고 결정.
 - 2 vCPU로 바꾸자 initramfs `Loading essential drivers`에서 정지(VBox.log 1:09 이후 무기록). 1 vCPU·2GB로 되돌리자 정상 부팅 → NEM 모드에서는 vCPU 1개 유지. Ruling: target-web 최종 1 vCPU·2GB.
+- Task 4 확인: 사용자 `dongwoo`, 키 접속(BatchMode) 성공, nginx active, `curl localhost | grep -c nginx` = 6, 노트북→http://10.10.10.20 응답.
+- Task 5 확인: `route -p add` 후 `route print`에 10.10.10.0/24 1줄 추가, 기본 경로 0.0.0.0 → 172.121.0.1 변화 없음. ping 10.10.10.1·.20 응답.
+- Task 6: 정책 `firewall/policy.md`. GUI 적용은 사용자(Playwright는 자체서명 인증서로 접속 거부, Chrome 확장 미연결). anti-lockout 위치는 26.7에서 Firewall → Settings → Advanced.
+  - 트러블슈팅: CORP 차단 규칙이 전혀 안 먹음 → Rules 눈(👁) 보기에서 맨 위 **설명 없는 Pass any 규칙**(설치용 임시 규칙 잔존)만 19회 평가된 것 확인 → 삭제 후 해결. Sessions의 Rule 칸이 비었던 것도 이 규칙(설명 없음) 때문. pf 재시작은 효과 없었음(가설 기각).
+  - 최종 시험(12-01): target→DNS·외부 80/443 허용, 외부 22·FW 10.10.10.1:443·Wazuh .10:22·노트북 .1:445 모두 5초 시간초과(드롭). 노트북→FW 443·target 22/80 허용, target 3306·8080 드롭.
