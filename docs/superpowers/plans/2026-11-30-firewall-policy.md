@@ -82,3 +82,12 @@
 - Task 3 일부: ZFS로 설치 완료(UFS 빠른 설치는 "minimum size 4GB" 오류, 설치기는 RAM 3GB 필요 → 설치 후 2GB로 복귀). ISO 분리·디스크 부팅.
 - **root 비밀번호는 기본값 상태** — 콘솔 키 입력(keyboardputstring)으로 보낸 값이 확인 단계에서 두 번 불일치 → 웹 GUI에서 사용자가 직접 변경하기로 함.
 - 다음: 콘솔 메뉴 1 인터페이스 재할당(WAN=em0, LAN=em1, OPT1=em2) → 메뉴 2 LAN 192.168.56.2/24·DHCP 끔 → GUI 접속·비밀번호 변경.
+
+## 진행 메모 (2026-12-01)
+- 메뉴 1 재할당 완료 — MAC 대조로 em0=NIC1(NAT)·em1=NIC2(Host-Only)·em2=NIC3(corp) 확인. 기존에는 LAN=em0·WAN=em1로 뒤바뀌어 있었음.
+- 메뉴 2: LAN 192.168.56.2/24, 게이트웨이·IPv6 없음, LAN DHCP 서버 끔, GUI HTTPS 유지.
+- 트러블슈팅: 적용 직후 노트북→.2 ARP Incomplete. 원인은 em1에 WAN 시절 DHCP 주소 192.168.56.102가 남아 있던 것(`ifconfig em1`). 재부팅 후 .2로 올라옴.
+- 확인: `Test-NetConnection 192.168.56.2 -Port 443` → True, ARP Reachable. Host-Only DHCP는 VirtualBox(.100, 범위 .101~.254) 하나뿐.
+- 남은 Task 3: 웹 GUI 로그인 후 root 비밀번호 변경(사용자), OPT1 활성화 10.10.10.1/24. → 둘 다 사용자 완료. CORP 임시 Pass 규칙 추가(사용자). target-web 설치기 미러 시험 통과(kr.archive.ubuntu.com) = OPT1·임시 규칙 동작 확인.
+- 트러블슈팅: target-web 설치 화면 렉. VBox.log `HM: VT-x is not available → fall back to NEM` — Windows VBS(메모리 무결성)·Hyper-V가 VT-x 점유. Hyper-V 끄기는 WSL·Docker(캡스톤) 영향으로 보류. Ruling: 설치 동안 target-web 1 vCPU·1GB → 2 vCPU·2GB(사용자 선택), 설치 재시작. 설치 후 1GB 복귀 여부는 사용감 보고 결정.
+- 2 vCPU로 바꾸자 initramfs `Loading essential drivers`에서 정지(VBox.log 1:09 이후 무기록). 1 vCPU·2GB로 되돌리자 정상 부팅 → NEM 모드에서는 vCPU 1개 유지. Ruling: target-web 최종 1 vCPU·2GB.
