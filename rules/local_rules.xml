@@ -81,3 +81,17 @@
     <group>firewall_block,homelab_fw,</group>
   </rule>
 </group>
+
+<!-- 웹 공격 요청 탐지 보완(T1190) — detections/T1190-web-attack.md
+     2026-12-02 서버 적용. 기본 SQLi 룰 31103은 select·union·from·where 같은 단어 목록만 봐서
+     참/거짓 조건(' or 1=1), 쿼리 덧붙이기(;drop table), 시간 지연(sleep·benchmark) 형태를 놓친다(/logtest로 확인).
+     오탐 확인: 정상 검색어(?q=hello world)·이름의 작은따옴표(O'Brien)는 매칭되지 않음. -->
+<group name="local,homelab,web,attack,">
+  <rule id="100120" level="7">
+    <if_sid>31100</if_sid>
+    <url type="pcre2">(?i)(%27|')(%20|\+|\s)*(or|and)(%20|\+|\s)+\S*=|sleep(%20|\+)*(\(|%28)|benchmark(\(|%28)|;(%20|\+)*(drop|delete|insert|update|truncate)(%20|\+)</url>
+    <description>T1190 - SQL injection attempt (boolean/stacked/time-based): $(url)</description>
+    <mitre><id>T1190</id></mitre>
+    <group>attack,sql_injection,</group>
+  </rule>
+</group>
