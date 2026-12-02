@@ -51,7 +51,7 @@
 ### Task 5: 노트북 정적 경로
 - [x] 관리자 권한(UAC): `route -p add 10.10.10.0 mask 255.255.255.0 192.168.56.2`.
 - [x] 확인: `route print 10.10.10.*`에 1줄, 기본 경로(0.0.0.0) 변화 없음(전·후 비교). `ping 10.10.10.1` 응답.
-- [ ] 제거 명령 `route delete 10.10.10.0`을 `docs/03-firewall-setup.md`에 기록.
+- [x] 제거 명령 `route delete 10.10.10.0`을 `docs/03-firewall-setup.md`에 기록.
 
 ### Task 6: 정책 8개 적용
 **Files:** Create `firewall/policy.md`
@@ -61,21 +61,21 @@
 
 ### Task 7: 시험 + Wazuh 연동
 **Files:** Create `firewall/tests.md`
-- [ ] Wazuh 대시보드 서버 설정 편집으로 `<remote><connection>syslog</connection><port>514</port><protocol>udp</protocol><allowed-ips>192.168.56.2</allowed-ips></remote>` 추가 후 재시작. 대시보드 편집 불가 → 중단하고 사용자에게 비밀번호 복구 여부를 묻는다.
-- [ ] OPNsense System → Settings → Logging → Remote: 192.168.56.10 UDP 514, Firewall 로그.
-- [ ] 시험 표(각 행: 정책#, 출발, 명령, 기대, 결과, FW Live Log, Wazuh):
+- [x] Wazuh 대시보드 서버 설정 편집으로 `<remote><connection>syslog</connection><port>514</port><protocol>udp</protocol><allowed-ips>192.168.56.2</allowed-ips></remote>` 추가 후 재시작. 대시보드 편집 불가 → 중단하고 사용자에게 비밀번호 복구 여부를 묻는다.
+- [x] OPNsense System → Settings → Logging → Remote: 192.168.56.10 UDP 514, Firewall 로그.
+- [x] 시험 표(각 행: 정책#, 출발, 명령, 기대, 결과, FW Live Log, Wazuh):
   - 허용: 노트북 `ssh 10.10.10.20`, `curl http://10.10.10.20`, `https://192.168.56.2`; target `curl -sI https://www.example.com`
   - 차단: Wazuh 서버(.10)에서 `curl -k https://192.168.56.2`(정책 2); 노트북 `Test-NetConnection 10.10.10.20 -Port 3306`(5); target `curl --max-time 5 http://www.example.com:8080`(7, 외부 응답 없어도 FW 로그로 판정); target `nc -zv -w 3 192.168.56.10 22`(8)
-- [ ] 확인: 차단 행마다 FW Live Log에 block 1건 이상, Wazuh에서 `location:192.168.56.2` 또는 해당 룰로 1건 이상. 디코딩 안 되면 Review Focus 5 → 최소 커스텀 룰(100110~) 추가하고 `rules/local_rules.xml`에 기록.
+- [x] 확인: 차단 행마다 FW Live Log에 block 1건 이상, Wazuh에서 `location:192.168.56.2` 또는 해당 룰로 1건 이상. 디코딩 안 되면 Review Focus 5 → 최소 커스텀 룰(100110~) 추가하고 `rules/local_rules.xml`에 기록.
 
 ### Task 8: 변경 절차 시연
 **Files:** Create `firewall/change-log.md`
-- [ ] 변경 요청서(CHG-001: 일시·요청자·사유·대상 MGMT_PC→TARGET_WEB:3306·기간 2시간·롤백 방법) → 검토 의견(범위 축소 근거) → 적용 → 허용 확인(`Test-NetConnection ... 3306`이 규칙상 통과, 서비스 없음이면 거부 응답으로 판정) → 회수 → 차단 재확인. 각 단계 시각·스크린샷.
+- [x] 변경 요청서(CHG-001: 일시·요청자·사유·대상 MGMT_PC→TARGET_WEB:3306·기간 2시간·롤백 방법) → 검토 의견(범위 축소 근거) → 적용 → 허용 확인(`Test-NetConnection ... 3306`이 규칙상 통과, 서비스 없음이면 거부 응답으로 판정) → 회수 → 차단 재확인. 각 단계 시각·스크린샷.
 
 ### Task 9: 문서·스테이징
 **Files:** Create `docs/03-firewall-setup.md`; Modify `README.md`(체크리스트 1줄·아키텍처 그림), `firewall/` 3개 파일
-- [ ] 구축 기록(환경 표·트러블슈팅·제거 방법), README 체크리스트 `- [x] 방화벽 정책 운영(OPNsense) → firewall/`.
-- [ ] `git status`에 ISO·XML·비밀번호 없음 확인(`git diff --cached | grep -iE 'password|passwd|secret'` 0건) → `git add` → 커밋 Summary 제공.
+- [x] 구축 기록(환경 표·트러블슈팅·제거 방법), README 체크리스트 `- [x] 방화벽 정책 운영(OPNsense) → firewall/`.
+- [x] `git status`에 ISO·XML·비밀번호 없음 확인(`git diff --cached | grep -iE 'password|passwd|secret'` 0건) → `git add` → 커밋 Summary 제공.
 
 ## 진행 메모 (2026-11-30 중단 시점)
 - Task 1·2 완료. 이미지: bz2 SHA256 `95cafedd…6bfb` 공식 체크섬(미러 2곳 동일)과 일치.
@@ -96,3 +96,14 @@
 - Task 6: 정책 `firewall/policy.md`. GUI 적용은 사용자(Playwright는 자체서명 인증서로 접속 거부, Chrome 확장 미연결). anti-lockout 위치는 26.7에서 Firewall → Settings → Advanced.
   - 트러블슈팅: CORP 차단 규칙이 전혀 안 먹음 → Rules 눈(👁) 보기에서 맨 위 **설명 없는 Pass any 규칙**(설치용 임시 규칙 잔존)만 19회 평가된 것 확인 → 삭제 후 해결. Sessions의 Rule 칸이 비었던 것도 이 규칙(설명 없음) 때문. pf 재시작은 효과 없었음(가설 기각).
   - 최종 시험(12-01): target→DNS·외부 80/443 허용, 외부 22·FW 10.10.10.1:443·Wazuh .10:22·노트북 .1:445 모두 5초 시간초과(드롭). 노트북→FW 443·target 22/80 허용, target 3306·8080 드롭.
+
+## 진행 메모 (2026-12-02)
+- 12-01 18:34 노트북 절전, 21:40 예기치 않은 재부팅(이벤트 6008) → fw·wazuh aborted. 재기동은 VM 하나씩(동시 기동 시 부하로 실패).
+- Wazuh 매니저: systemd `TimeoutStartUSec=45s`, NEM 모드에서 부팅 때 45초 초과 → `Failed with result 'timeout'`(2회), 3번째 부팅에 active. 근본 해결(override로 제한 늘리기)은 sudo 비밀번호 복구가 필요 — 사용자 결정 대기.
+- wazuh-server(4 vCPU)도 1회 initramfs `Loading essential drivers`에서 정지 → 강제 종료 후 재부팅으로 통과.
+- Task 7: OPNsense 원격 로깅·Wazuh `<remote>` syslog 설정은 사용자가 입력해 둔 상태였음(API로 값 확인). 알림 0건 → 원인 `0540-pfsense_rules.xml` 87701 `no_log`. Ruling: 하위 룰 100110 추가(계획 Review Focus 5 범위) — Wazuh API로 업로드·검증·재시작(sudo 불필요). 비용: 차단마다 레벨 5 알림이 쌓임(NTP 차단 포함).
+- 시험 결과·근거: `firewall/tests.md`. 스크린샷 `screenshots/fw-*.png` 3장. 원본 룰 백업은 레포 밖 `Downloads\homelab\wazuh-backup\`.
+- GUI 조작: Playwright 새 컨텍스트(`ignoreHTTPSErrors`)에 사용자가 로그인 → AI가 조작. 비밀번호는 AI가 입력하지 않음.
+- 규칙 대조(API `search_rule`)에서 정책과 다른 점 2개 발견: P1~P5 인터페이스 미지정, Default allow LAN(IPv4·IPv6) 켜짐. Ruling(사용자 선택 "API로 바로잡기"): 기본 허용 끔 → GUI 접속 확인 → P1~P5 interface=lan → 적용 → 재확인. 00:42 2차 시험 10행 모두 기대대로, 차단 행은 100110 알림 19건. `screenshots/fw-rules-lan.png` 다시 찍음.
+- 참고: 26.7 `/api/firewall/filter/savepoint`는 404 → 이 버전은 저장점(60초 자동 롤백) 없이 적용됨. 잠김 대비는 VM 콘솔 메뉴.
+- Task 8: CHG-001 09:43:51 적용 → 09:44:16 3306 RST(통과)·8080 드롭 → 09:44:30 회수 → 09:44:41 3306 드롭·100110 알림 3건. `firewall/change-log.md`, 스크린샷 2장.

@@ -19,10 +19,15 @@
                              >--- [Wazuh Server] (Manager+Indexer+Dashboard)
 [Ubuntu 타깃] --auditd------/         │
                               탐지 룰 → 알림 → MITRE 매핑
+
+[업무망 10.10.10.0/24]                [관리망 192.168.56.0/24]
+ target-web(nginx) ── [OPNsense 방화벽] ── 노트북 · Wazuh Server
+                          │  최소 권한 정책 8개, 차단 로그 → Wazuh(syslog)
+                        인터넷
 ```
 
 ## 기술 스택
-VirtualBox · Ubuntu 22.04 · Windows 10 · **Wazuh 4.x** · Sysmon · Atomic Red Team
+VirtualBox · Ubuntu 22.04 · Windows 10 · **Wazuh 4.x** · Sysmon · Atomic Red Team · **OPNsense 26.7**
 
 ## 진행 상태 (체크리스트)
 
@@ -34,6 +39,7 @@ VirtualBox · Ubuntu 22.04 · Windows 10 · **Wazuh 4.x** · Sysmon · Atomic Re
 - [ ] Atomic Red Team 설치
 - [x] 탐지 시나리오 5개 → `detections/` (T1059.001 기본 룰 92057, T1053.005 커스텀 룰 100102, T1110 기본 룰 5712, T1105 커스텀 룰 100103 — 2026-11-29 / T1070.004 FIM 기본 룰 553 — 2026-11-30, 무해한 명령으로 재현. Atomic Red Team 재검증은 다음 단계)
 - [x] MITRE 매핑 → `mitre-mapping.md` (5/5)
+- [x] 방화벽 정책 운영(OPNsense) → `firewall/` (정책 8개·시험 10건·변경 절차 CHG-001, 차단 로그 Wazuh 연동 룰 100110 — 2026-12-02, 구축 기록 `docs/03-firewall-setup.md`)
 
 > 상세 구축 절차는 `docs/01-setup.md`. 각 탐지 결과·스크린샷은 홈랩 실행 후 `detections/`에 채운다.
 
@@ -57,6 +63,7 @@ VirtualBox · Ubuntu 22.04 · Windows 10 · **Wazuh 4.x** · Sysmon · Atomic Re
 ## 구조
 ```
 docs/          설치·설정 절차
+firewall/      방화벽 정책·시험·변경 이력
 detections/    기법별 탐지 리포트(실행 후 작성)
 rules/         Wazuh 커스텀 룰 (local_rules.xml 스타터 포함 — 홈랩에서 튜닝)
 screenshots/   대시보드 캡처

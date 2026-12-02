@@ -69,3 +69,15 @@
   </rule>
 
 </group>
+
+<!-- 방화벽 정책 운영(OPNsense) — firewall/tests.md
+     2026-12-02 서버 적용(Wazuh API로 업로드·재시작). OPNsense filterlog는 기본 디코더 pf로 해석되지만,
+     기본 룰 87701(drop event)에 no_log가 있어 개별 차단이 알림으로 남지 않는다(87702는 45초 18회 이상일 때만).
+     정책 시험은 차단 1건마다 증거가 필요하므로 87701의 하위 룰로 개별 차단을 알림으로 남긴다. -->
+<group name="local,homelab,firewall,">
+  <rule id="100110" level="5">
+    <if_sid>87701</if_sid>
+    <description>OPNsense firewall block: $(srcip) -> $(dstip):$(dstport) $(protocol)</description>
+    <group>firewall_block,homelab_fw,</group>
+  </rule>
+</group>
