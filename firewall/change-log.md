@@ -2,6 +2,11 @@
 
 > 정책 원본: [`policy.md`](policy.md) · 시험: [`tests.md`](tests.md)
 > 원칙: 정책에 없는 허용은 **요청 → 검토 → 적용 → 확인 → 회수 → 재확인**을 거치고, 각 단계 시각과 증거를 남긴다.
+> 적용 전에는 방화벽 VM 스냅샷을 찍는다. OPNsense 26.7은 규칙 적용 후 자동 롤백이 동작하지 않아서(`docs/03-firewall-setup.md` 4장), 관리 화면이 잠기면 스냅샷으로 되돌린다.
+> ```powershell
+> & "C:\Program Files\Oracle\VirtualBox\VBoxManage.exe" snapshot fw-opnsense take "before-CHG-<번호>"
+> ```
+> CHG-001은 이 원칙을 정하기 전에 진행해서 스냅샷이 없다.
 
 | 변경 번호 | 일시(KST) | 내용 | 상태 |
 |---|---|---|---|

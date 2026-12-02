@@ -24,7 +24,7 @@
 |---|---|:-:|---|---|
 | fw-opnsense | OPNsense 26.7 (FreeBSD) | 2 / 2GB | NAT · Host-Only · 내부 `corp` | WAN DHCP · 192.168.56.2 · 10.10.10.1 |
 | target-web | Ubuntu 22.04.5 Server + nginx | **1** / 2GB | 내부 `corp` | 10.10.10.20 (게이트웨이·DNS 10.10.10.1) |
-| wazuh-server | Ubuntu 22.04 + Wazuh 4.14.11 | 4 / 8GB | Host-Only · NAT | 192.168.56.10 |
+| wazuh-server | Ubuntu 22.04 + Wazuh 4.14.11 | 2 / 8GB (12-02에 4→2) | Host-Only · NAT | 192.168.56.10 |
 
 - 호스트: VirtualBox 7.2.22, Windows 11. Host-Only DHCP 범위가 .101~.254라서 고정 주소는 그 밖(.2, .10)만 쓴다.
 - 노트북에서 업무망으로 가는 경로 1줄만 추가했다. 기본 게이트웨이·Wi-Fi 경로는 그대로 둔다.
@@ -53,15 +53,16 @@
 | 5 | CORP 차단 규칙이 전혀 안 먹음 | 설치 때 넣은 **설명 없는 Pass any 임시 규칙**이 맨 위에 남아 있었음. 규칙 화면 👁 보기에서 그 규칙만 평가 19회 | 삭제 → 해결. pf 재시작은 효과 없었음(가설 기각) |
 | 6 | 정책 문서와 실제 LAN 규칙이 다름 | P1~P5 인터페이스 미지정, Default allow LAN(IPv4·IPv6) 켜짐 | API로 대조해 발견 → 기본 허용 끔, P1~P5를 LAN으로 지정 → 재시험 통과 (`tests.md`) |
 | 7 | 노트북 절전(18:34)·예기치 않은 재부팅(21:40) 뒤 VM이 aborted | 호스트 절전·재부팅 | VM을 하나씩 다시 켬. 동시 기동은 부하로 실패하기 쉬움 |
-| 8 | wazuh-manager가 부팅 때 `Failed with result 'timeout'` | systemd `TimeoutStartUSec=45s`인데, NEM 모드에서는 시작이 45초를 넘김 | 재부팅으로 우회. 근본 해결(override로 제한 늘리기)은 sudo가 필요해 **미해결** |
+| 8 | wazuh-manager가 부팅 때 `Failed with result 'timeout'` | systemd `TimeoutStartUSec=45s`인데, NEM 모드에서는 시작이 45초를 넘김 | 12-02 GRUB 복구 모드 root 셸에서 `wazuh-manager.service.d/override.conf`에 `TimeoutStartSec=300` 추가(sudo 비밀번호도 이때 재설정). 재부팅 후 첫 기동에 active |
 | 9 | 방화벽 차단 로그는 오는데 Wazuh 알림이 0건 | 기본 룰 87701에 `no_log`. 개별 차단은 저장되지 않고, 45초 18회 이상일 때만 87702가 뜸 | 하위 룰 100110 추가 (`rules/local_rules.xml`, 근거는 `tests.md`) |
+| 11 | 호스트 Windows가 블루스크린으로 재부팅(11-28 `0x133 DPC_WATCHDOG_VIOLATION`, 12-01 절전 중, 12-02 VM 3개 실행 중) | 확정 못 함(12-02는 덤프 생성 실패). 12-01·12-02 두 건 모두 VM 실행 중 — NEM 모드 부하로 추정 | 필요한 VM만 켜기, wazuh-server 2 vCPU, 절전 끄기. 다음 크래시 원인 확인용으로 자동 메모리 덤프 설정 권장 |
 | 10 | Playwright가 GUI 접속 실패 `ERR_CERT_AUTHORITY_INVALID` | 자체 서명 인증서 | `ignoreHTTPSErrors` 새 컨텍스트에 사용자가 로그인. 비밀번호는 AI가 입력하지 않음 |
 
 ## 4. 한계
 
 - 저장점 롤백 없음: 26.7의 `/api/firewall/filter/savepoint`가 404라서 규칙은 자동 롤백 없이 적용된다. 잠기면 VM 콘솔 메뉴로 복구한다.
 - target-web NTP 차단: 업무망은 53/80/443만 나간다(P6). 시간 동기화를 쓰려면 별도 정책이 필요하다.
-- wazuh-manager 시작 시간 제한은 아직 그대로다(#8).
+- 호스트 블루스크린 원인은 확정하지 못했다(#11).
 - IDS/IPS(Suricata), VPN, VLAN 태깅은 범위 밖이다.
 
 ## 5. 제거 방법

@@ -107,3 +107,5 @@
 - 규칙 대조(API `search_rule`)에서 정책과 다른 점 2개 발견: P1~P5 인터페이스 미지정, Default allow LAN(IPv4·IPv6) 켜짐. Ruling(사용자 선택 "API로 바로잡기"): 기본 허용 끔 → GUI 접속 확인 → P1~P5 interface=lan → 적용 → 재확인. 00:42 2차 시험 10행 모두 기대대로, 차단 행은 100110 알림 19건. `screenshots/fw-rules-lan.png` 다시 찍음.
 - 참고: 26.7 `/api/firewall/filter/savepoint`는 404 → 이 버전은 저장점(60초 자동 롤백) 없이 적용됨. 잠김 대비는 VM 콘솔 메뉴.
 - Task 8: CHG-001 09:43:51 적용 → 09:44:16 3306 RST(통과)·8080 드롭 → 09:44:30 회수 → 09:44:41 3306 드롭·100110 알림 3건. `firewall/change-log.md`, 스크린샷 2장.
+- 12-02 10:01경 호스트 블루스크린(덤프 생성 실패, volmgr 161) — VM 3개 실행 중. 대응: wazuh-server 4→2 vCPU, 필요한 VM만 기동. 스냅샷 `before-sudo-recovery-20261202`.
+- 12-02 GRUB 복구 모드 root 셸: soc 비밀번호 재설정(사용자 입력), `wazuh-manager.service.d/override.conf` TimeoutStartSec=300 → 재부팅 후 첫 기동 active(01:34 UTC).
