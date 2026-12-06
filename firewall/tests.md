@@ -20,7 +20,7 @@
 
 - 1차(00:35) 결과도 판정이 모두 같았다(P5 알림 6건 등). 차단 1건에 알림이 2~3건인 것은 TCP SYN 재전송 때문이다(재전송마다 방화벽이 한 번씩 차단·기록).
 - 같은 시간대에 `10.10.10.20 -> 185.125.190.56:123 udp` 같은 NTP 차단도 잡혔다. `policy.md` "알려진 영향"에 적은 것과 같다(업무망 NTP는 열지 않음).
-- 시험 스크립트는 노트북 Git Bash에서 SSH로 각 출발지에 접속해 실행했다. 화면 증거: `screenshots/fw-wazuh-alerts-100110.png`, `fw-rules-lan.png`, `fw-rules-corp.png`.
+- 시험 스크립트는 노트북 Git Bash에서 SSH로 각 출발지에 접속해 실행했다. 화면 증거: `screenshots/fw-wazuh-alerts-100110.png`(1차 UTC 00:35 화면, 25건 중 상위 10건만 보임), `fw-rules-lan.png`, `fw-rules-corp.png`.
 
 ## 시험 중 발견한 설정 차이와 정정 (2026-12-02)
 

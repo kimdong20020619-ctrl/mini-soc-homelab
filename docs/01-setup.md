@@ -8,7 +8,7 @@
 
 | VM | IP | 스펙 |
 |----|-----|------|
-| Wazuh Server (Ubuntu 22.04.5) | 192.168.56.10 | 4vCPU/8GB/50GB (2026-11 실제 구축값) |
+| Wazuh Server (Ubuntu 22.04.5) | 192.168.56.10 | 4vCPU/8GB/50GB (2026-11 실제 구축값, 2026-12-02 2vCPU로 축소 — `docs/03-firewall-setup.md`) |
 | Ubuntu 타깃 | 192.168.56.20 | 1vCPU/2GB/20GB |
 | Windows 10 타깃 | 192.168.56.30 | 2vCPU/4GB/40GB |
 

@@ -1,7 +1,7 @@
 # 03. 방화벽 정책 운영 홈랩 구축 기록 (OPNsense)
 
 > 기간: 2026-11-30 ~ 2026-12-02 · 정책: [`firewall/policy.md`](../firewall/policy.md) · 시험: [`firewall/tests.md`](../firewall/tests.md) · 변경 이력: [`firewall/change-log.md`](../firewall/change-log.md)
-> 목표: 관리망·업무망·인터넷 사이에 방화벽 VM을 두고 **최소 권한 정책 8개**를 적용·시험·변경 관리한다. 차단 로그는 Wazuh로 보낸다.
+> 목표: 관리망·업무망·인터넷 사이에 방화벽 VM을 두고 **최소 권한 정책 8개**(CHG-002 후 9개)를 적용·시험·변경 관리한다. 차단 로그는 Wazuh로 보낸다.
 
 ## 1. 구성
 
@@ -55,8 +55,8 @@
 | 7 | 노트북 절전(18:34)·예기치 않은 재부팅(21:40) 뒤 VM이 aborted | 호스트 절전·재부팅 | VM을 하나씩 다시 켬. 동시 기동은 부하로 실패하기 쉬움 |
 | 8 | wazuh-manager가 부팅 때 `Failed with result 'timeout'` | systemd `TimeoutStartUSec=45s`인데, NEM 모드에서는 시작이 45초를 넘김 | 12-02 GRUB 복구 모드 root 셸에서 `wazuh-manager.service.d/override.conf`에 `TimeoutStartSec=300` 추가(sudo 비밀번호도 이때 재설정). 재부팅 후 첫 기동에 active |
 | 9 | 방화벽 차단 로그는 오는데 Wazuh 알림이 0건 | 기본 룰 87701에 `no_log`. 개별 차단은 저장되지 않고, 45초 18회 이상일 때만 87702가 뜸 | 하위 룰 100110 추가 (`rules/local_rules.xml`, 근거는 `tests.md`) |
-| 11 | 호스트 Windows가 블루스크린으로 재부팅(11-28 `0x133 DPC_WATCHDOG_VIOLATION`, 12-01 절전 중, 12-02 VM 3개 실행 중) | 확정 못 함(12-02는 덤프 생성 실패). 12-01·12-02 두 건 모두 VM 실행 중 — NEM 모드 부하로 추정 | 필요한 VM만 켜기, wazuh-server 2 vCPU, 절전 끄기. 다음 크래시 원인 확인용으로 자동 메모리 덤프 설정 권장 |
 | 10 | Playwright가 GUI 접속 실패 `ERR_CERT_AUTHORITY_INVALID` | 자체 서명 인증서 | `ignoreHTTPSErrors` 새 컨텍스트에 사용자가 로그인. 비밀번호는 AI가 입력하지 않음 |
+| 11 | 호스트 Windows가 블루스크린으로 재부팅(11-28 `0x133 DPC_WATCHDOG_VIOLATION`, 12-01 절전 중, 12-02 VM 3개 실행 중) | 확정 못 함(12-02는 덤프 생성 실패). 12-01·12-02 두 건 모두 VM 실행 중 — NEM 모드 부하로 추정 | 필요한 VM만 켜기, wazuh-server 2 vCPU, 절전 끄기. 다음 크래시 원인 확인용으로 자동 메모리 덤프 설정 권장 |
 
 ## 4. 한계
 
