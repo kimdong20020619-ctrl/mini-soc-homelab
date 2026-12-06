@@ -48,25 +48,28 @@
        2026-11-30: 서버에 적용하지 않음. SwiftOnSecurity 설정에 FileDelete 이벤트가 없고,
        에이전트 FIM(syscheck) 기본 룰 553 "File deleted"로 탐지함 → detections/T1070.004-file-deletion.md -->
 
-  <!-- 미적용 초안 (Sysmon FileDelete 설정 추가 시 사용) -->
+  <!-- 미적용 초안 (Sysmon FileDelete 설정 추가 시 주석을 풀어 사용).
+       파일을 통째로 서버에 반영해도 켜지지 않도록 주석 처리해 둔다.
   <rule id="100104" level="8">
     <if_group>sysmon</if_group>
     <field name="win.system.eventID">^(23|26)$</field>
     <description>T1070.004 - 파일 삭제(흔적 제거) 이벤트</description>
     <mitre><id>T1070.004</id></mitre>
   </rule>
+  -->
 
   <!--
     T1110 SSH 브루트포스: Wazuh 기본 룰(5712 계열)이 반복 인증 실패를 탐지한다.
     필요 시 아래처럼 빈도 기반 커스텀 룰로 임계값을 조정한다.
     2026-11-29: 기본 룰 5712(level 10)가 12회 시도를 탐지해 이 룰은 서버에 적용하지 않음.
-  -->
+    파일을 통째로 서버에 반영해도 켜지지 않도록 아래 초안은 주석 처리해 둔다.
   <rule id="100105" level="12" frequency="8" timeframe="120">
     <if_matched_sid>5710</if_matched_sid>
     <same_source_ip />
     <description>T1110 - SSH 인증 실패 다발(브루트포스 의심)</description>
     <mitre><id>T1110</id></mitre>
   </rule>
+  -->
 
 </group>
 

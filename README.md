@@ -27,7 +27,7 @@
 ```
 
 ## 기술 스택
-VirtualBox · Ubuntu 22.04 · Windows 10 · **Wazuh 4.x** · Sysmon · Atomic Red Team · **OPNsense 26.7**
+VirtualBox · Ubuntu 22.04 · Windows 11(호스트 에이전트) · **Wazuh 4.x** · Sysmon · **OPNsense 26.7** · Windows 10 타깃·Atomic Red Team(예정)
 
 ## 진행 상태 (체크리스트)
 

@@ -4,7 +4,7 @@
 
 ## 0. 네트워크
 - VirtualBox → 네트워크 관리자 → Host-Only 생성(`192.168.56.1/24`).
-- 각 VM 어댑터1 = Host-Only. 패키지 설치 중에만 NAT 임시 사용 후 비활성.
+- 각 VM 어댑터1 = Host-Only. 패키지 설치 중에만 NAT 임시 사용 후 비활성. (실제: wazuh-server는 NAT NIC 상시 유지 — `docs/03-firewall-setup.md`)
 
 | VM | IP | 스펙 |
 |----|-----|------|
