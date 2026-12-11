@@ -79,3 +79,22 @@
 - [ ] mitre-mapping.md 7/7, README 체크리스트 "에이전트(Ubuntu 타깃) 등록" [x]·탐지 표 2행·아키텍처 그림에 에이전트 화살표.
 - [ ] docs/04: 환경, 순서, 트러블슈팅, 제거 방법(에이전트 삭제 `apt purge wazuh-agent`·그룹 삭제·P9 삭제).
 - [ ] 계획 진행 메모 → `git add` → `git diff --cached | grep -ciE 'password|passwd|secret'` 0(점검 문장 제외) → Summary 한 줄 제공.
+
+---
+
+## 진행 메모 (2026-12-11 완료)
+
+| Task | 결과 |
+|---|---|
+| 1 사전 점검·스냅샷 | 완료 (12-02) |
+| 2 CHG-002 적용 | 완료 — 응답 경로 문제로 Wazuh 서버 netplan 경로 추가 |
+| 3 그룹·agent.conf | 완료 — 업로드는 `PUT /groups/web-servers/configuration`, origin `xmleditor` |
+| 4 에이전트 설치·1515 회수 | 완료 (12-02) |
+| 5 시나리오 A (T1190) | 완료 — 커스텀 룰 100120 추가 |
+| 6 시나리오 B (FIM) | 완료 (12-11) — 커스텀 룰 100130 추가(계획 외, 사용자 승인) |
+| 7 문서 | 완료 — change-log 3~7절, tests P9, mitre 8/8, README, `docs/04-web-agent-setup.md` |
+
+실행 중 정한 것:
+- 진행 기록은 별도 장부 대신 이 메모로 남긴다.
+- 브랜치 없이 main에서 진행(1인 레포).
+- 응답 경로는 SNAT 대신 Wazuh 서버 정적 경로(에이전트 IP 보존).

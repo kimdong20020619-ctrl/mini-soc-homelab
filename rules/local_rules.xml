@@ -98,3 +98,17 @@
     <group>attack,sql_injection,</group>
   </rule>
 </group>
+
+<!-- 웹셸 설치 탐지 보완(T1505.003) — detections/T1505.003-webshell-fim.md
+     2026-12-11 서버 적용. 기본 FIM 룰 554("File added")는 level 5에 MITRE 매핑이 없어
+     웹 루트에 PHP 파일이 생겨도 일반 파일 추가와 구분되지 않는다.
+     Wazuh 공식 문서의 웹셸 예제(100500)를 바탕으로 경로를 /var/www 아래로 좁혔다(다른 경로 스크립트 소음 방지). -->
+<group name="local,homelab,web,attack,">
+  <rule id="100130" level="10">
+    <if_sid>554</if_sid>
+    <field name="file" type="pcre2">(?i)^/var/www/.+\.(php[0-9]?|phtml|phps|phar|asp|aspx|jsp|jspx)$</field>
+    <description>T1505.003 - Possible web shell: script file added under web root: $(file)</description>
+    <mitre><id>T1505.003</id></mitre>
+    <group>attack,web_shell,</group>
+  </rule>
+</group>

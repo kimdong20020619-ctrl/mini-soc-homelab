@@ -22,6 +22,7 @@
 
 [업무망 10.10.10.0/24]                [관리망 192.168.56.0/24]
  target-web(nginx) ── [OPNsense 방화벽] ── 노트북 · Wazuh Server
+  └ Wazuh 에이전트: nginx 로그 + /var/www/html FIM ──(1514, P9)──▶ Wazuh Server
                           │  최소 권한 정책 9개(P9: target-web → Wazuh 1514), 차단 로그 → Wazuh(syslog)
                         인터넷
 ```
@@ -38,9 +39,9 @@ VirtualBox · Ubuntu 22.04 · Windows 11(호스트 에이전트) · **Wazuh 4.x*
 - [x] 업무망 웹 서버 target-web 에이전트 등록 — 그룹 `web-servers` (2026-12-02)
 - [x] Sysmon 연동 — Sysmon 15.22 + SwiftOnSecurity 설정, 노트북 에이전트 수집 확인 (2026-11-29)
 - [ ] Atomic Red Team 설치
-- [x] 탐지 시나리오 6개 → `detections/` (T1059.001 기본 룰 92057, T1053.005 커스텀 룰 100102, T1110 기본 룰 5712, T1105 커스텀 룰 100103 — 2026-11-29 / T1070.004 FIM 기본 룰 553 — 2026-11-30 / T1190 커스텀 룰 100120 — 2026-12-02, 무해한 명령으로 재현. Atomic Red Team 재검증은 다음 단계)
-- [x] MITRE 매핑 → `mitre-mapping.md` (6/6)
-- [x] 방화벽 정책 운영(OPNsense) → `firewall/` (정책 9개·시험 10건·변경 절차 CHG-001·CHG-002(진행 중), 차단 로그 Wazuh 연동 룰 100110 — 2026-12-02, 구축 기록 `docs/03-firewall-setup.md`)
+- [x] 탐지 시나리오 7개 → `detections/` (T1059.001 기본 룰 92057, T1053.005 커스텀 룰 100102, T1110 기본 룰 5712, T1105 커스텀 룰 100103 — 2026-11-29 / T1070.004 FIM 기본 룰 553 — 2026-11-30 / T1190 커스텀 룰 100120 — 2026-12-02 / T1505.003·T1491.001 FIM 커스텀 룰 100130·기본 550 — 2026-12-11, 무해한 명령으로 재현. Atomic Red Team 재검증은 다음 단계)
+- [x] MITRE 매핑 → `mitre-mapping.md` (8/8)
+- [x] 방화벽 정책 운영(OPNsense) → `firewall/` (정책 9개·시험 13건·변경 절차 CHG-001·CHG-002, 차단 로그 Wazuh 연동 룰 100110 — 2026-12-02, 구축 기록 `docs/03-firewall-setup.md`)
 
 > 상세 구축 절차는 `docs/01-setup.md`. 각 탐지 결과·스크린샷은 홈랩 실행 후 `detections/`에 채운다.
 
@@ -54,6 +55,7 @@ VirtualBox · Ubuntu 22.04 · Windows 11(호스트 에이전트) · **Wazuh 4.x*
 | 4 | 파일 삭제(흔적 제거) | T1070.004 | `detections/T1070.004-file-deletion.md` |
 | 5 | 도구 반입 | T1105 | `detections/T1105-ingress-tool.md` |
 | 6 | 웹 공격 요청 | T1190 | `detections/T1190-web-attack.md` |
+| 7 | 웹셸 설치·웹 페이지 변조 | T1505.003 · T1491.001 | `detections/T1505.003-webshell-fim.md` |
 
 ## 설계 노트
 

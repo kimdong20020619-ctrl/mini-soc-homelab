@@ -10,6 +10,8 @@
 | 파일 삭제 | Defense Evasion | T1070.004 | ✅ FIM 기본 룰 553 | 원격 로그·FIM |
 | 도구 반입 | Command and Control | T1105 | ✅ 커스텀 룰 100103 (3차 튜닝) | 이그레스 필터 |
 | 웹 공격 요청 | Initial Access | T1190 | ✅ 커스텀 룰 100120 + 기본 31104·31106 | 입력 검증·WAF·출발지 제한(P4) |
+| 웹셸 설치 | Persistence | T1505.003 | ✅ 커스텀 룰 100130 (FIM 554 하위) | 웹 루트 쓰기 권한 최소화·업로드 경로 실행 금지 |
+| 웹 페이지 변조 | Impact | T1491.001 | ✅ FIM 기본 룰 550 (기본 매핑은 T1565.001) | 웹 루트 FIM·배포 기록 대조 |
 
 ## 참고
 - [MITRE ATT&CK](https://attack.mitre.org/)
