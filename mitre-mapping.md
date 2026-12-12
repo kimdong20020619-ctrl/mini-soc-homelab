@@ -13,6 +13,16 @@
 | 웹셸 설치 | Persistence | T1505.003 | ✅ 커스텀 룰 100130 (FIM 554 하위) | 웹 루트 쓰기 권한 최소화·업로드 경로 실행 금지 |
 | 웹 페이지 변조 | Impact | T1491.001 | ✅ FIM 기본 룰 550 (기본 매핑은 T1565.001) | 웹 루트 FIM·배포 기록 대조 |
 
+## pcap 분석에서 관찰한 기법 (탐지 미구현)
+
+> 위 표와 달리 홈랩에서 재현·탐지한 것이 아니라, 공개 pcap에서 관찰만 한 기법. 근거: `pcap-analysis/2026-02-28-easy-as-123.md` 7절
+
+| 출처 | Tactic | Technique | pcap 근거 | 탐지 |
+|---|---|:---:|---|---|
+| MTA 2026-02-28 | Command and Control | T1219 (추정) | User-Agent `NetSupport Manager/1.3` | 미구현 — 네트워크 IDS 필요 |
+| MTA 2026-02-28 | Command and Control | T1071.001 | C2 HTTP POST 264건, 60초 주기 | 미구현 |
+| MTA 2026-02-28 | Command and Control | T1571 | 443 포트에 평문 HTTP | 미구현 |
+
 ## 참고
 - [MITRE ATT&CK](https://attack.mitre.org/)
 - 각 기법 상세: `detections/` 폴더

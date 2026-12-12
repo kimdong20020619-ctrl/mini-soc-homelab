@@ -95,4 +95,4 @@ TZ=UTC tshark -n -r $P -Y "ip.src==$V && (http.request || tls.handshake.type==1)
 ## 7단계 — 마무리
 1. `~/mta/out/*.txt` 내용을 보고서 각 절로 옮기기(IOC는 디팽)
 2. 답안 페이지(page2.html)는 보고서 0~8절을 다 쓴 **뒤에** 열어 대조 → 차이는 10절 배운 점에
-3. VM 종료 → `VBoxManage snapshot pcap-lab restore clean-before-download`
+3. VM 종료 → `VBoxManage snapshot pcap-lab restore clean-before-download` (12-12 완료. 복원하면 NIC가 NAT로 돌아오므로 다음 분석 전 `--nic1 none` 다시 적용)
