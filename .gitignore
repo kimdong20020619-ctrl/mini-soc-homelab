@@ -1,5 +1,7 @@
 # 대용량/민감 산출물은 커밋 금지
 *.pcap
+*.pcapng
+*.pcap.zip
 *.evtx
 *.log
 vm/
