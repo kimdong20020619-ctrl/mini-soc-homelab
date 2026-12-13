@@ -9,15 +9,16 @@
 
 | 항목 | 값 | 확인 |
 |---|---|---|
-| 스냅샷 | `before-atomic` (2026-12-13, 라이브 스냅샷) | `VBoxManage snapshot target-web list` |
+| 스냅샷 | `before-atomic` (2026-12-13, **VM을 끈 상태**에서 생성). 처음 시도한 라이브 스냅샷은 90%에서 41분 멈춰(게스트 무응답) 강제 종료 후 다시 찍음 | `VBoxManage snapshot target-web list` |
 | target-web sudo | 비밀번호 필요 → 시험 중에만 임시 NOPASSWD(`/etc/sudoers.d/99-atomic-temp`), 스냅샷 복원으로 제거 | `sudo -n true` |
-| 에이전트 수집(auth.log·syslog) | (Task 1에서 확인) | |
-| 에이전트 FIM `/etc` 주기 | (Task 1에서 확인) | |
+| 에이전트 수집(auth.log·syslog) | 파일이 아니라 **journald**로 수집(`<location>journald</location>`) — sshd·sudo·cron 메시지가 여기로 들어옴. 그 밖에 nginx 로그·dpkg.log | `/var/ossec/etc/ossec.conf` localfile |
+| 에이전트 FIM `/etc` 주기 | `/etc,/usr/bin,/usr/sbin`·`/bin,/sbin,/boot` 를 **43200초(12시간) 주기** 검사, `scan_on_start` yes(부팅 때 1회). 실시간 감시는 그룹 설정의 `/var/www/html`뿐 | 同 syscheck |
 | 경보 조회 | Wazuh 서버 `/var/ossec/logs/alerts/alerts.json` (dongwoo를 `wazuh` 그룹에 임시 추가) | |
-| 룰 100110(방화벽 차단 → Wazuh) 동작 | (Task 1에서 확인) | |
-| PowerShell | (Task 2) — 설치 절차: Microsoft Learn "Install PowerShell on Ubuntu"(2026-09-09 갱신본), Microsoft 패키지 저장소 | `pwsh --version` |
-| Invoke-AtomicRedTeam | (Task 2) — `Install-AtomicRedTeam -getAtomics`, 기본 경로 `$HOME/AtomicRedTeam` | |
-| atomics 버전 | `redcanaryco/atomic-red-team` master `a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6` (2026-11-06T23:36:18Z, 2026-12-13 조회) — 설치 시 다시 확인 | GitHub API |
+| 룰 100110(방화벽 차단 → Wazuh) 동작 | (Wazuh 서버 접속 후 확인) | |
+| 시계 | target-web·노트북 오차 0초(05:07 UTC 측정). NTP는 미동기 — 방화벽이 UDP 123을 허용하지 않음(C5는 53·80·443만) | `date -u` 비교, `timedatectl` |
+| PowerShell | **7.7.1** (deb 7.7.1-1) — Microsoft Learn "Install PowerShell on Ubuntu"(2026-09-09 갱신본)의 Microsoft 패키지 저장소 절차 | `pwsh --version` |
+| Invoke-AtomicRedTeam | 모듈 **2.1.0**, `Install-AtomicRedTeam -getAtomics -InstallPath /opt/AtomicRedTeam` (root로 실행하므로 /opt) | `(Get-Module Invoke-AtomicRedTeam).Version` |
+| atomics 버전 | `redcanaryco/atomic-red-team` master `a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6` (2026-11-06T23:36:18Z, 2026-12-13 조회). 설치된 atomics 파일 시각 2026-11-06 15:36:18(UTC−8 기준 압축 시각) = 같은 커밋 | GitHub API · `ls --full-time` |
 
 ## 2. 예측 근거로 쓴 Wazuh 기본 룰 (v4.14.1 룰셋 원문, 2026-12-13 확인)
 
