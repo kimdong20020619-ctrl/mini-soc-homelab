@@ -1,12 +1,14 @@
 # MITRE ATT&CK 매핑
 
 > 홈랩에서 재현·탐지한 기법 요약. `탐지` 열은 실제 Wazuh 알림 확인 후 ✅ 표기.
+> T1110·T1070.004·T1053.003은 2026-12-14 Atomic Red Team 표준 테스트로 재검증(→ `detections/atomic-revalidation-2026-12.md`).
 
 | 시나리오 | Tactic | Technique | 탐지 | 완화 |
 |---------|--------|:---:|:---:|------|
 | SSH 브루트포스 | Credential Access | T1110 | ✅ 기본 룰 5710·5712 | fail2ban·키 인증 |
 | PowerShell 실행 | Execution | T1059.001 | ✅ 기본 룰 92057 | PS 로깅·AMSI |
 | 스케줄 작업 | Persistence | T1053.005 | ✅ 커스텀 룰 100102 | 작업 감사 |
+| cron 지속성 | Persistence | T1053.003 | ✅ 기본 룰 2833 (crontab 교체) · ⚠️ `/etc/cron.d` 추가는 미탐(주기 FIM·`alert_new_files` 미설정) | realtime FIM·`alert_new_files` |
 | 파일 삭제 | Defense Evasion | T1070.004 | ✅ FIM 기본 룰 553 | 원격 로그·FIM |
 | 도구 반입 | Command and Control | T1105 | ✅ 커스텀 룰 100103 (3차 튜닝) | 이그레스 필터 |
 | 웹 공격 요청 | Initial Access | T1190 | ✅ 커스텀 룰 100120 + 기본 31104·31106 | 입력 검증·WAF·출발지 제한(P4) |

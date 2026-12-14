@@ -1,0 +1,10 @@
+"Execution Time (UTC)","Execution Time (Local)","Technique","Test Number","Test Name","Hostname","IP Address","Username","GUID","ProcessId","ExitCode"
+"2026-12-14T05:48:34Z","2026-12-14T05:48:34Z","T1110.004","1","SSH Credential Stuffing From Linux","target-web","10.10.10.20","root","4f08197a-2a8a-472d-9589-cd2895ef22ad","34016",
+"2026-12-14T05:53:58Z","2026-12-14T05:53:58Z","T1110.001","5","SUDO Brute Force - Debian","target-web","10.10.10.20","root","ba1bf0b6-f32b-4db0-b7cc-d78cacc76700","35450","0"
+"2026-12-14T05:57:08Z","2026-12-14T05:57:08Z","T1070.004","1","Delete a single file - FreeBSD/Linux/macOS","target-web","10.10.10.20","root","562d737f-2fc6-4b09-8c2a-7f8ff0828480","36505","0"
+"2026-12-14T05:58:45Z","2026-12-14T05:58:45Z","T1070.004","1","Delete a single file - FreeBSD/Linux/macOS","target-web","10.10.10.20","root","562d737f-2fc6-4b09-8c2a-7f8ff0828480","37484","0"
+"2026-12-14T06:01:40Z","2026-12-14T06:01:40Z","T1070.004","3","Overwrite and delete a file with shred","target-web","10.10.10.20","root","039b4b10-2900-404b-b67f-4b6d49aa6499","38492","0"
+"2026-12-14T06:04:06Z","2026-12-14T06:04:06Z","T1053.003","3","Cron - Add script to /etc/cron.d folder","target-web","10.10.10.20","root","078e69eb-d9fb-450e-b9d0-2e118217c846","39264","0"
+"2026-12-14T06:11:55Z","2026-12-14T06:11:55Z","T1053.003","1","Cron - Replace crontab with referenced file","target-web","10.10.10.20","root","435057fb-74b1-410e-9403-d81baf194f75","42022","0"
+"2026-12-14T06:15:05Z","2026-12-14T06:15:05Z","T1105","27","Linux Download File and Run","target-web","10.10.10.20","root","bdc373c5-e9cf-4563-8a7b-a9ba720a90f3","42707","0"
+"2026-12-14T06:15:26Z","2026-12-14T06:15:26Z","T1105","27","Linux Download File and Run","target-web","10.10.10.20","root","bdc373c5-e9cf-4563-8a7b-a9ba720a90f3","42904","127"
