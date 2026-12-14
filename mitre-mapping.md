@@ -8,7 +8,7 @@
 | SSH 브루트포스 | Credential Access | T1110 | ✅ 기본 룰 5710·5712 | fail2ban·키 인증 |
 | PowerShell 실행 | Execution | T1059.001 | ✅ 기본 룰 92057 | PS 로깅·AMSI |
 | 스케줄 작업 | Persistence | T1053.005 | ✅ 커스텀 룰 100102 | 작업 감사 |
-| cron 지속성 | Persistence | T1053.003 | ✅ 기본 룰 2833 (crontab 교체) · ⚠️ `/etc/cron.d` 추가는 미탐(주기 FIM·`alert_new_files` 미설정) | realtime FIM·`alert_new_files` |
+| cron 지속성 | Persistence | T1053.003 | ✅ 기본 룰 2833 (crontab 교체) · ⚠️ `/etc/cron.d` 추가는 FIM 554로 잡히나 정기 검사라 최대 12h 지연 | `/etc/cron.d` realtime FIM |
 | 파일 삭제 | Defense Evasion | T1070.004 | ✅ FIM 기본 룰 553 | 원격 로그·FIM |
 | 도구 반입 | Command and Control | T1105 | ✅ 커스텀 룰 100103 (3차 튜닝) | 이그레스 필터 |
 | 웹 공격 요청 | Initial Access | T1190 | ✅ 커스텀 룰 100120 + 기본 31104·31106 | 입력 검증·WAF·출발지 제한(P4) |
