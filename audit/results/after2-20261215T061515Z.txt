@@ -1,0 +1,49 @@
+FIX 시작 2026-12-15T06:12:05Z
+FIX | 백업 SUID 제거 전: /root/kisa-backup-20261215T055938Z/usr/bin/pkexec /root/kisa-backup-20261215T055938Z/usr/bin/crontab 
+FIX | U-23 | 백업 SUID 제거 | OK
+FIX | 백업 SUID 제거 후: 0개
+FIX | 보류 패키지: 18개
+FIX | U-64 | full-upgrade | OK
+FIX | 재부팅 필요: 예, 설치된 커널: vmlinuz-5.15.0-204-generic vmlinuz-5.15.0-208-generic 
+FIX 끝 2026-12-15T06:15:03Z — 이어서 전체 점검
+U-01 | 양호 | PermitRootLogin no (sshd -T(유효값))
+U-02 | 양호 | minlen=8 dcredit=-1 ucredit=-1 lcredit=-1 ocredit=-1 remember=4 PASS_MAX_DAYS=90 PASS_MIN_DAYS=1
+U-03 | 양호 | deny=10 (faillock.conf)
+U-04 | 양호 | 모든 계정 x, /etc/shadow 사용
+U-05 | 양호 | UID 0은 root뿐
+U-06 | 양호 | pam_wheel 적용: auth required pam_wheel.so group=sudo
+U-14 | 양호 | PATH 앞·중간에 . 없음 (파일 12개 확인)
+U-15 | 양호 | 소유자·그룹 없는 파일 없음
+U-16 | 양호 | /etc/passwd root 644 (기준 root, 644 이하)
+U-17 | 양호 | init.d·systemd 유닛: root 소유, 일반 사용자 쓰기 없음
+U-18 | 양호 | /etc/shadow root 400 (기준 root, 400 이하)
+U-19 | 양호 | /etc/hosts root 644 (기준 root, 644 이하)
+U-20 | 해당없음 | inetd.conf·xinetd.conf·xinetd.d 없음
+U-21 | 양호 | /etc/rsyslog.conf root 640 (기준 root,bin,sys, 640 이하)
+U-22 | 양호 | /etc/services root 644 (기준 root,bin,sys, 644 이하)
+U-23 | 수동확인 | 20개: /usr/bin/mount /usr/bin/umount /usr/bin/ssh-agent /usr/bin/su /usr/bin/sudo /usr/bin/fusermount3 /usr/bin/chsh /usr/bin/chfn /usr/bin/newgrp /usr/bin/expiry /usr/bin/passwd /usr/bin/chage /usr/bin/crontab /usr/bin/gpasswd /usr/lib/x86_64-linux-gnu/utempter/utempter /usr/lib/openssh/ssh-keysign /usr/lib/dbus-1.0/dbus-daemon-launch-helper /usr/libexec/polkit-agent-helper-1 /usr/sbin/pam_extrausers_chkpwd /usr/sbin/unix_chkpwd 
+U-24 | 양호 | 환경변수 파일 5개: 소유자·쓰기 권한 정상
+U-25 | 양호 | world writable 일반 파일 없음
+U-26 | 양호 | /dev에 일반 파일 없음
+U-27 | 해당없음 | r 서비스 없음 — 패키지[없음] 유닛[없음] 포트[없음], hosts.equiv·.rhosts 없음
+U-28 | 양호 | ufw ENABLED=yes 규칙 2개 hosts.deny ALL:ALL 0건, hosts.allow 0줄
+U-34 | 해당없음 | Finger 없음 — 패키지[없음] 유닛[없음] 포트[없음]
+U-35 | 해당없음 | 공유 서비스(FTP·Samba) 없음 — 패키지[없음] 유닛[없음] 포트[없음]
+U-36 | 해당없음 | r 계열 없음 — 패키지[없음] 유닛[없음] 포트[없음]
+U-37 | 양호 | /usr/bin/crontab 2750 /etc/crontab root 640 /etc/cron.d/e2scrub_all root 640
+U-38 | 양호 | 외부 리슨 없음(7·9·13·19·53·123·161). 로컬 전용(127.0.0.53 등)은 제외
+U-39 | 해당없음 | NFS 없음 — 패키지[없음] 유닛[없음] 포트[없음]
+U-40 | 해당없음 | NFS 서버 없음 — 패키지[없음] 유닛[없음] 포트[없음], /etc/exports 없음
+U-41 | 해당없음 | automount 없음 — 패키지[없음] 유닛[없음] 포트[없음]
+U-42 | 해당없음 | RPC 없음 — 패키지[없음] 유닛[없음] 포트[없음]
+U-43 | 해당없음 | NIS 없음 — 패키지[없음] 유닛[없음] 포트[없음]
+U-44 | 해당없음 | tftp·talk 없음 — 패키지[없음] 유닛[없음] 포트[없음]
+U-45 | 해당없음 | 메일 서비스(MTA) 없음 — 패키지[없음] 유닛[없음] 포트[없음]
+U-46 | 해당없음 | 메일 서비스(MTA) 없음 — 패키지[없음] 유닛[없음] 포트[없음]
+U-47 | 해당없음 | 메일 서비스(MTA) 없음 — 패키지[없음] 유닛[없음] 포트[없음]
+U-49 | 해당없음 | DNS 서버 없음 — 패키지[없음] 유닛[없음] 포트[없음] (127.0.0.53 resolved 스텁·bind9-dnsutils 클라이언트는 서버 아님)
+U-50 | 해당없음 | DNS 서버 없음 — 패키지[없음] 유닛[없음] 포트[없음] (127.0.0.53 resolved 스텁·bind9-dnsutils 클라이언트는 서버 아님)
+U-59 | 해당없음 | SNMP 없음 — 패키지[없음] 유닛[없음] 포트[없음]
+U-61 | 해당없음 | SNMP 없음 — 패키지[없음] 유닛[없음] 포트[없음]
+U-64 | 수동확인 | 자동 보안 업데이트: Unattended-Upgrade "1" 마지막 패키지 업그레이드: 2026-12-15 06:13:46 대기 업데이트 0개(보안 0개, 캐시 기준) — 패치 정책 문서 유무는 사람이 확인
+SUMMARY | 양호=20 취약=0 수동확인=2 해당없음=18 점검불가=0 | 양호율=90%

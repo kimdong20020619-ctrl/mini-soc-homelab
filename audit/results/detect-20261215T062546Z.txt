@@ -1,0 +1,11 @@
+DETECT 시작 2026-12-15T06:24:50Z
+DETECT | 100110 | curl example.com:8080 → 000rc=28
+DETECT | 100130 | 06:24:55
+DETECT | 100130 | 06:25:20
+DETECT | 100130 | 06:25:45
+DETECT | 100130 | total 4
+DETECT | 100130 | -rw-r--r-- 1 root root 612 Dec 11 05:47 index.nginx-debian.html
+DETECT | 100130 | sha256sum: '/var/www/html/index.nginx-debian.html'$'\r': No such file or directory
+DETECT | 정리 확인 | index.nginx-debian.html 
+DETECT 끝 2026-12-15T06:25:45Z
+SUMMARY | 탐지 재현 완료

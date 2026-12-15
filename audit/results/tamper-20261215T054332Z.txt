@@ -1,0 +1,21 @@
+TAMPER 시작 2026-12-15T05:43:23Z
+TAMPER | passwd 원래 | 양호 | 양호 | OK
+TAMPER | passwd 666 | 취약 | 취약 | OK
+TAMPER | passwd 644 복구 | 양호 | 양호 | OK
+TAMPER | sshd 원래 | 취약 | 취약 | OK
+TAMPER | drop-in PermitRootLogin no | 양호 | 양호 | OK
+TAMPER | drop-in 삭제 | 취약 | 취약 | OK
+TAMPER | finger 원래 | 해당없음 | 해당없음 | OK
+TAMPER | 79/tcp 리스너 | 취약 | 취약 | OK
+TAMPER | 리스너 종료 | 해당없음 | 해당없음 | OK
+TAMPER | xinetd 원래 | 해당없음 | 해당없음 | OK
+TAMPER | xinetd.d 644 | 취약 | 취약 | OK
+TAMPER | xinetd.d 600 | 양호 | 양호 | OK
+TAMPER | xinetd.d 삭제 | 해당없음 | 해당없음 | OK
+TAMPER | UID0 원래 | 양호 | 양호 | OK
+TAMPER | toor UID0 추가 | 취약 | 취약 | OK
+TAMPER | toor 삭제 | 양호 | 양호 | OK
+TAMPER | login.defs 없음 | 점검불가 | 점검불가 | OK
+TAMPER | login.defs 복구 | 취약 | 취약 | OK
+TAMPER 끝 2026-12-15T05:43:31Z
+SUMMARY | 역변조 OK=18 NG=0

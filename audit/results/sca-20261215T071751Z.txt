@@ -1,0 +1,51 @@
+SCAN | {'policy_id': 'cis_ubuntu22-04', 'start_scan': 1797315477, 'end_scan': 1797315477, 'pass': 103, 'fail': 93, 'invalid': 11, 'total_checks': 207, 'score': 52}
+TOTAL checks 207
+SCA | 28503 | failed | Ensure nosuid option set on /tmp partition.
+SCA | 28506 | failed | Ensure nosuid option set on /var partition.
+SCA | 28509 | failed | Ensure nosuid option set on /var/tmp partition.
+SCA | 28514 | failed | Ensure nosuid option set on /var/log partition.
+SCA | 28518 | failed | Ensure nosuid option set on /var/log/audit partition.
+SCA | 28521 | failed | Ensure nosuid option set on /home partition.
+SCA | 28524 | passed | Ensure nosuid option set on /dev/shm partition.
+SCA | 28573 | passed | Ensure ufw is installed.
+SCA | 28574 | passed | Ensure iptables-persistent is not installed with ufw.
+SCA | 28575 | passed | Ensure ufw service is enabled.
+SCA | 28576 | failed | Ensure ufw loopback traffic is configured.
+SCA | 28577 | failed | Ensure ufw default deny firewall policy.
+SCA | 28581 | passed | Ensure nftables default deny firewall policy.
+SCA | 28585 | failed | Ensure ufw is uninstalled or disabled with iptables.
+SCA | 28586 | failed | Ensure iptables default deny firewall policy.
+SCA | 28588 | failed | Ensure ip6tables default deny firewall policy.
+SCA | 28625 | passed | Ensure cron daemon is enabled and active.
+SCA | 28626 | failed | Ensure permissions on /etc/crontab are configured.
+SCA | 28627 | failed | Ensure permissions on /etc/cron.hourly are configured.
+SCA | 28628 | failed | Ensure permissions on /etc/cron.daily are configured.
+SCA | 28629 | failed | Ensure permissions on /etc/cron.weekly are configured.
+SCA | 28630 | failed | Ensure permissions on /etc/cron.monthly are configured.
+SCA | 28631 | failed | Ensure permissions on /etc/cron.d are configured.
+SCA | 28638 | passed | Ensure sshd PermitRootLogin is disabled.
+SCA | 28660 | failed | Ensure access to the su command is restricted.
+SCA | 28661 | passed | Ensure libpam-pwquality is installed.
+SCA | 28662 | passed | Ensure password failed attempts lockout is configured.
+SCA | 28666 | failed | Ensure password expiration is configured.
+SCA | 28667 | passed | Ensure password expiration warning days is configured.
+SCA | 28670 | passed | Ensure permissions on /etc/passwd are configured.
+SCA | 28671 | passed | Ensure permissions on /etc/passwd- are configured.
+SCA | 28674 | passed | Ensure permissions on /etc/shadow are configured.
+SCA | 28675 | passed | Ensure permissions on /etc/shadow- are configured.
+SCA | 28678 | passed | Ensure accounts in /etc/passwd use shadowed passwords.
+SCA | 28679 | passed | Ensure /etc/shadow password fields are not empty.
+SCA | 28680 | passed | Ensure all groups in /etc/passwd exist in /etc/group.
+SCA | 28715 | failed | Ensure ufw is uninstalled or disabled with nftables.
+SCA | 28720 | passed | Ensure pam_pwquality module is enabled.
+SCA | 28721 | passed | Ensure pam_pwhistory module is enabled.
+SCA | 28722 | passed | Ensure pam_faillock module is enabled.
+SCA | 28724 | passed | Ensure password failed attempts lockout includes root account.
+SCA | 28726 | passed | Ensure minimum password length is configured.
+SCA | 28727 | not applicable | Ensure password complexity is configured.
+SCA | 28731 | failed | Ensure password quality checking is enforced.
+SCA | 28732 | not applicable | Ensure password quality is enforced for the root user.
+SCA | 28733 | failed | Ensure password history remember is configured.
+SCA | 28734 | passed | Ensure password history is enforced for the root user.
+SCA | 28735 | passed | Ensure pam_pwhistory includes use_authtok.
+SUMMARY | SCA 조회 완료

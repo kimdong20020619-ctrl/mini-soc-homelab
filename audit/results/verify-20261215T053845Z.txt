@@ -1,0 +1,109 @@
+### U-01 설정 파일 직접 열람(스크립트는 sshd -T)
+(PermitRootLogin 설정 없음 → OpenSSH 기본값 prohibit-password)
+### U-02 계정 실제 만료 정책·패키지(스크립트는 설정 파일 파싱)
+Minimum number of days between password change		: 0
+Maximum number of days between password change		: 99999
+libpam-pwquality 미설치
+(common-password에 pwquality·pwhistory 없음)
+### U-03 PAM 전체 검색(스크립트는 common-auth만)
+(PAM 어디에도 faillock·tally 없음)
+### U-04 passwd 두 번째 필드 분포(스크립트는 x가 아닌 계정 목록)
+     35 x
+### U-05 getent로 UID 0 조회(스크립트는 /etc/passwd 직접)
+root
+### U-06 su 권한·pam_wheel 줄 원문
+-rwsr-xr-x 1 root root 55680 Aug 19 17:43 /usr/bin/su
+15:# auth       required   pam_wheel.so
+19:# auth       sufficient pam_wheel.so trust
+23:# auth       required   pam_wheel.so deny group=nosu
+### U-14 root 로그인 셸의 실제 PATH(스크립트는 설정 파일 파싱)
+/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
+### U-15 소유자 없는 파일(printf로 소유 UID 표시)
+(끝)
+### U-16·18·19·21·22 ls -l(스크립트는 stat)
+-rw-r--r-- 1 root root     225 Dec  1 07:26 /etc/hosts
+-rw-r--r-- 1 root root    1876 Dec  2 02:39 /etc/passwd
+-rw-r--r-- 1 root root    1382 Dec 23  2021 /etc/rsyslog.conf
+-rw-r--r-- 1 root root   12813 Mar 27  2021 /etc/services
+-rw-r----- 1 root shadow  1084 Dec  2 02:39 /etc/shadow
+### U-17 시작 스크립트: 그룹·기타 쓰기 비트 또는 root 외 소유
+(끝)
+### U-20 inetd·xinetd 파일
+ls: cannot access '/etc/inetd.conf': No such file or directory
+ls: cannot access '/etc/xinetd.conf': No such file or directory
+ls: cannot access '/etc/xinetd.d': No such file or directory
+### U-23 SUID·SGID 파일의 패키지 소유(사람이 판정할 근거)
+4755  /usr/bin/mount
+4755  /usr/bin/umount
+4755 pkexec /usr/bin/pkexec
+2755 openssh-client /usr/bin/ssh-agent
+4755  /usr/bin/su
+4755 sudo /usr/bin/sudo
+4755  /usr/bin/fusermount3
+4755 passwd /usr/bin/chsh
+4755 passwd /usr/bin/chfn
+4755 login /usr/bin/newgrp
+2755 passwd /usr/bin/expiry
+4755 passwd /usr/bin/passwd
+2755 passwd /usr/bin/chage
+2755 cron /usr/bin/crontab
+4755 passwd /usr/bin/gpasswd
+2755 libutempter0 /usr/lib/x86_64-linux-gnu/utempter/utempter
+4755 openssh-client /usr/lib/openssh/ssh-keysign
+4754 dbus /usr/lib/dbus-1.0/dbus-daemon-launch-helper
+4755 polkitd /usr/libexec/polkit-agent-helper-1
+2755  /usr/sbin/pam_extrausers_chkpwd
+2755  /usr/sbin/unix_chkpwd
+### U-24 홈 환경변수 파일 ls
+-rw-r--r-- 1 dongwoo dongwoo  220 Jan  6  2022 /home/dongwoo/.bash_logout
+-rw-r--r-- 1 dongwoo dongwoo 3771 Jan  6  2022 /home/dongwoo/.bashrc
+-rw-r--r-- 1 dongwoo dongwoo  807 Jan  6  2022 /home/dongwoo/.profile
+-rw-r--r-- 1 root    root    3106 Oct 15  2021 /root/.bashrc
+-rw-r--r-- 1 root    root     161 Jul  9  2019 /root/.profile
+### U-25 world writable 개수(-perm -o+w 표현)
+0
+### U-26 /dev 일반 파일 개수
+0
+### U-27 r 서비스·신뢰 파일
+ls: cannot access '/etc/hosts.equiv': No such file or directory
+ls: cannot access '/root/.rhosts': No such file or directory
+ls: cannot access '/home/dongwoo/.rhosts': No such file or directory
+### U-28 ufw 서비스 상태·설정(스크립트는 ufw.conf·user.rules)
+active
+enabled
+ENABLED=no
+-rw-r--r-- 1 root root 411 Dec  1 07:26 /etc/hosts.allow
+-rw-r--r-- 1 root root 711 Dec  1 07:26 /etc/hosts.deny
+### U-37 cron 파일 권한
+-rw-r--r-- 1 root root     1136 Mar 23  2022 /etc/crontab
+-rwxr-sr-x 1 root crontab 39568 Mar 23  2022 /usr/bin/crontab
+total 4
+-rw-r--r-- 1 root root 201 Jan  8  2022 e2scrub_all
+total 0
+### U-38·해당없음 18개: 프로세스 이름까지 리슨 소켓(스크립트는 ss -tuln)
+Netid State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess                                               
+udp   UNCONN 0      0      127.0.0.53%lo:53        0.0.0.0:*    users:(("systemd-resolve",pid=706,fd=13))            
+tcp   LISTEN 0      511          0.0.0.0:80        0.0.0.0:*    users:(("nginx",pid=805,fd=6),("nginx",pid=803,fd=6))
+tcp   LISTEN 0      128          0.0.0.0:22        0.0.0.0:*    users:(("sshd",pid=784,fd=3))                        
+tcp   LISTEN 0      4096   127.0.0.53%lo:53        0.0.0.0:*    users:(("systemd-resolve",pid=706,fd=14))            
+tcp   LISTEN 0      511             [::]:80           [::]:*    users:(("nginx",pid=805,fd=7),("nginx",pid=803,fd=7))
+tcp   LISTEN 0      128             [::]:22           [::]:*    users:(("sshd",pid=784,fd=4))                        
+### 해당없음 18개: 실제 구동 중인 서비스(스크립트는 유닛 파일 목록)
+cron.service dbus.service getty@tty1.service ModemManager.service multipathd.service networkd-dispatcher.service nginx.service polkit.service rsyslog.service snapd.service ssh.service systemd-journald.service systemd-logind.service systemd-networkd.service systemd-resolved.service systemd-timesyncd.service systemd-udevd.service udisks2.service unattended-upgrades.service user@1000.service wazuh-agent.service dbus.socket multipathd.socket snapd.socket syslog.socket systemd-journald-audit.socket systemd-journald-dev-log.socket systemd-journald.socket systemd-networkd.socket systemd-udevd-control.socket systemd-udevd-kernel.socket 
+### U-64 패치 이력·자동 업데이트
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+Start-Date: 2026-12-01  07:26:34
+Start-Date: 2026-12-01  07:30:07
+Start-Date: 2026-12-01  07:47:36
+### SCA(3단 대조 가능 여부)
+  <sca>
+    <enabled>yes</enabled>
+    <scan_on_start>yes</scan_on_start>
+    <interval>12h</interval>
+2026/12/15 05:15:50 sca: INFO: Module started.
+2026/12/15 05:15:50 sca: INFO: Loaded policy '/var/ossec/ruleset/sca/cis_ubuntu22-04.yml'
+2026/12/15 05:15:50 sca: INFO: Starting Security Configuration Assessment scan.
+2026/12/15 05:15:50 sca: INFO: Starting evaluation of policy: '/var/ossec/ruleset/sca/cis_ubuntu22-04.yml'
+cis_ubuntu22-04.yml
+SUMMARY | 독립 대조 명령 실행 완료

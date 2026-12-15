@@ -1,0 +1,16 @@
+ALERT | 100110 L5 x1 | 2026-12-15T06:22:00~2026-12-15T06:22:00 | OPNsense firewall block: 10.10.10.20 -> 192.168.56.10:1515 t | 
+ALERT | 5710 L5 x11 | 2026-12-15T06:23:18~2026-12-15T06:23:18 | sshd: Attempt to login using a non-existent user | homelabfake0 homelabfake1 homelabfake2
+ALERT | 5712 L10 x1 | 2026-12-15T06:23:18~2026-12-15T06:23:18 | sshd: brute force trying to get access to the system. Non ex | homelabfake2
+ALERT | 100120 L7 x4 | 2026-12-15T06:23:18~2026-12-15T06:23:18 | T1190 - SQL injection attempt (boolean/stacked/time-based):  | /?id=1'%20OR%20'1'='1 /?id=1'%20or%201=1-- /?id=1;DROP%20TABLE%20users
+ALERT | 31106 L6 x2 | 2026-12-15T06:23:18~2026-12-15T06:23:18 | A web attack returned code 200 (success). | /?id=1%27%20UNION%20SELECT%201,2,3-- /?q=%3Cscript%3Ealert(1)%3C/script%3E
+ALERT | 31104 L6 x1 | 2026-12-15T06:23:18~2026-12-15T06:23:18 | Common web attack. | /../../etc/passwd
+ALERT | 100110 L5 x4 | 2026-12-15T06:23:37~2026-12-15T06:55:55 | OPNsense firewall block: 10.10.10.20 -> 185.125.190[.]57:123 u | 
+ALERT | 100110 L5 x4 | 2026-12-15T06:23:47~2026-12-15T06:55:34 | OPNsense firewall block: 10.10.10.20 -> 91.189.91[.]157:123 ud | 
+ALERT | 100110 L5 x4 | 2026-12-15T06:23:57~2026-12-15T06:56:05 | OPNsense firewall block: 10.10.10.20 -> 185.125.190[.]56:123 u | 
+ALERT | 100110 L5 x4 | 2026-12-15T06:24:07~2026-12-15T06:55:44 | OPNsense firewall block: 10.10.10.20 -> 185.125.190[.]58:123 u | 
+ALERT | 100130 L10 x1 | 2026-12-15T06:24:56~2026-12-15T06:24:56 | T1505.003 - Possible web shell: script file added under web  | /var/www/html/shell.php
+ALERT | 554 L5 x1 | 2026-12-15T06:25:21~2026-12-15T06:25:21 | File added to the system. | /var/www/html/notes.html
+ALERT | 553 L7 x2 | 2026-12-15T06:25:46~2026-12-15T06:25:46 | File deleted. | /var/www/html/notes.html /var/www/html/shell.php
+ALERT | 100110 L5 x3 | 2026-12-15T07:09:44~2026-12-15T07:09:45 | OPNsense firewall block: 192.168.56.1 -> 192.168.56.255:137  | 
+manager: active / alerts.json 마지막 수정 2026-12-15T07:10:34
+SUMMARY | 경보 조회 완료(T0=2026-12-15T06:21:36)

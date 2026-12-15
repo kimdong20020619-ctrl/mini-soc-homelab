@@ -3,15 +3,18 @@
 # 스크립트를 gzip+base64로 실어 보내 target-web에서 `sudo bash -s`로 실행한다. target-web에는 파일을 남기지 않는다.
 # sudo 비밀번호는 사용자가 이 창에서 입력한다(임시 NOPASSWD 쓰지 않음).
 param(
-  [Parameter(Mandatory = $true)][string]$Label,
-  [string]$Only = '',
+  [Parameter(Mandatory = $true)][ValidatePattern('^[A-Za-z0-9_-]+$')][string]$Label,   # 결과 파일 이름에 쓰이므로 영문·숫자·-·_만
+  [ValidatePattern('^(U-\d{2}(,U-\d{2})*)?$')][string]$Only = '',   # 원격 명령에 그대로 들어가므로 형식을 강제(명령 주입 방지 — 12-15 '; id' 주입 재현)
   [ValidateSet('text', 'csv')][string]$Format = 'text',
   [string]$ScriptPath = '',
+  [string]$Target = 'dongwoo@10.10.10.20',   # 다른 대상(예: soc@192.168.56.10 — 키 없이 비밀번호 로그인)
   [switch]$NoSudo   # 실행 경로 시험용: sudo 없이 실행(권한이 필요한 항목은 점검불가로 나옴)
 )
 $ErrorActionPreference = 'Stop'
 # PS 5.1은 param 기본값에서 $PSScriptRoot가 비어 있어 여기서 정한다.
 if (-not $ScriptPath) { $ScriptPath = Join-Path $PSScriptRoot 'kisa-u-audit.sh' }
+# .NET 파일 API는 PowerShell 현재 위치가 아닌 프로세스 작업 폴더를 기준으로 하므로 절대 경로로 바꾼다
+else { $ScriptPath = (Resolve-Path -LiteralPath $ScriptPath).Path }
 
 $bytes = [System.IO.File]::ReadAllBytes($ScriptPath)
 if ($bytes -contains 13) {
@@ -26,8 +29,10 @@ $b64 = [Convert]::ToBase64String($ms.ToArray())
 
 $remoteArgs = @('--format', $Format)
 if ($Only) { $remoteArgs += @('--only', $Only) }
+# sudo 프롬프트가 줄바꿈 없이 나오면 PowerShell이 줄 단위로만 받아 화면에 안 보인다 → 먼저 sudo -v로 줄바꿈 있는 프롬프트를 띄운다
 $runner = if ($NoSudo) { 'bash -s' } else { 'sudo bash -s' }
-$remote = "echo $b64 | base64 -d | gunzip | $runner -- $($remoteArgs -join ' ')"
+$prefix = if ($NoSudo) { '' } else { "sudo -v -p $'[sudo] %u password (typing is hidden):\n' && " }
+$remote = "$($prefix)echo $b64 | base64 -d | gunzip | $runner -- $($remoteArgs -join ' ')"
 if ($remote.Length -gt 30000) {
   [Console]::Error.WriteLine("원격 명령이 너무 깁니다($($remote.Length)자, Windows 한도 32767). 실행 방식을 바꿔야 합니다.")
   exit 3
@@ -36,11 +41,19 @@ if ($remote.Length -gt 30000) {
 $key = Join-Path $HOME '.ssh\homelab_ed25519'
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
 if (-not $NoSudo) { Write-Host 'target-web의 sudo 비밀번호를 입력하세요(입력해도 화면에 안 보입니다).' }
-$raw = & ssh -tt -i $key dongwoo@10.10.10.20 $remote
+$sshArgs = @('-tt'); if ($Target -like 'dongwoo@*') { $sshArgs += @('-i', $key) }
+# 출력을 실시간으로 보여 주면서(Tee) 저장용으로도 받는다
+& ssh @sshArgs $Target $remote | Tee-Object -Variable raw | ForEach-Object { Write-Host ($_ -replace "`r", '') }
 $rc = $LASTEXITCODE
 
 # -tt 출력의 CR과 sudo 프롬프트 줄을 걷어 낸다.
-$lines = @($raw | ForEach-Object { $_ -replace "`r", '' } | Where-Object { $_ -notmatch '^\[sudo\]' -and $_ -notmatch '^Connection to .* closed\.$' })
+# -tt 출력은 줄 사이에 빈 줄이 끼므로 빈 줄도 뺀다.
+$lines = @($raw | ForEach-Object { $_ -replace "`r", '' } | Where-Object { $_ -ne '' -and $_ -notmatch '\[sudo\] .*password|^Sorry, try again' -and $_ -notmatch '^Connection to .* closed\.$' })
+# SUMMARY 줄이 없으면(비밀번호 오류·중단·base64/gunzip 실패로 빈 스크립트) 결과로 저장하지 않는다.
+if (-not ($lines | Where-Object { $_ -like 'SUMMARY |*' })) {
+  [Console]::Error.WriteLine("점검이 끝나지 않았습니다(SUMMARY 없음). 결과를 저장하지 않습니다. 원격 종료코드 $rc")
+  exit 4
+}
 
 $dir = Join-Path $PSScriptRoot 'results'
 if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir | Out-Null }
@@ -49,5 +62,7 @@ $ext = if ($Format -eq 'csv') { 'csv' } else { 'txt' }
 $out = Join-Path $dir "$Label-$stamp.$ext"
 [System.IO.File]::WriteAllLines($out, [string[]]$lines, (New-Object System.Text.UTF8Encoding($false)))
 
-$lines | ForEach-Object { Write-Host $_ }
 Write-Host "저장: $out (원격 종료코드 $rc, 원격 명령 길이 $($remote.Length)자)"
+# SUMMARY가 있어도 원격이 0이 아닌 코드로 끝났으면 그대로 돌려준다(호출 쪽에서 알 수 있게)
+if ($rc -ne 0) { [Console]::Error.WriteLine("주의: 원격 종료코드 $rc"); exit $rc }
+exit 0

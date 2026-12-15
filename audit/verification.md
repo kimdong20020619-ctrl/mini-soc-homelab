@@ -1,0 +1,133 @@
+# 점검 결과 검증 기록
+
+대상: target-web(Ubuntu 22.04.5) · 기준: KISA 2026년판 Unix '상' 40개 · 시각은 UTC
+
+검증은 3단으로 한다(설계 문서 5절).
+1. **독립 대조** — 스크립트와 *다른 방법*으로 실제 상태를 확인해 판정이 맞는지 본다(같은 명령을 다시 돌리는 대조는 인정하지 않음)
+2. **역변조 시험** — 일부러 취약하게 바꿔 판정이 뒤집히는지, 되돌리면 돌아오는지 본다
+3. **SCA(CIS) 대조** — Wazuh SCA 결과 중 같은 주제 항목과 비교한다
+
+## 1단 독립 대조 (2026-12-15)
+
+- 스크립트 결과: `results/before-20261215T053042Z.txt` (05:30:42, sudo 실행)
+- 독립 확인: `results/verify-20261215T053845Z.txt` (05:38:45, `verify-commands.sh` — 명령은 그 파일에 절별로 있음)
+- **결과: 40개 중 불일치 0**
+
+| 항목 | 스크립트 판정·근거 | 독립 확인 방법 → 결과 | 일치 |
+|---|---|---|:-:|
+| U-01 | 취약 — `sshd -T` permitrootlogin without-password | 설정 파일 직접 열람 → PermitRootLogin 설정 없음 = OpenSSH 기본값 prohibit-password(without-password는 같은 값의 옛 이름) | ✅ |
+| U-02 | 취약 — pwquality·pwhistory 미적용, MAX 99999, MIN 0 | `chage -l dongwoo` 최대 99999·최소 0, libpam-pwquality 미설치, common-password에 해당 모듈 없음 | ✅ |
+| U-03 | 취약 — common-auth에 잠금 모듈 없음 | `/etc/pam.d/` 전체 검색 → faillock·tally 어디에도 없음 | ✅ |
+| U-04 | 양호 — 모든 계정 x | `getent passwd` 두 번째 필드 분포 → 35개 모두 x | ✅ |
+| U-05 | 양호 — UID 0은 root뿐 | `getent passwd` UID 0 → root | ✅ |
+| U-06 | 취약 — pam_wheel 미적용, su 4755, 일반 사용자 dongwoo | `ls -l /usr/bin/su` -rwsr-xr-x, `/etc/pam.d/su` pam_wheel 3줄 모두 주석 | ✅ |
+| U-14 | 양호 — PATH 앞·중간 `.` 없음(파일 12개) | root 로그인 셸 실제 PATH(`su - root -c`) → `.`·빈 항목 없음 | ✅ |
+| U-15 | 양호 — 없음 | `find -printf`로 소유 UID 표시 → 0건 | ✅ |
+| U-16 | 양호 — root 644 | `ls -l` -rw-r--r-- root | ✅ |
+| U-17 | 양호 — 위반 없음 | `find -perm /022 -o ! -user root` → 0건 | ✅ |
+| U-18 | 취약 — root 640(기준 400) | `ls -l` -rw-r----- root:shadow (Ubuntu 기본값, KISA 기준 400 초과) | ✅ |
+| U-19 | 양호 — root 644 | `ls -l` -rw-r--r-- root | ✅ |
+| U-20 | 해당없음 | `ls` → inetd.conf·xinetd.conf·xinetd.d 모두 없음 | ✅ |
+| U-21 | 취약 — rsyslog.conf root 644(기준 640) | `ls -l` -rw-r--r-- root | ✅ |
+| U-22 | 양호 — root 644 | `ls -l` -rw-r--r-- root | ✅ |
+| U-23 | 수동확인 — 21개 | 권한·소유 패키지 목록 → 아래 "수동확인 판정" | ✅(개수 21 일치) |
+| U-24 | 양호 — 5개 정상 | `ls -l` → 소유자 = 계정, 644 | ✅ |
+| U-25 | 양호 — 없음 | `-perm -o+w` 표현으로 다시 셈 → 0 | ✅ |
+| U-26 | 양호 — 없음 | `/dev` 일반 파일 수 → 0 | ✅ |
+| U-27 | 해당없음 | hosts.equiv·.rhosts 없음, 구동 중 서비스에 r 계열 없음 | ✅ |
+| U-28 | 취약 — ufw ENABLED=no, TCP Wrapper 규칙 없음 | `systemctl is-active ufw` = **active**인데 `ENABLED=no` → ufw 유닛은 부팅 때 1회 실행되는 oneshot이라 active여도 방화벽은 꺼져 있음. hosts.allow·deny는 기본 주석만 | ✅ |
+| U-34~36, U-39~47, U-49, U-50, U-59, U-61 (해당없음 16) | 해당없음 — 3근거 없음 | 실제 **구동 중인** 서비스·소켓 목록과 `ss -tulpn`(프로세스명) → finger·FTP·Samba·r·NFS·RPC·NIS·tftp·talk·MTA·DNS 서버·SNMP 없음. 53/udp·tcp는 systemd-resolved 로컬 스텁(127.0.0.53) | ✅ |
+| U-37 | 취약 — crontab 2755, /etc/crontab 644, cron.d/e2scrub_all 644 | `ls -l` 같은 권한, 사용자 crontab 없음 | ✅ |
+| U-38 | 양호 — 외부 리슨 없음 | `ss -tulpn` → 외부 리슨은 sshd 22·nginx 80뿐 | ✅ |
+| U-64 | 수동확인 — 자동 업데이트 1, 대기 66(캐시) | `20auto-upgrades` 두 값 1, apt history 마지막 12-01 | ✅ |
+
+### 수동확인 판정 (운영자가 확정)
+
+| 항목 | 근거 | 검토 의견(AI 초안) | 운영자 판정 |
+|---|---|---|---|
+| U-23 | 조치 전 SUID·SGID 21개 모두 Ubuntu 표준 바이너리. 처음 `dpkg -S`가 비었던 6개는 usrmerge로 패키지 DB에 `/bin`·`/sbin` 경로로 등록돼 있었음을 확인(2026-12-15: mount → mount·umount, util-linux → su, fuse3 → fusermount3, libpam-modules-bin → pam_extrausers_chkpwd·unix_chkpwd) | 표준 구성. 쓰지 않는 SUID(pkexec — 2021 PwnKit CVE-2021-4034 이력)는 제거 검토 | 조치 전은 판정하지 않음. **조치 후 양호** — pkexec SUID 제거(운영자 결정), 이후 U-37 원문 조치로 crontab SGID도 빠져 최종 19개 |
+| U-64 | 자동 보안 업데이트 켜짐, 마지막 패키지 작업 2026-12-01(스냅샷 복원 영향), 대기 66개(캐시 기준이라 실제보다 적을 수 있음), 패치 정책 문서 없음 | 취약 — 원문은 "패치 정책 수립 + 주기 적용"을 함께 요구하는데 정책 문서가 없음 | 조치 전 **취약** → 정책 문서(`patch-policy.md`) 작성·업데이트 적용 후 **양호**(운영자 결정) |
+
+## 3단 SCA 대조 (2026-12-15)
+
+- SCA: target-web(agent 002) 정책 `cis_ubuntu22-04`, 스캔 2026-12-15 06:17:57 UTC(조치·보정 후 재부팅 직후) — pass 103 / fail 93 / invalid 11 / 전체 207, 점수 52 = 103 ÷ 196(invalid 제외)
+- 조회: wazuh-server에서 `tests/sca-query.sh`(읽기 전용, `results/sca-20261215T071751Z.txt`). 비교 대상은 같은 시점의 점검 `results/after2-20261215T061515Z.txt`
+- 판정 근거 확인: Wazuh v4.14.11 공식 정책 파일 `ruleset/sca/ubuntu/cis_ubuntu22-04.yml`의 해당 점검 rules
+- **결과**: 주제가 겹치는 점검 중 KISA 양호·CIS 실패는 12건 — 기준 차이 6건(아래 표, CIS 정책 원문으로 확인), cron 디렉터리 5건(28627~28631)은 처음 '범위 차이'로 봤으나 KISA 원문(p80~82) 대조 결과 **점검 스크립트의 범위 오류**여서 스크립트·조치를 고침, 28576 ufw 루프백 1건은 KISA 범위 밖. 나머지 실패(전체 93건 중 이 12건과 아래 '참고'의 대안 점검 외)는 KISA '상' 40개와 주제가 겹치지 않아 비교하지 않았다
+- 시점 주의: 이 스캔(06:17:57)은 U-37 원문 조치(08:16) 전이다. 이후 cron 디렉터리는 700으로 바뀌어 28627~28631은 다음 스캔에서 통과할 것으로 예상(미확인 — SCA 12시간 주기)
+
+| KISA | KISA 판정(after2) | CIS 점검 | CIS 결과 | 비교 |
+|---|---|---|---|---|
+| U-01 | 양호 | 28638 PermitRootLogin disabled | passed | 일치 |
+| U-02 | 양호 | 28661 libpam-pwquality 설치 · 28720 pam_pwquality · 28721 pam_pwhistory · 28726 최소 길이 · 28734 root 이력 적용 · 28735 use_authtok | passed | 일치 |
+| U-02 | 양호 | 28733 password history remember | failed | **기준 차이** — CIS는 `remember ≥ 24`, KISA 조치 기준은 4회 이상 |
+| U-02 | 양호 | 28731 password quality enforced | failed | **기준 차이** — CIS는 `enforcing` 값을 명시하라고 요구(미설정 시 pwquality 기본값은 적용 상태) |
+| U-02 | 양호(기존 계정 미적용은 위험 수용) | 28666 password expiration | failed | **기준 차이·위험 수용과 일치** — CIS는 login.defs ≤365에 더해 *기존 계정* 최대 사용 기간도 365 이하를 요구. dongwoo·root는 99999(운영자 결정으로 미적용) |
+| U-03 | 양호 | 28662 lockout · 28722 pam_faillock · 28724 root 포함 | passed | 일치 |
+| U-04 | 양호 | 28678 shadowed passwords · 28679 빈 비밀번호 없음 | passed | 일치 |
+| U-06 | 양호 | 28660 su restricted | failed | **기준 차이** — CIS 규칙은 pam_wheel 줄에 `use_uid`와 `group=`을 함께 요구. 우리 설정은 `group=sudo`만 있어 KISA(특정 그룹만 su)는 충족, CIS는 미충족 |
+| U-16 | 양호 | 28670 /etc/passwd 권한 | passed | 일치 |
+| U-18 | 양호(400) | 28674 /etc/shadow 권한 | passed | 일치 |
+| U-28 | 양호 | 28573 ufw 설치 · 28575 ufw 서비스 활성 | passed | 일치 |
+| U-28 | 양호 | 28577 ufw default deny | failed | **기준 차이** — CIS는 incoming·**outgoing**·routed 모두 기본 거부. 우리는 에이전트 통신과 방화벽 차단 탐지 시험(100110)을 위해 outgoing을 열어 둠(설계 결정) |
+| U-28 | 양호 | 28576 ufw loopback | failed | KISA 범위 밖(루프백 규칙) |
+| U-37 | 양호(640) | 28626 /etc/crontab 권한 | failed | **기준 차이** — CIS는 `600`, KISA는 640 이하 |
+| U-37 | 조치 전 판정 오류 | 28627~28631 cron.hourly·daily·weekly·monthly·cron.d 권한 | failed | **스크립트 범위 오류** — 스크립트가 cron 디렉터리를 빼고 있었음. KISA 원문 p82 표에 cron.hourly 등이 '관련 파일'로 포함돼 있어 스크립트를 고치고(디렉터리 root·750 이하), 조치로 700 적용 |
+
+- 참고: 28585·28586·28588·28715(다른 방화벽 도구용 대안 점검)은 ufw를 쓰면 실패가 정상. 28503~28521 nosuid(파티션 마운트 옵션)는 KISA U-23과 주제가 달라 비교하지 않음
+- 배운 점: SCA 점수(52)만 보면 서버가 취약해 보이지만, KISA와 주제가 겹치는 실패 12건 중 6건은 기준 차이, 1건은 범위 밖이었다(5건은 우리 스크립트 오류였다). 점검 결과는 **어느 기준으로 본 것인지**와 함께 읽어야 한다
+
+## 2단 역변조 시험 (2026-12-15)
+
+- 스냅샷 `before-tamper`(VM 끈 상태) 위에서 `tests/tamper.sh`를 점검 스크립트 뒤에 붙여 root로 1회 실행. 모든 변경은 `trap`으로 되돌리고, 끝난 뒤 스냅샷 복원
+- 결과: `results/tamper-20261215T054332Z.txt` (05:43:23~05:43:31) — **OK 18 / NG 0**
+
+| 유형 | 바꾼 것 | 판정 변화(기대 = 실제) |
+|---|---|---|
+| 파일 권한 | `/etc/passwd` 644 → 666 → 644 | U-16 양호 → 취약 → 양호 |
+| 설정 값 | sshd drop-in `00-tamper.conf`에 `PermitRootLogin no` 추가 → 삭제 | U-01 취약 → 양호 → 취약 (`sshd -T`가 drop-in을 반영함을 실측) |
+| 서비스(포트만) | 79/tcp 임시 리스너(`nc -l`) → 종료 | U-34 해당없음 → 취약 → 해당없음 (패키지·유닛 없이 포트만 있어도 존재로 판정) |
+| 서비스 설정 파일 | `/etc/xinetd.d/tamper` 644 → 600 → 삭제 | U-20 해당없음 → 취약 → 양호 → 해당없음 |
+| 계정 | UID 0 계정 `toor` 추가 → 삭제 | U-05 양호 → 취약 → 양호 |
+| fail-closed | `/etc/login.defs` 잠시 이동 → 복구 | U-02 취약 → **점검불가** → 취약 (필수 파일이 사라져도 양호로 떨어지지 않음) |
+
+- 복원 확인: `before-tamper` 복원 후 잔여물(xinetd.d·00-tamper.conf·toor) 없음, `/etc/passwd` 644. 전체 재점검 `results/after-restore-20261215T055519Z.txt`(05:55:19)가 `before`와 **근거 문구까지 동일(diff 0줄)** — 시험이 흔적을 남기지 않음
+
+## 외부 교차 검토 2차 반영 (agy 1.5.30, 2026-12-15)
+
+agy에게 코드·보고서·토의 안건 8개를 읽기 전용으로 검토받았다. 지적마다 재현 테스트나 원문·결과 파일로 확인한 뒤 처리했다.
+
+### 코드 지적 15건
+
+| # | 지적 | 확인 | 처리 |
+|---|---|---|---|
+| 1 | harden.sh가 SSH 출발지를 확인하지 않고 ufw를 켜 원격 세션이 끊길 수 있음 | 타당 | `mgmt_ssh_ok`(연결 출발지가 모두 192.168.56.0/24일 때만 활성화) + 테스트·변이 확인 |
+| 2 | 서비스 목록 일부 수집 실패 시 이후 항목이 해당없음으로 떨어짐 | **재현됨** | 세 목록 모두 성공해야 사용(SVC_INV_OK), 실패 시 비우고 매번 재시도 |
+| 3 | `faillock.conf`를 못 읽으면 기본값 3으로 양호 | **재현됨** | 못 읽으면 점검불가 |
+| 4 | 못 읽는 디렉터리의 glob이 비어 양호·해당없음(U-37·U-20·U-14·U-02) | **재현됨** | `dir_glob`이 못 읽음을 구분 → 점검불가 |
+| 5 | `/usr/sbin/sshd` 존재 확인·`.rhosts`·Include 파일을 못 읽음 | **재현됨** | 모두 `fstate` 3분기로 점검불가 |
+| 6 | `/etc/passwd`를 못 읽거나 비었을 때 양호(U-04·05·06·24) | **재현됨** | `need_passwd` 공통 확인, U-24는 확인 파일 0개면 점검불가 |
+| 7 | harden.sh 재실행 결함(주석 줄 오판, set_kv 중복, drop-in 롤백 없음, cron.d 하위 디렉터리 x 비트 제거, pwquality 없이 pwhistory 삽입) | 타당 | 모두 수정, 테스트 16개 + 변이 4종으로 결함 검출 확인 |
+| 8 | U-28이 기본 인바운드 정책·hosts.allow ALL을 안 봄 | **재현됨** | DEFAULT_INPUT_POLICY DROP·REJECT 확인, ALL:ALL 허용 제외, TCP Wrapper 단독은 수동확인 |
+| 9 | U-02 pwhistory 순서·MAX_DAYS 0·정수 아님·credit -2 | **재현됨** | 순서 확인, 1~90, 정수 검증, credit ≤ -1 허용(해석) |
+| 10 | U-14 `PATH="."`·끝의 `::` 놓침 | **재현됨** | 빈 항목을 보존하는 분리, 단일 항목 처리 |
+| 11 | `host +`, crontab 소유자·기타 쓰기, 따옴표 값, 다중 deny, Include 다중 패턴·`Key=value` | **재현됨** | 모두 수정. 이 과정에서 Include glob이 실제 파일시스템에 먼저 풀리는 결함도 추가 발견·수정 |
+| 12 | `--only` 값 누락 시 무한 루프, 공백 포함 판정값 | **재현됨** | 인자 개수 확인, 판정값 정확 일치 |
+| 13 | 실행기 `-Only` 명령 주입 | **재현됨**(`'U-01; id'`가 원격 실행) | ValidatePattern, Label 검증 |
+| 14 | 실행기: BOM·상대 경로·종료코드·CSV 혼입 | 부분 | BOM은 이미 적용, 상대 경로 Resolve-Path, 원격 종료코드 반환. CSV 파일에 SUMMARY 줄이 섞이는 점은 남김(텍스트 형식이 기본) |
+| 15 | `apt list`가 root로 캐시 파일을 쓸 수 있음 | 추정 | 캐시 파일을 쓰지 않게 `Dir::Cache::pkgcache=` 등 지정 |
+
+- 재현 테스트 32개는 모두 고치기 전 실패(RED) → 고친 뒤 통과. 지금 점검 스크립트 테스트 141개, 조치 스크립트 테스트 16개(`results/tests-*.txt`)
+
+### 토의 결과 반영
+
+| 안건 | agy 의견 | 처리 |
+|---|---|---|
+| U-01 prohibit-password 취약 판정 | 찬성 | 유지, 보고서에 추적성 위험 설명 추가 |
+| U-02 기존 계정 예외 | 반대 | 운영자 결정으로 agy 안 적용 — dongwoo `chage -M 90 -m 1`, root는 비밀번호 잠김(`L`) 증빙으로 예외 |
+| U-28 아웃바운드 허용 | 조건부 | 유지, 보상 통제(외곽 OPNsense 이그레스·100110 탐지)와 잔여 위험을 보고서에 명시 |
+| U-37 범위 제외 표기 | 반대(수동확인으로) | 원문 대조로 해결 — 판정이 바뀜(위 3단 표) |
+| 조치 상태 유지 | 조건부(골든 스냅샷) | 최종 상태로 스냅샷 `after-hardening` 생성 |
+| 계정명·사설 대역 가명 처리 | 반대(불필요) | 유지, 보고서에 격리된 홈랩 사설 대역임을 명시 |
+| 후속 과제 우선순위 | 커밋 전 a·b·d | 백업 폴더 정리(이미 없음 확인)·U-23 패키지 확인·U-37 원문 대조 완료. 잠김 실시험·Wazuh 서버 부팅은 후속 |
+| 전송 방식 약점 | 조건부 | 보고서 위험 표에 `ps`·cmdline 노출, 해시 부재, 운영 환경 대안(scp+해시) 기록 |

@@ -1,0 +1,41 @@
+U-01 | 취약 | PermitRootLogin without-password (sshd -T(유효값)) — root 직접 접속 가능
+U-02 | 취약 | pam_pwquality 미적용,minlen<8 또는 미설정,dcredit≠-1,ucredit≠-1,lcredit≠-1,ocredit≠-1,pam_pwhistory 미적용,PASS_MAX_DAYS>90,PASS_MIN_DAYS<1 / minlen=미설정 dcredit=미설정 ucredit=미설정 lcredit=미설정 ocredit=미설정 remember=미설정 PASS_MAX_DAYS=99999 PASS_MIN_DAYS=0
+U-03 | 취약 | common-auth에 계정 잠금 모듈(faillock/tally) 없음
+U-04 | 양호 | 모든 계정 x, /etc/shadow 사용
+U-05 | 양호 | UID 0은 root뿐
+U-06 | 취약 | pam_wheel 미적용, su 실행 권한 4755, 일반 사용자: dongwoo 
+U-14 | 양호 | PATH 앞·중간에 . 없음 (파일 12개 확인)
+U-15 | 양호 | 소유자·그룹 없는 파일 없음
+U-16 | 양호 | /etc/passwd root 644 (기준 root, 644 이하)
+U-17 | 양호 | init.d·systemd 유닛: root 소유, 일반 사용자 쓰기 없음
+U-18 | 취약 | /etc/shadow root 640 (기준 root, 400 이하)
+U-19 | 양호 | /etc/hosts root 644 (기준 root, 644 이하)
+U-20 | 해당없음 | inetd.conf·xinetd.conf·xinetd.d 없음
+U-21 | 취약 | /etc/rsyslog.conf root 644 (기준 root,bin,sys, 640 이하)
+U-22 | 양호 | /etc/services root 644 (기준 root,bin,sys, 644 이하)
+U-23 | 수동확인 | 21개: /usr/bin/mount /usr/bin/umount /usr/bin/pkexec /usr/bin/ssh-agent /usr/bin/su /usr/bin/sudo /usr/bin/fusermount3 /usr/bin/chsh /usr/bin/chfn /usr/bin/newgrp /usr/bin/expiry /usr/bin/passwd /usr/bin/chage /usr/bin/crontab /usr/bin/gpasswd /usr/lib/x86_64-linux-gnu/utempter/utempter /usr/lib/openssh/ssh-keysign /usr/lib/dbus-1.0/dbus-daemon-launch-helper /usr/libexec/polkit-agent-helper-1 /usr/sbin/pam_extrausers_chkpwd /usr/sbin/unix_chkpwd 
+U-24 | 양호 | 환경변수 파일 5개: 소유자·쓰기 권한 정상
+U-25 | 양호 | world writable 일반 파일 없음
+U-26 | 양호 | /dev에 일반 파일 없음
+U-27 | 해당없음 | r 서비스 없음 — 패키지[없음] 유닛[없음] 포트[없음], hosts.equiv·.rhosts 없음
+U-28 | 취약 | 접근 제한 미설정 — ufw ENABLED=no 규칙 0개 hosts.deny ALL:ALL 0건, hosts.allow 0줄
+U-34 | 해당없음 | Finger 없음 — 패키지[없음] 유닛[없음] 포트[없음]
+U-35 | 해당없음 | 공유 서비스(FTP·Samba) 없음 — 패키지[없음] 유닛[없음] 포트[없음]
+U-36 | 해당없음 | r 계열 없음 — 패키지[없음] 유닛[없음] 포트[없음]
+U-37 | 취약 | /usr/bin/crontab 2755(기타 사용자 실행 가능) /etc/crontab root 644 /etc/cron.d/e2scrub_all root 644 (기준: 실행 파일 기타 실행 불가, 설정 640 이하·root)
+U-38 | 양호 | 외부 리슨 없음(7·9·13·19·53·123·161). 로컬 전용(127.0.0.53 등)은 제외
+U-39 | 해당없음 | NFS 없음 — 패키지[없음] 유닛[없음] 포트[없음]
+U-40 | 해당없음 | NFS 서버 없음 — 패키지[없음] 유닛[없음] 포트[없음], /etc/exports 없음
+U-41 | 해당없음 | automount 없음 — 패키지[없음] 유닛[없음] 포트[없음]
+U-42 | 해당없음 | RPC 없음 — 패키지[없음] 유닛[없음] 포트[없음]
+U-43 | 해당없음 | NIS 없음 — 패키지[없음] 유닛[없음] 포트[없음]
+U-44 | 해당없음 | tftp·talk 없음 — 패키지[없음] 유닛[없음] 포트[없음]
+U-45 | 해당없음 | 메일 서비스(MTA) 없음 — 패키지[없음] 유닛[없음] 포트[없음]
+U-46 | 해당없음 | 메일 서비스(MTA) 없음 — 패키지[없음] 유닛[없음] 포트[없음]
+U-47 | 해당없음 | 메일 서비스(MTA) 없음 — 패키지[없음] 유닛[없음] 포트[없음]
+U-49 | 해당없음 | DNS 서버 없음 — 패키지[없음] 유닛[없음] 포트[없음] (127.0.0.53 resolved 스텁·bind9-dnsutils 클라이언트는 서버 아님)
+U-50 | 해당없음 | DNS 서버 없음 — 패키지[없음] 유닛[없음] 포트[없음] (127.0.0.53 resolved 스텁·bind9-dnsutils 클라이언트는 서버 아님)
+U-59 | 해당없음 | SNMP 없음 — 패키지[없음] 유닛[없음] 포트[없음]
+U-61 | 해당없음 | SNMP 없음 — 패키지[없음] 유닛[없음] 포트[없음]
+U-64 | 수동확인 | 자동 보안 업데이트: Unattended-Upgrade "1" 마지막 패키지 업그레이드: 2026-12-01 07:31:11 대기 업데이트 66개(보안 0개, 캐시 기준) — 패치 정책 문서 유무는 사람이 확인
+SUMMARY | 양호=12 취약=8 수동확인=2 해당없음=18 점검불가=0 | 양호율=54%

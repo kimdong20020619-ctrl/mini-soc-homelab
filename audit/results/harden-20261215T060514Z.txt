@@ -1,0 +1,20 @@
+HARDEN 시작 20261215T055938Z 백업 /root/kisa-backup-20261215T055938Z
+HARDEN | 06:00:23 | U-64 | apt-get update | OK
+HARDEN | 06:04:56 | U-64 | apt-get upgrade(설정 유지) | OK
+HARDEN | 06:05:09 | U-02 | libpam-pwquality 설치 | OK
+HARDEN | 06:05:09 | U-02 | pwquality.conf minlen 8, d/u/l/ocredit -1, enforce_for_root | OK
+HARDEN | 06:05:09 | U-02 | common-password에 pam_pwhistory remember=4 | OK
+HARDEN | 06:05:09 | U-02 | login.defs MAX 90 / MIN 1(새 계정부터, 기존 계정 미적용 — 사용자 결정) | OK
+HARDEN | 06:05:09 | U-03 | faillock deny=10 unlock_time=120 + common-auth·common-account | OK
+HARDEN | 06:05:09 | U-01 | sshd_config.d/10-kisa.conf PermitRootLogin no + reload | OK
+HARDEN | 06:05:09 | U-06 | pam.d/su pam_wheel group=sudo | OK
+HARDEN | 06:05:10 | U-18 | chmod 400 /etc/shadow | OK
+HARDEN | 06:05:10 | U-21 | chmod 640 /etc/rsyslog.conf | OK
+HARDEN | 06:05:10 | U-23 | chmod u-s /usr/bin/pkexec | OK
+HARDEN | 06:05:10 | U-37 | chmod 2750 /usr/bin/crontab | OK
+HARDEN | 06:05:10 | U-37 | chmod 640 /etc/crontab /etc/cron.d/* | OK
+HARDEN | 06:05:12 | U-28 | ufw 인바운드 기본 거부 + 22(관리망)·80 허용, 활성화 | OK
+재부팅 필요 여부: 예
+에이전트: active
+HARDEN 끝 2026-12-15T06:05:12Z 백업 /root/kisa-backup-20261215T055938Z
+SUMMARY | 조치 OK=15 NG=0

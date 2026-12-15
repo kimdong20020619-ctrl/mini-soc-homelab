@@ -42,7 +42,7 @@
 | U-34 | Finger 비활성화 | 68 | finger 비활성 | 해당없음 후보 | 서비스 존재 3근거(패키지·유닛·포트) |
 | U-35 | 공유 서비스 익명 접근 | 70 | (FTP·Samba 등) 익명 접근 제한 | 해당없음 후보 | 同 |
 | U-36 | r 계열 서비스 | 77 | r 계열 비활성 | 해당없음 후보 | 同 |
-| U-37 | crontab·at 권한 | 80 | crontab·at에 일반 사용자 실행 권한 없음 + 관련 파일 640 이하 | 자동 | `stat /usr/bin/crontab /usr/bin/at`, `/etc/crontab`·`/etc/cron.*`·`cron.allow/deny`·`at.allow/deny` |
+| U-37 | crontab·at 권한 | 80 | 실행 파일 root·750 이하(특수 비트 불가), cron·at 관련 파일(/etc/crontab, cron.allow·deny, at.allow·deny, cron.d, 작업 목록) root·640 이하, cron.hourly·daily·weekly·monthly 포함(원문 p82 표) — 2026-12-15 원문 대조로 범위 확정 | 자동 | `stat` — 디렉터리는 root·750 이하로 해석 |
 | U-38 | DoS 취약 서비스 | 83 | echo·discard·daytime·chargen·ntp·dns·snmp 등 비활성 | 자동 | inetd 소형 서비스 없음 + 외부에 열린 ntp/dns/snmp 포트 없음(127.0.0.53 resolved 스텁은 로컬 전용 — 판단을 근거에 명시, Task 6에서 사용자 확인) |
 | U-39 | 불필요한 NFS | 86 | NFS 데몬 비활성 | 해당없음 후보 | 3근거 |
 | U-40 | NFS 접근 통제 | 89 | 접근 통제 + 설정 파일 644 이하 | 해당없음 후보 | 3근거 + `/etc/exports` 없음 |
