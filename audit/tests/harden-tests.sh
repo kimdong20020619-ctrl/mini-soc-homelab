@@ -67,6 +67,12 @@ t_u28_aborts_outside_mgmt() { # 관리망 밖 SSH 연결이 있으면 ufw를 아
   local out; out=$(HARDEN_NO_MAIN=1 bash -c "source '$HSCRIPT'; ss() { echo '0 0 10.10.10.20:22 10.10.10.5:40000'; }; ufw() { echo UFW-CALLED; }; u28_ufw; echo rc=\$?")
   check t_u28_aborts_outside_mgmt "rc=1:no-ufw" "$(grep -o 'rc=[0-9]' <<<"$out"):$(grep -q UFW-CALLED <<<"$out" && echo ufw-called || echo no-ufw)"; }
 
+t_u02_existing_failure_propagates() { new_root; put etc/passwd $'dongwoo:x:1000:1000::/home/dongwoo:/bin/bash\nalice:x:1001:1001::/home/alice:/bin/bash'
+  local rc; hrun 'passwd() { echo "$2 P 12/01/2026"; }; chage() { [[ "$*" == *dongwoo* ]] && return 1; return 0; }; u02_existing' >/dev/null; rc=$?
+  check t_u02_existing_failure_propagates 1 "$rc"; done_root; }
+t_u37_dir_special_bits() { new_root; mkdir -p "$HRT/etc/cron.daily"; put etc/crontab x; chmod 2755 "$HRT/etc/cron.daily"
+  hrun 'u37_cron'; check t_u37_dir_special_bits 700 "$(stat -c %a "$HRT/etc/cron.daily")"; chmod -R u+rwx "$HRT"; done_root; }
+
 for t in $(declare -F | awk '{print $3}' | grep '^t_'); do "$t"; done
 printf 'HARDEN-TESTS PASS %d / FAIL %d\n' "$PASS" "$FAIL"
 [[ $FAIL -eq 0 ]]

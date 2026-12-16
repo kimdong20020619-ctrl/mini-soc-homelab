@@ -51,13 +51,17 @@ u02_logindefs() {
   grep -qE '^PASS_MAX_DAYS[[:space:]]+90$' "$f" && grep -qE '^PASS_MIN_DAYS[[:space:]]+1$' "$f"
 }
 # 기존 관리 계정에도 적용(agy 검토·사용자 결정 2026-12-15): 비밀번호를 쓰는 계정은 chage, 잠긴 계정(root)은 예외로 증빙
-u02_existing() {
-  local u st
+u02_existing() { # 한 계정이라도 실패(상태 확인 불가·chage 실패)하면 1 — step이 OK로 숨기지 않게
+  local u st rc=0
   for u in $(awk -F: '$3==0 || ($3>=1000 && $3!=65534) {print $1}' "$HR/etc/passwd"); do
     st=$(passwd -S "$u" 2>/dev/null | awk '{print $2}')
-    if [[ "$st" == P ]]; then chage -M 90 -m 1 "$u" && echo "$u: chage -M 90 -m 1"
-    else echo "$u: 비밀번호 상태 ${st:-?}(L=잠김·NP=없음) — chage 대상 아님(예외 증빙)"; fi
+    case "$st" in
+      P) if chage -M 90 -m 1 "$u"; then echo "$u: chage -M 90 -m 1"; else echo "$u: chage 실패"; rc=1; fi ;;
+      L|NP) echo "$u: 비밀번호 상태 $st(L=잠김·NP=없음) — chage 대상 아님(예외 증빙)" ;;
+      *) echo "$u: 비밀번호 상태 확인 실패"; rc=1 ;;
+    esac
   done
+  return $rc
 }
 
 u03_faillock() { # Debian pam_faillock 표준 순서. 순서가 틀리면 전체 로그인이 막히므로 형식이 예상과 다르면 손대지 않는다
@@ -89,11 +93,15 @@ u06_wheel() {
 }
 
 u37_cron() { # 원문 p80~82: crontab 실행 파일 root·750(SGID 제거), 관련 파일 640, cron.* 디렉터리 700(KISA 750 이하 + CIS 700)
-  local d
-  [[ -e "$HR/usr/bin/crontab" ]] && chmod 750 "$HR/usr/bin/crontab"
-  chmod 640 "$HR/etc/crontab" && find "$HR/etc/cron.d" -maxdepth 1 -type f -exec chmod 640 {} + || return 1
-  for d in cron.hourly cron.daily cron.weekly cron.monthly cron.d; do [[ -d "$HR/etc/$d" ]] && chmod 700 "$HR/etc/$d"; done
-  return 0
+  # 디렉터리는 GNU chmod가 숫자 4자리로는 SGID·sticky를 남기므로 00700(5자리)으로 특수 비트까지 지운다. 실패는 모두 1로
+  local d rc=0
+  if [[ -e "$HR/usr/bin/crontab" ]]; then chmod 750 "$HR/usr/bin/crontab" || rc=1; fi
+  chmod 640 "$HR/etc/crontab" || rc=1
+  if [[ -d "$HR/etc/cron.d" ]]; then find "$HR/etc/cron.d" -maxdepth 1 -type f -exec chmod 640 {} + || rc=1; fi
+  for d in cron.hourly cron.daily cron.weekly cron.monthly cron.d; do
+    if [[ -d "$HR/etc/$d" ]]; then chmod 00700 "$HR/etc/$d" || rc=1; fi
+  done
+  return $rc
 }
 
 # SSH 잠금 방지: 지금 열린 SSH 연결의 출발지가 모두 관리망(192.168.56.0/24)일 때만 ufw를 켠다

@@ -52,4 +52,10 @@ sec "U-64 패치 이력·자동 업데이트"
 cat /etc/apt/apt.conf.d/20auto-upgrades; grep -h 'Start-Date' /var/log/apt/history.log 2>/dev/null | tail -3
 sec "SCA(3단 대조 가능 여부)"
 grep -A3 '<sca>' /var/ossec/etc/ossec.conf; grep -i 'sca:' /var/ossec/logs/ossec.log | tail -4; ls /var/ossec/ruleset/sca/ 2>&1 | head
+sec "최종 조치 확인(2026-12-15 보정2 이후 추가 절)"
+ls -ld /etc/cron.hourly /etc/cron.daily /etc/cron.weekly /etc/cron.monthly /etc/cron.d
+passwd -S root; passwd -S dongwoo; chage -l dongwoo | grep -E 'Maximum|Minimum|Password expires'
+grep -E '^DEFAULT_(INPUT|OUTPUT)_POLICY' /etc/default/ufw
+grep -nE 'pam_(faillock|pwquality|pwhistory)' /etc/pam.d/common-auth /etc/pam.d/common-account /etc/pam.d/common-password
+dpkg-query -W -f '${Package}\n' | grep -E '^(gnome-screensaver|xscreensaver|light-locker|xserver-xorg-core|gdm3|lightdm)$' || echo "데스크톱·화면 잠금 패키지 없음"
 echo "SUMMARY | 독립 대조 명령 실행 완료"

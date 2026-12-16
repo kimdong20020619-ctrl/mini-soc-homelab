@@ -1,4 +1,0 @@
-# 픽스처 테스트 실행 기록 2026-12-15T08:18:25Z — target-web 임시 디렉터리, 일반 계정(sudo 없음)
-PASS 141 / FAIL 0
-HARDEN-TESTS PASS 16 / FAIL 0
-SUMMARY | 위 두 줄(PASS·HARDEN-TESTS) 참조

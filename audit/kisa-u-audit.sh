@@ -95,6 +95,10 @@ dir_glob() {
   return 0
 }
 isint() { [[ "${1:-}" =~ ^-?[0-9]+$ ]]; }
+# dec <값>: 정수면 10진수로 정규화해 출력(0120 → 120), 아니면 1. 산술 비교는 반드시 이 값으로 한다
+dec() { isint "${1:-}" || return 1; local n="${1#-}"; n=$((10#$n)); [[ "$1" == -* ]] && n=$((-n)); printf '%s' "$n"; }
+# 모듈 줄에서 key=토큰 전체(숫자만 잘라 오지 않는다 — minlen=8abc를 8로 읽지 않게)
+optval() { sed -nE "s/.*[[:space:]]$1=([^[:space:]]+).*/\1/p" <<<"$2" | head -1; }
 
 # /etc/passwd를 쓰는 항목 공통: 못 읽거나 비어 있으면 점검불가를 내고 1을 돌려준다
 need_passwd() {
@@ -138,10 +142,12 @@ sshd_first_value() { # 같은 키가 여러 번 나오면 처음 값이 이긴�
   fstate "$main" || return 1
   local line f pat v l pats
   while IFS= read -r line; do
-    if [[ "$line" =~ ^[[:space:]]*[Ii]nclude[[:space:]]+(.+)$ ]]; then
+    if [[ "${line,,}" =~ ^[[:space:]]*include([[:space:]]+|[[:space:]]*=[[:space:]]*)(.+)$ ]]; then
+      local incl="${line:${#line}-${#BASH_REMATCH[2]}}"   # 경로 부분은 소문자로 바꾸기 전 원래 문자열에서 잘라 온다
       # read -a로 나눈다: 따옴표 없는 펼침은 glob을 실제 파일시스템에 먼저 풀어 버린다(테스트 모드에서 발견)
-      read -r -a pats <<<"${BASH_REMATCH[1]}"
+      read -r -a pats <<<"$incl"
       for pat in "${pats[@]}"; do
+        pat="${pat#\"}"; pat="${pat%\"}"; pat="${pat#\'}"; pat="${pat%\'}"   # 따옴표 경로
         [[ "$pat" == /* ]] || pat="/etc/ssh/$pat"
         dir_glob "$(rf "$(dirname "$pat")")" "$(basename "$pat")"; [[ $? -eq 3 ]] && return 1
         for f in "${GLOB[@]}"; do
@@ -200,24 +206,25 @@ check_U02() {
   fi
   local k v
   for k in minlen dcredit ucredit lcredit ocredit; do
-    v=$(sed -nE "s/.*[[:space:]]${k}=(-?[0-9]+).*/\1/p" <<<"${qline#*:}")      # 모듈 줄 옵션이 우선
+    v=$(optval "$k" "${qline#*:}")      # 모듈 줄 옵션이 우선(토큰 전체)
     [[ -n "$v" ]] || v=$(conf_last "$k" "${pwqfiles[@]}")
     ev+=("$k=${v:-미설정}")
-    if [[ "$k" == minlen ]]; then { isint "$v" && (( v >= 8 )); } || problems+=("minlen<8 또는 미설정")
-    else { isint "$v" && (( v <= -1 )); } || problems+=("$k>-1 또는 미설정"); fi
+    local n; n=$(dec "$v") || n=""
+    if [[ "$k" == minlen ]]; then { [[ -n "$n" ]] && (( n >= 8 )); } || problems+=("minlen<8·미설정·정수 아님")
+    else { [[ -n "$n" ]] && (( n <= -1 )); } || problems+=("$k>-1·미설정·정수 아님"); fi
   done
-  v=$(sed -nE 's/.*[[:space:]]remember=([0-9]+).*/\1/p' <<<"${hline#*:}")
+  v=$(optval remember "${hline#*:}")
   [[ -n "$v" ]] || v=$(conf_last remember "$pwh")
   ev+=("remember=${v:-미설정}")
   if [[ -z "$hline" ]]; then problems+=("pam_pwhistory 미적용")
   else
     [[ -n "$uline" && ${hline%%:*} -gt ${uline%%:*} ]] && problems+=("pam_pwhistory가 pam_unix 아래")
-    { isint "$v" && (( v >= 4 )); } || problems+=("remember<4 또는 미설정")
+    { n=$(dec "$v") && (( n >= 4 )); } || problems+=("remember<4·미설정·정수 아님")
   fi
   local mx mn; mx=$(conf_last PASS_MAX_DAYS "$ld"); mn=$(conf_last PASS_MIN_DAYS "$ld")
   ev+=("PASS_MAX_DAYS=${mx:-미설정}" "PASS_MIN_DAYS=${mn:-미설정}")
-  { isint "$mx" && (( mx >= 1 && mx <= 90 )); } || problems+=("PASS_MAX_DAYS 1~90 아님")
-  { isint "$mn" && (( mn >= 1 )); } || problems+=("PASS_MIN_DAYS<1")
+  { n=$(dec "$mx") && (( n >= 1 && n <= 90 )); } || problems+=("PASS_MAX_DAYS 1~90 아님")
+  { n=$(dec "$mn") && (( n >= 1 )); } || problems+=("PASS_MIN_DAYS<1")
   if (( ${#problems[@]} == 0 )); then emit U-02 양호 "${ev[*]}"
   else emit U-02 취약 "$(IFS=,; echo "${problems[*]}") / ${ev[*]}"; fi
 }
@@ -230,20 +237,20 @@ check_U03() {
   local mods; mods=$(active_lines "$ca" | grep -E '^[[:space:]]*auth[[:space:]].*pam_(faillock|tally2?)\.so')
   [[ -n "$mods" ]] || { emit U-03 취약 "common-auth에 계정 잠금 모듈(faillock/tally) 없음"; return; }
   fstate "$fl"; [[ $? -eq 3 ]] && { emit U-03 점검불가 "faillock.conf 못 읽음"; return; }
-  local deny src v bad=""
-  # 모듈 줄마다 deny가 다를 수 있어(preauth·authfail) 모두 본다. 하나라도 1~10 밖이면 취약.
-  local all; all=$(grep -oE '(^|[[:space:]])deny=-?[0-9]+' <<<"$mods" | sed 's/.*deny=//')
-  if [[ -n "$all" ]]; then
-    src="common-auth 옵션"; deny=$(tr '\n' ' ' <<<"$all")
-    for v in $all; do (( v >= 1 && v <= 10 )) || bad=1; done
-  else
-    deny=$(conf_last deny "$fl"); src="faillock.conf"
-    if [[ -z "$deny" ]] && grep -q pam_faillock <<<"$mods"; then deny=3; src="pam_faillock 기본값"; fi
-    [[ -n "$deny" ]] || { emit U-03 취약 "잠금 모듈은 있으나 deny 미설정"; return; }
-    { isint "$deny" && (( deny >= 1 && deny <= 10 )); } || bad=1
-  fi
-  if [[ -z "$bad" ]]; then emit U-03 양호 "deny=${deny% } ($src)"
-  else emit U-03 취약 "deny=${deny% } ($src) — 10회 초과·0 이하·정수 아님"; fi
+  # 모듈 줄마다 실제로 적용되는 deny를 구한다: 줄 옵션 → 없으면 faillock.conf → 없으면 pam_faillock 기본값 3.
+  # 일부 줄만 deny를 적어도 나머지 줄은 faillock.conf 값을 쓰므로 모두 평가한다. 하나라도 1~10 밖·정수 아님이면 취약.
+  local conf_deny line tok n bad="" ev=()
+  conf_deny=$(conf_last deny "$fl")
+  while IFS= read -r line; do
+    tok=$(optval deny "$line")
+    if [[ -n "$tok" ]]; then ev+=("줄옵션 deny=$tok")
+    elif [[ "$line" == *pam_faillock* ]]; then tok="${conf_deny:-3}"; ev+=("$( [[ -n "$conf_deny" ]] && echo "faillock.conf deny=$tok" || echo "기본값 deny=3")")
+    else ev+=("tally 줄 deny 미설정"); bad=1; continue; fi
+    { n=$(dec "$tok") && (( n >= 1 && n <= 10 )); } || bad=1
+  done <<<"$mods"
+  local deny src; deny=$(printf '%s, ' "${ev[@]}"); deny="${deny%, }"; src="줄별 적용값"
+  if [[ -z "$bad" ]]; then emit U-03 양호 "$deny ($src)"
+  else emit U-03 취약 "$deny ($src) — 10회 초과·0 이하·정수 아님 포함"; fi
 }
 
 # U-04 비밀번호 파일 보호 (원문 p25): /etc/passwd 둘째 필드가 x(쉐도우 사용)이고 /etc/shadow가 있으면 양호.
@@ -376,7 +383,8 @@ check_U14() {
     readable=$((readable+1))
     while IFS= read -r line; do
       val=$(sed -nE 's/.*(^|[[:space:];])(export[[:space:]]+)?PATH=("([^"]*)"|'"'"'([^'"'"']*)'"'"'|([^[:space:];]*)).*/\4\5\6/p' <<<"$line")
-      [[ -n "$val" || "$line" == *'PATH=""'* ]] || continue
+      # 값이 비어도(PATH="" · PATH='' · export PATH=) 빈 PATH = 현재 디렉터리 검색이라 평가한다
+      [[ -n "$val" ]] || [[ "$line" =~ PATH=(\"\"|\'\'|[[:space:]]*$|[[:space:];]) ]] || continue
       # 빈 항목(앞·중간·끝)을 그대로 살려 나눈다(IFS read는 끝의 빈 항목을 버린다)
       local rest="$val" ents=() i n
       while [[ "$rest" == *:* ]]; do ents+=("${rest%%:*}"); rest="${rest#*:}"; done; ents+=("$rest")

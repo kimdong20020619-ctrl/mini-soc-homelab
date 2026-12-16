@@ -312,6 +312,29 @@ t_U37_cron_dir_755_vuln() { fx_new; fxo usr/bin/crontab x root 750; fxo etc/cron
 t_U37_spool_user_owner_vuln() { fx_new; fxo usr/bin/crontab x root 750; fxo etc/crontab x root 640; fxo var/spool/cron/crontabs/dongwoo x dongwoo 600
   check t_U37_spool_user_owner_vuln 취약 "$(fx_run check_U37)"; }
 
+# ---- agy 3차 코드 확인(2026-12-16) 재현 테스트 ----
+t_U03_nonint_deny() { fx_new; fx etc/pam.d/common-auth 'auth requisite pam_faillock.so preauth deny=abc'; fx etc/security/faillock.conf 'deny = 5'
+  check t_U03_nonint_deny 취약 "$(fx_run check_U03)"; }
+t_U03_partial_deny() { fx_new; fx etc/pam.d/common-auth $'auth requisite pam_faillock.so preauth deny=5\nauth [default=die] pam_faillock.so authfail'; fx etc/security/faillock.conf 'deny = 20'
+  check t_U03_partial_deny 취약 "$(fx_run check_U03)"; }
+t_U03_octal_conf() { fx_new; fx etc/pam.d/common-auth 'auth requisite pam_faillock.so preauth'; fx etc/security/faillock.conf 'deny = 012'
+  check t_U03_octal_conf 취약 "$(fx_run check_U03)"; }
+t_U02_octal_max_days() { fx_new; fx etc/security/pwquality.conf "$U02_PWQ"; fx etc/pam.d/common-password "$U02_CP"; fx etc/login.defs $'PASS_MAX_DAYS 0120\nPASS_MIN_DAYS 1'
+  check t_U02_octal_max_days 취약 "$(fx_run check_U02)"; }
+t_U02_inline_minlen_nonint() { fx_new; fx etc/security/pwquality.conf "$U02_PWQ"; fx etc/login.defs $'PASS_MAX_DAYS 90\nPASS_MIN_DAYS 1'
+  fx etc/pam.d/common-password $'password requisite pam_pwquality.so retry=3 minlen=8abc\npassword required pam_pwhistory.so remember=4\npassword [success=1 default=ignore] pam_unix.so obscure yescrypt'
+  check t_U02_inline_minlen_nonint 취약 "$(fx_run check_U02)"; }
+t_U02_inline_remember_neg() { fx_new; fx etc/security/pwquality.conf "$U02_PWQ"; fx etc/security/pwhistory.conf 'remember = 5'; fx etc/login.defs $'PASS_MAX_DAYS 90\nPASS_MIN_DAYS 1'
+  fx etc/pam.d/common-password $'password requisite pam_pwquality.so retry=3\npassword required pam_pwhistory.so remember=-4\npassword [success=1 default=ignore] pam_unix.so obscure yescrypt'
+  check t_U02_inline_remember_neg 취약 "$(fx_run check_U02)"; }
+t_U14_empty_single_quote() { fx_new; fx etc/profile "PATH=''"; check t_U14_empty_single_quote 취약 "$(fx_run check_U14)"; }
+t_U14_export_empty() { fx_new; fx etc/profile 'export PATH='; check t_U14_export_empty 취약 "$(fx_run check_U14)"; }
+for _v in 'Include=/etc/ssh/sshd_config.d/*.conf' 'INCLUDE /etc/ssh/sshd_config.d/*.conf' 'Include "/etc/ssh/sshd_config.d/*.conf"'; do
+  _n=$(( ${_n:-0} + 1 ))
+  eval "t_U01_include_variant_${_n}() { fx_new; fx usr/sbin/sshd x; fx _ss_tuln.txt \"\$SS_HDR\"; fx etc/ssh/sshd_config \$'${_v}\\nPermitRootLogin no'; fx etc/ssh/sshd_config.d/10.conf 'PermitRootLogin yes'
+    check t_U01_include_variant_${_n} 취약 \"\$(fx_run check_U01)\"; }"
+done
+
 for t in $(declare -F | awk '{print $3}' | grep '^t_'); do "$t"; done
 printf 'PASS %d / FAIL %d\n' "$PASS" "$FAIL"
 [[ $FAIL -eq 0 ]]
