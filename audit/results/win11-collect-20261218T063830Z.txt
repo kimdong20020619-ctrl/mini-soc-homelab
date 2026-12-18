@@ -1,0 +1,18 @@
+== 에이전트
+   ID: 003, Name: win11-target, IP: any, Active
+== 매니저 active, logall=<logall>no <logall_json>no 
+== alerts.json (T0=2026-12-18T06:33:00 이후, agent=win11-target)
+   이벤트 39건
+   ndows-Sysmon EID     1 | rule 92021 L3 x10 | 2026-12-18T06:34:04~2026-12-18T06:38:09 | powershell.exe
+   ndows-Sysmon EID    11 | rule 92219 L6 x10 | 2026-12-18T06:35:35~2026-12-18T06:35:38 | svchost.exe
+   ndows-Sysmon EID    11 | rule 92213 L15 x6 | 2026-12-18T06:35:35~2026-12-18T06:37:46 | powershell.exe
+    Application EID  1001 | rule 60608 L4 x4 | 2026-12-18T06:35:36~2026-12-18T06:36:06 | 
+         System EID  7040 | rule 61104 L3 x2 | 2026-12-18T06:35:35~2026-12-18T06:35:46 | 
+         System EID    20 | rule 61102 L5 x2 | 2026-12-18T06:35:35~2026-12-18T06:35:35 | 
+              - EID     - | rule 501 L3 x1 | 2026-12-18T06:34:02~2026-12-18T06:34:02 | 
+              - EID     - | rule 657 L3 x1 | 2026-12-18T06:34:28~2026-12-18T06:34:28 | 
+              - EID     - | rule 506 L3 x1 | 2026-12-18T06:34:29~2026-12-18T06:34:29 | 
+              - EID     - | rule 503 L3 x1 | 2026-12-18T06:35:32~2026-12-18T06:35:32 | 
+    Application EID 16384 | rule 60642 L3 x1 | 2026-12-18T06:37:14~2026-12-18T06:37:14 | 
+== archives.json: 없음/비어 있음
+SUMMARY | win11-target 조회 T0=2026-12-18T06:33:00

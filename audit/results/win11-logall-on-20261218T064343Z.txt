@@ -1,0 +1,30 @@
+12:    <logall_json>yes</logall_json>
+manager: active, 적용 시각 2026-12-18T06:43:42Z
+== 에이전트
+   ID: 003, Name: win11-target, IP: any, Active
+== 매니저 active, logall=<logall>no <logall_json>yes 
+== alerts.json (T0=2026-12-18T06:33:00 이후, agent=win11-target)
+   이벤트 48건
+   ndows-Sysmon EID     1 | rule 92021 L3 x11 | 2026-12-18T06:34:04~2026-12-18T06:38:41 | powershell.exe:powershell secedit /export /cfg $env:TEMP\\secpol.
+   ndows-Sysmon EID    11 | rule 92219 L6 x10 | 2026-12-18T06:35:35~2026-12-18T06:35:38 | svchost.exe>ssshim.dll
+   ndows-Sysmon EID    11 | rule 92213 L15 x6 | 2026-12-18T06:35:35~2026-12-18T06:37:46 | powershell.exe>__PSScriptPolicyTest_dpbob5gf.lnj.ps1 powershell.exe>__PSScriptPolicyTest_m3cta1xl.jle.ps1 powershell.exe>__PSScriptPolicyTest_wsshgtki.yq2.ps1
+    Application EID  1001 | rule 60608 L4 x4 | 2026-12-18T06:35:36~2026-12-18T06:36:06 | 
+   ndows-Sysmon EID     1 | rule 92031 L3 x4 | 2026-12-18T06:39:41~2026-12-18T06:39:45 | net.exe:net user net1.exe:C:\\WINDOWS\\system32\\net1 user
+         System EID  7040 | rule 61104 L3 x3 | 2026-12-18T06:35:35~2026-12-18T06:43:02 | 
+         System EID    20 | rule 61102 L5 x2 | 2026-12-18T06:35:35~2026-12-18T06:35:35 | 
+              - EID     - | rule 501 L3 x1 | 2026-12-18T06:34:02~2026-12-18T06:34:02 | 
+              - EID     - | rule 657 L3 x1 | 2026-12-18T06:34:28~2026-12-18T06:34:28 | 
+              - EID     - | rule 506 L3 x1 | 2026-12-18T06:34:29~2026-12-18T06:34:29 | 
+              - EID     - | rule 503 L3 x1 | 2026-12-18T06:35:32~2026-12-18T06:35:32 | 
+    Application EID 16384 | rule 60642 L3 x1 | 2026-12-18T06:37:14~2026-12-18T06:37:14 | 
+   ndows-Sysmon EID    11 | rule 92205 L9 x1 | 2026-12-18T06:38:29~2026-12-18T06:38:29 | powershell.exe>__PSScriptPolicyTest_fvugmnd0.t2d.ps1
+   ndows-Sysmon EID    13 | rule 92307 L3 x1 | 2026-12-18T06:41:32~2026-12-18T06:41:32 | services.exe
+   ndows-Sysmon EID     1 | rule 92066 L4 x1 | 2026-12-18T06:42:30~2026-12-18T06:42:30 | SecEdit.exe:\"C:\\WINDOWS\\system32\\SecEdit.exe\" /export /cf
+== archives.json (T0=2026-12-18T06:33:00 이후, agent=win11-target)
+   이벤트 13건
+         System EID    44 | rule - L- x5 | 2026-12-18T06:43:42~2026-12-18T06:43:42 | 
+   ndows-Sysmon EID     1 | rule - L- x3 | 2026-12-18T06:43:37~2026-12-18T06:43:41 | MoNotificationUx.exe:C:\\WINDOWS\\uus\\AMD64\\MoNotificationUx.exe /Cle auditpol.exe:auditpol.exe /get /subcategory:\"Security State Ch setup.exe:\"C:\\Program Files (x86)\\Microsoft\\EdgeUpdate\\
+   ndows-Sysmon EID    13 | rule - L- x2 | 2026-12-18T06:43:37~2026-12-18T06:43:41 | TrustedInstaller.exe services.exe
+         System EID  7040 | rule 61104 L3 x2 | 2026-12-18T06:43:42~2026-12-18T06:43:42 | 
+   ndows-Sysmon EID    11 | rule - L- x1 | 2026-12-18T06:43:37~2026-12-18T06:43:37 | MicrosoftEdge_X64_159.0.4402.55.exe>setup.exe
+SUMMARY | win11-target 조회 T0=2026-12-18T06:33:00

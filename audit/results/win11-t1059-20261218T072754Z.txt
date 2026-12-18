@@ -1,0 +1,61 @@
+== 에이전트
+   ID: 003, Name: win11-target, IP: any, Active
+== 매니저 active, logall=<logall>no <logall_json>yes 
+== alerts.json (T0=2026-12-18T07:25:00 이후, agent=win11-target)
+   이벤트 11건
+   [EID1 이미지] cmd.exe x2
+   [EID1 이미지] powershell.exe x1
+              - EID     - | rule 19009 L3 x5 | 2026-12-18T07:26:51~2026-12-18T07:26:51 | 
+   ndows-Sysmon EID    11 | rule 92213 L15 x2 | 2026-12-18T07:25:17~2026-12-18T07:25:29 | powershell.exe>__PSScriptPolicyTest_otiep011.lct.ps1 powershell.exe>__PSScriptPolicyTest_u43lziad.ztl.ps1
+   ndows-Sysmon EID     1 | rule 92057 L12 x1 | 2026-12-18T07:25:26~2026-12-18T07:25:26 | cmd.exe:\"cmd.exe\" /c powershell.exe -e  JgAgACgAZwBjAG0A
+   ndows-Sysmon EID     1 | rule 100101 L10 x1 | 2026-12-18T07:25:29~2026-12-18T07:25:29 | powershell.exe:powershell.exe  -e  JgAgACgAZwBjAG0AIAAoACcAaQBlAH
+   ndows-Sysmon EID     1 | rule 92052 L4 x1 | 2026-12-18T07:25:37~2026-12-18T07:25:37 | cmd.exe:\"cmd.exe\" /c
+         System EID 10010 | rule 61102 L5 x1 | 2026-12-18T07:25:54~2026-12-18T07:25:54 | 
+== archives.json (T0=2026-12-18T07:25:00 이후, agent=win11-target)
+   이벤트 985건
+   [EID1 이미지] hostname.exe x4
+   [EID1 이미지] powershell.exe x2
+   [EID1 이미지] whoami.exe x2
+   [EID1 이미지] cmd.exe x2
+   [EID1 이미지] widgets.exe x1
+   [EID1 이미지] mousocoreworker.exe x1
+   [EID1 이미지] taskhostw.exe x1
+              - EID     - | rule - L- x961 | 2026-12-18T07:25:33~2026-12-18T07:27:04 | 
+   ndows-Sysmon EID     1 | rule - L- x10 | 2026-12-18T07:25:17~2026-12-18T07:26:24 | HOSTNAME.EXE:\"C:\\WINDOWS\\system32\\HOSTNAME.EXE\" powershell.exe:\"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\ whoami.exe:\"C:\\WINDOWS\\system32\\whoami.exe\"
+              - EID     - | rule 19009 L3 x5 | 2026-12-18T07:26:51~2026-12-18T07:26:51 | 
+   ndows-Sysmon EID    11 | rule 92213 L15 x2 | 2026-12-18T07:25:17~2026-12-18T07:25:29 | powershell.exe>__PSScriptPolicyTest_otiep011.lct.ps1 powershell.exe>__PSScriptPolicyTest_u43lziad.ztl.ps1
+   ndows-Sysmon EID     1 | rule 92057 L12 x1 | 2026-12-18T07:25:26~2026-12-18T07:25:26 | cmd.exe:\"cmd.exe\" /c powershell.exe -e  JgAgACgAZwBjAG0A
+   ndows-Sysmon EID     1 | rule 100101 L10 x1 | 2026-12-18T07:25:29~2026-12-18T07:25:29 | powershell.exe:powershell.exe  -e  JgAgACgAZwBjAG0AIAAoACcAaQBlAH
+   ndows-Sysmon EID    13 | rule - L- x1 | 2026-12-18T07:25:30~2026-12-18T07:25:30 | Explorer.EXE
+       Security EID  4624 | rule - L- x1 | 2026-12-18T07:25:33~2026-12-18T07:25:33 | 
+       Security EID  4672 | rule - L- x1 | 2026-12-18T07:25:33~2026-12-18T07:25:33 | 
+   ndows-Sysmon EID     1 | rule 92052 L4 x1 | 2026-12-18T07:25:37~2026-12-18T07:25:37 | cmd.exe:\"cmd.exe\" /c
+         System EID 10010 | rule 61102 L5 x1 | 2026-12-18T07:25:54~2026-12-18T07:25:54 | 
+== T1059.001 인코딩 명령(JgAgACgAZwBjAG0A) — 수집·경보 구분
+-- archives.json
+   2026-12-18T07:25:26 EID 1 rule 92057 L12 Powershell.exe spawned a powershell process which executed a base64 encoded comm | cmd.exe <- powershell.exe
+   2026-12-18T07:25:29 EID 1 rule 100101 L10 T1059.001 - Encoded PowerShell command | powershell.exe <- cmd.exe
+-- alerts.json
+   2026-12-18T07:25:26 EID 1 rule 92057 L12 Powershell.exe spawned a powershell process which executed a base64 encoded comm | cmd.exe <- powershell.exe
+   2026-12-18T07:25:29 EID 1 rule 100101 L10 T1059.001 - Encoded PowerShell command | powershell.exe <- cmd.exe
+== 같은 시간대(07:25~07:27) win11-target 경보 전체
+   92213 L15 x2 Executable file dropped in folder commonly used by malware
+   19009 L3 x2 CIS Microsoft Windows 11 Enterprise Benchmark v3.0.0: Ensure 'Minimum 
+   92057 L12 x1 Powershell.exe spawned a powershell process which executed a base64 en
+   100101 L10 x1 T1059.001 - Encoded PowerShell command
+   92052 L4 x1 Windows command prompt started by an abnormal process
+   61102 L5 x1 Windows System error event
+   19009 L3 x1 CIS Microsoft Windows 11 Enterprise Benchmark v3.0.0: Ensure 'Enforce 
+   19009 L3 x1 CIS Microsoft Windows 11 Enterprise Benchmark v3.0.0: Ensure 'Maximum 
+   19009 L3 x1 CIS Microsoft Windows 11 Enterprise Benchmark v3.0.0: Ensure 'Account 
+== 92057 룰 조건(참고)
+/var/ossec/ruleset/rules/0800-sysmon_id_1.xml:  <rule id="92057" level="12">
+/var/ossec/ruleset/rules/0800-sysmon_id_1.xml-    <field name="win.eventdata.parentImage" type="pcre2">(?i)powershell\.exe</field>
+/var/ossec/ruleset/rules/0800-sysmon_id_1.xml-    <field name="win.eventdata.commandLine" type="pcre2">(?i)powershell\.exe.+\-\b(encodedcommand|e|ea|ec|encodeda|encode|en|enco)\b</field>
+/var/ossec/ruleset/rules/0800-sysmon_id_1.xml-    <description>Powershell.exe spawned a powershell process which executed a base64 encoded command</description>
+/var/ossec/ruleset/rules/0800-sysmon_id_1.xml-  <rule id="92058" level="12">
+== 방화벽 차단 100110 (10.10.10.30 -> :1515, 06:50 이후)
+5
+12:    <logall_json>no</logall_json>
+manager: active, 적용 시각 2026-12-18T07:27:53Z
+SUMMARY | logall_json=no

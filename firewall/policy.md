@@ -45,13 +45,14 @@ OPNsense는 **패킷이 들어오는 인터페이스**의 규칙을 위에서부
 |:-:|:-:|:-:|---|---|---|---|:-:|---|
 | C1 | 6 | 허용 | TCP/UDP | CORP net | This Firewall | 53 | – | target-web의 DNS 서버는 방화벽(Unbound) |
 | C2 | 9 | 허용 | TCP | `TARGET_WEB` | `WAZUH_SRV` | 1514 | – | Wazuh 에이전트 이벤트 전송([CHG-002](change-log.md)) |
+| C2b | 10 | 허용 | TCP | `WIN11_TARGET` | `WAZUH_SRV` | 1514 | – | Windows 타깃 Wazuh 에이전트 이벤트 전송([CHG-003](change-log.md)) |
 | C3 | 8 | **차단** | any | CORP net | LAN net | any | ✅ | 서버가 뚫려도 관리망으로 못 넘어오게(측면 이동 차단) |
 | C4 | 8 | **차단** | any | CORP net | This Firewall, LAN net | any | ✅ | 업무망에서 방화벽 관리 화면(10.10.10.1:443) 접근 차단 |
 | C5 | 6 | 허용 | TCP/UDP | CORP net | any | `WEB_OUT` | – | 업데이트 등 필수 통신 |
 | C6 | 7 | **차단** | any | CORP net | any | any | ✅ | 이그레스 필터링 — [T1105](../detections/T1105-ingress-tool.md) 완화책 |
 
 - 순서·목적지는 실제 방화벽 규칙 화면 기준이다. C1~C4는 `screenshots/fw-chg002-revoked.png`, C4 목적지와 C5·C6은 CHG-002 이전 화면 `screenshots/fw-rules-corp.png`.
-- C2(P9)는 C3보다 위에 둔다. 목적지 Wazuh 서버가 관리망 안에 있어 C3에 먼저 걸리기 때문이다. P9는 로그를 끈다(에이전트 통신이 계속 흘러 차단 로그 판독을 방해). 등록용 1515는 CHG-002에서 임시로 열었다가 지웠다(화면 `fw-chg002-applied.png` → `fw-chg002-revoked.png`, 변경 기록 [CHG-002](change-log.md) 3~7절).
+- C2(P9)는 C3보다 위에 둔다. 목적지 Wazuh 서버가 관리망 안에 있어 C3에 먼저 걸리기 때문이다. P9는 로그를 끈다(에이전트 통신이 계속 흘러 차단 로그 판독을 방해). 등록용 1515는 CHG-002에서 임시로 열었다가 지웠다(화면 `fw-chg002-applied.png` → `fw-chg002-revoked.png`, 변경 기록 [CHG-002](change-log.md) 3~7절). C2b(P10)는 win11-target용으로 같은 방식(CHG-003)이며 P9 바로 다음(sequence 755)에 둔다.
 - C3·C4를 C5보다 위에 둔다. C5의 목적지 `any`에는 관리망·방화벽 자신도 포함되기 때문이다.
 - 설치 때 넣은 임시 규칙 `TEMP 설치용`은 업무망 기본 규칙(P6~P8)을 넣은 뒤 지운다.
 

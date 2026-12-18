@@ -28,14 +28,15 @@
 ```
 
 ## 기술 스택
-VirtualBox · Ubuntu 22.04 · Windows 11(호스트 에이전트) · **Wazuh 4.x** · Sysmon · **OPNsense 26.7** · Windows 10 타깃·Atomic Red Team(예정)
+VirtualBox · Ubuntu 22.04 · Windows 11(호스트 에이전트) · **Wazuh 4.x** · Sysmon · **OPNsense 26.7** · Windows 11 타깃 VM(win11-target) · Atomic Red Team
 
 ## 진행 상태 (체크리스트)
 
 - [x] 네트워크 구성 → `docs/01-setup.md` (2026-11-28)
 - [x] Wazuh 서버 설치 — 4.14.11 All-in-One (2026-11-28)
 - [x] Windows 에이전트 등록 — 호스트 노트북(Windows 11) Active, 로그온 실패(4625) 알림 확인 (2026-11-28)
-- [ ] 에이전트(Ubuntu 타깃·Windows 10 타깃 VM) 등록
+- [x] 에이전트(Ubuntu 타깃·Windows 타깃 VM) 등록 — target-web(2026-12-02), win11-target(2026-12-18)
+- [x] 업무망 Windows 타깃 win11-target → `docs/05-win11-target-setup.md` (Win11 Enterprise 평가판 26H2 + Sysmon 15.22 + 에이전트 `003`, 방화벽 CHG-003. 정상 이벤트는 Sysmon·서버 아카이브에 각각 도착하지만 경보는 일부만(4624 5건 중 2건, 정상 프로세스 19건 중 0건). Atomic T1059.001 재현: 실행·수집·경보 모두 확인 — cmd 이벤트는 92057, powershell 이벤트는 커스텀 100101(첫 발동) — 2026-12-18)
 - [x] 업무망 웹 서버 target-web 에이전트 등록 — 그룹 `web-servers` (2026-12-02)
 - [x] Sysmon 연동 — Sysmon 15.22 + SwiftOnSecurity 설정, 노트북 에이전트 수집 확인 (2026-11-29)
 - [x] Atomic Red Team 설치 — target-web에 PowerShell 7.7.1 + Invoke-AtomicRedTeam 2.1.0, atomics master `a0e3f9bc` (2026-12-14)
@@ -44,7 +45,7 @@ VirtualBox · Ubuntu 22.04 · Windows 11(호스트 에이전트) · **Wazuh 4.x*
 - [x] 탐지 시나리오 7개 → `detections/` (T1059.001 기본 룰 92057, T1053.005 커스텀 룰 100102, T1110 기본 룰 5712, T1105 커스텀 룰 100103 — 2026-11-29 / T1070.004 FIM 기본 룰 553 — 2026-11-30 / T1190 커스텀 룰 100120 — 2026-12-02 / T1505.003·T1491.001 FIM 커스텀 룰 100130·기본 550 — 2026-12-11. 처음엔 무해한 명령으로 재현 → 2026-12-14 Atomic Red Team 표준 테스트로 재검증)
 - [x] MITRE 매핑 → `mitre-mapping.md` (9/9 — T1053.003 cron 지속성 추가 2026-12-14)
 - [x] pcap 분석 보고서 → `pcap-analysis/2026-02-28-easy-as-123.md` (Malware Traffic Analysis 2026-02-28, NetSupport RAT — 감염 호스트 5문항 공식 답안과 일치, C2·타임라인·IOC·ATT&CK — 2026-12-12)
-- [x] 방화벽 정책 운영(OPNsense) → `firewall/` (정책 9개·시험 13건·변경 절차 CHG-001·CHG-002, 차단 로그 Wazuh 연동 룰 100110 — 2026-12-02, 구축 기록 `docs/03-firewall-setup.md`)
+- [x] 방화벽 정책 운영(OPNsense) → `firewall/` (정책 9개·시험 13건·변경 절차 CHG-001·CHG-002·CHG-003(Windows 타깃 P10 추가, 12-18), 차단 로그 Wazuh 연동 룰 100110 — 2026-12-02, 구축 기록 `docs/03-firewall-setup.md`)
 
 > 상세 구축 절차는 `docs/01-setup.md`. 각 탐지 결과·스크린샷은 홈랩 실행 후 `detections/`에 채운다.
 

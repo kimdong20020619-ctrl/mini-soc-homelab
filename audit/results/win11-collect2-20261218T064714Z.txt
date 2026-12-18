@@ -1,0 +1,44 @@
+== 에이전트
+   ID: 003, Name: win11-target, IP: any, Active
+== 매니저 active, logall=<logall>no <logall_json>yes 
+== alerts.json (T0=2026-12-18T06:44:00 이후, agent=win11-target)
+   이벤트 493건
+              - EID     - | rule 19007 L7 x342 | 2026-12-18T06:44:29~2026-12-18T06:44:43 | 
+              - EID     - | rule 19008 L3 x119 | 2026-12-18T06:44:30~2026-12-18T06:44:43 | 
+              - EID     - | rule 19009 L3 x21 | 2026-12-18T06:44:29~2026-12-18T06:44:43 | 
+              - EID     - | rule 19005 L9 x2 | 2026-12-18T06:44:51~2026-12-18T06:45:16 | 
+         System EID  7040 | rule 61104 L3 x2 | 2026-12-18T06:45:34~2026-12-18T06:45:49 | 
+       Security EID  4624 | rule 60118 L3 x2 | 2026-12-18T06:46:54~2026-12-18T06:46:54 | 
+       Security EID  4634 | rule 67023 L3 x2 | 2026-12-18T06:46:54~2026-12-18T06:46:54 | 
+   ndows-Sysmon EID    11 | rule 92217 L6 x1 | 2026-12-18T06:45:36~2026-12-18T06:45:36 | wuaucltcore.exe>ssshim.dll
+   ndows-Sysmon EID    11 | rule 92213 L15 x1 | 2026-12-18T06:46:14~2026-12-18T06:46:14 | powershell.exe>__PSScriptPolicyTest_32a1k1im.dtt.ps1
+       Security EID  4672 | rule 67028 L3 x1 | 2026-12-18T06:46:54~2026-12-18T06:46:54 | 
+== archives.json (T0=2026-12-18T06:44:00 이후, agent=win11-target)
+   이벤트 1034건
+              - EID     - | rule - L- x486 | 2026-12-18T06:44:27~2026-12-18T06:45:14 | 
+              - EID     - | rule 19007 L7 x342 | 2026-12-18T06:44:29~2026-12-18T06:44:43 | 
+              - EID     - | rule 19008 L3 x119 | 2026-12-18T06:44:30~2026-12-18T06:44:43 | 
+              - EID     - | rule 19009 L3 x21 | 2026-12-18T06:44:29~2026-12-18T06:44:43 | 
+   ndows-Sysmon EID     1 | rule - L- x19 | 2026-12-18T06:44:13~2026-12-18T06:46:54 | auditpol.exe:auditpol.exe /get /subcategory:\"Security System E auditpol.exe:auditpol.exe /get /subcategory:\"System Integrity\ setup.exe:\"C:\\Program Files (x86)\\Microsoft\\EdgeWebView\
+   ndows-Sysmon EID    13 | rule - L- x8 | 2026-12-18T06:44:24~2026-12-18T06:46:53 | LogonUI.exe TrustedInstaller.exe setup.exe
+       Security EID  5379 | rule - L- x6 | 2026-12-18T06:46:56~2026-12-18T06:46:56 | 
+   ndows-Sysmon EID    11 | rule - L- x4 | 2026-12-18T06:44:54~2026-12-18T06:44:54 | svchost.exe>XboxIdp.Native.dll svchost.exe>XboxIdp.dll svchost.exe>XboxIdp.exe
+       Security EID  4624 | rule - L- x3 | 2026-12-18T06:46:10~2026-12-18T06:46:56 | 
+       Security EID  4672 | rule - L- x3 | 2026-12-18T06:46:10~2026-12-18T06:46:56 | 
+   ndows-Sysmon EID    12 | rule - L- x3 | 2026-12-18T06:46:49~2026-12-18T06:46:49 | LogonUI.exe
+              - EID     - | rule 19005 L9 x2 | 2026-12-18T06:44:51~2026-12-18T06:45:16 | 
+         System EID  7040 | rule 61104 L3 x2 | 2026-12-18T06:45:34~2026-12-18T06:45:49 | 
+       Security EID  4798 | rule - L- x2 | 2026-12-18T06:46:39~2026-12-18T06:46:53 | 
+       Security EID  4624 | rule 60118 L3 x2 | 2026-12-18T06:46:54~2026-12-18T06:46:54 | 
+       Security EID  4634 | rule 67023 L3 x2 | 2026-12-18T06:46:54~2026-12-18T06:46:54 | 
+    Application EID     0 | rule - L- x1 | 2026-12-18T06:44:30~2026-12-18T06:44:30 | 
+   ndows-Sysmon EID    11 | rule 92217 L6 x1 | 2026-12-18T06:45:36~2026-12-18T06:45:36 | wuaucltcore.exe>ssshim.dll
+         System EID 24665 | rule - L- x1 | 2026-12-18T06:46:10~2026-12-18T06:46:10 | 
+         System EID   566 | rule - L- x1 | 2026-12-18T06:46:10~2026-12-18T06:46:10 | 
+   ndows-Sysmon EID    11 | rule 92213 L15 x1 | 2026-12-18T06:46:14~2026-12-18T06:46:14 | powershell.exe>__PSScriptPolicyTest_32a1k1im.dtt.ps1
+    Application EID    23 | rule - L- x1 | 2026-12-18T06:46:46~2026-12-18T06:46:46 | 
+    Application EID    24 | rule - L- x1 | 2026-12-18T06:46:46~2026-12-18T06:46:46 | 
+         System EID    16 | rule - L- x1 | 2026-12-18T06:46:46~2026-12-18T06:46:46 | 
+       Security EID  4648 | rule - L- x1 | 2026-12-18T06:46:54~2026-12-18T06:46:54 | 
+       Security EID  4672 | rule 67028 L3 x1 | 2026-12-18T06:46:54~2026-12-18T06:46:54 | 
+SUMMARY | win11-target 조회 T0=2026-12-18T06:44:00
