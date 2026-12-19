@@ -1,0 +1,20 @@
+
+Firmware Boot Manager
+---------------------
+identifier              {fwbootmgr}
+displayorder            {bootmgr}
+                        {6f1c2a10-0000-0000-0000-000000000010}
+timeout                 0
+
+Windows Boot Manager
+--------------------
+identifier              {bootmgr}
+device                  partition=\Device\HarddiskVolume1
+path                    \EFI\Microsoft\Boot\bootmgfw.efi
+description             Windows Boot Manager
+locale                  en-US
+
+Firmware Application (101fffff)
+-------------------------------
+identifier              {6f1c2a10-0000-0000-0000-000000000010}
+description             ubuntu

@@ -1,0 +1,25 @@
+
+Firmware Boot Manager
+---------------------
+identifier              {fwbootmgr}
+displayorder            {bootmgr}
+                        {6f1c2a10-0000-0000-0000-000000000020}
+timeout                 0
+
+Windows Boot Manager
+--------------------
+identifier              {bootmgr}
+device                  partition=\Device\HarddiskVolume1
+path                    \EFI\Microsoft\Boot\bootmgfw.efi
+description             Windows Boot Manager
+default                 {current}
+displayorder            {current}
+                        {6f1c2a10-0000-0000-0000-000000000030}
+timeout                 30
+
+Firmware Application (101fffff)
+-------------------------------
+identifier              {6f1c2a10-0000-0000-0000-000000000020}
+device                  partition=\Device\HarddiskVolume1
+path                    \EFI\ubuntu\shimx64.efi
+description             UEFI OS

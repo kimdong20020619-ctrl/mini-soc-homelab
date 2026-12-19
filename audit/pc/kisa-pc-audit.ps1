@@ -32,6 +32,15 @@ function RegVal([string]$Path, [string]$Name) {
   if ($k.GetValueNames() -notcontains $Name) { return $null }
   return $k.GetValue($Name)
 }
+# DWORD여야 하는 값. REG_SZ ""·"0" 등이 들어 있으면 PS 5.1의 [int]"" = 0 때문에 가짜 양호가 되므로 형식부터 확인한다
+function RegDword([string]$Path, [string]$Name) {
+  try { $k = Get-Item -LiteralPath $Path -ErrorAction Stop }
+  catch [System.Management.Automation.ItemNotFoundException] { return $null }
+  if ($k.GetValueNames() -notcontains $Name) { return $null }
+  $kind = $k.GetValueKind($Name)
+  if ($kind -ne [Microsoft.Win32.RegistryValueKind]::DWord) { throw "$Path\$Name 형식이 DWORD가 아님($kind, 값='$($k.GetValue($Name))')" }
+  return [long]$k.GetValue($Name)
+}
 function Show($v) { if ($null -eq $v) { '(없음)' } else { "$v" } }
 
 $start = (Get-Date).ToUniversalTime()
@@ -90,7 +99,7 @@ Invoke-Check 'PC-02' {
 # ── PC-03 복구 콘솔 자동 로그온 (p559). 값이 없으면 실효 기본값 Disabled
 #    (Microsoft Learn "Recovery console: Allow automatic administrative logon", Client Computer Effective Default = Disabled, 2026-04-27 갱신)
 Invoke-Check 'PC-03' {
-  $rc = RegVal 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Setup\RecoveryConsole' 'SecurityLevel'
+  $rc = RegDword 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Setup\RecoveryConsole' 'SecurityLevel'
   $ev = "RecoveryConsole\SecurityLevel=$(Show $rc)"
   if ($null -eq $rc)      { Add-Result 'PC-03' '양호' "$ev — 미설정 = 실효 기본값 Disabled(Microsoft Learn)" }
   elseif ([int]$rc -eq 0) { Add-Result 'PC-03' '양호' $ev }
@@ -105,7 +114,7 @@ Invoke-Check 'PC-04' {
     $every = @(Get-SmbShareAccess -Name $s.Name -ErrorAction Stop | Where-Object { $_.AccountName -match '^(Everyone|모든 사용자)$' -and "$($_.AccessControlType)" -eq 'Allow' })
     "{0}({1}{2})" -f $s.Name, $s.Path, $(if ($every.Count) { ',Everyone' } else { '' })
   }
-  $asw = RegVal 'HKLM:\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters' 'AutoShareWks'
+  $asw = RegDword 'HKLM:\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters' 'AutoShareWks'
   $ev = "공유=[$($desc -join '; ')]; AutoShareWks=$(Show $asw)"
   $real = @($shares | Where-Object { $_.Name -ne 'IPC$' })
   if (@($desc | Where-Object { $_ -match ',Everyone\)' }).Count) { Add-Result 'PC-04' '취약' "$ev — Everyone 허용 공유 있음" }
@@ -127,16 +136,20 @@ Invoke-Check 'PC-05' {
     try { $s = Get-Service -Name $k -ErrorAction Stop }
     catch { if ($_.FullyQualifiedErrorId -like 'NoServiceFoundForGivenName*') { $absent += $k; continue } else { throw } }
     $st = "$k=$($s.Status)/$($s.StartType)"
-    if ("$($s.Status)" -eq 'Running' -or "$($s.StartType)" -eq 'Automatic') { $active += $st } else { $idle += $st }
+    # 원문 p566 조치는 '중지 / 시작 유형 → 사용 안 함'. 수동(Manual) 시작 유형은 트리거로 다시 뜰 수 있어 조치 완료로 보지 않는다
+    if ("$($s.StartType)" -eq 'Disabled' -and "$($s.Status)" -ne 'Running') { $idle += $st } else { $active += $st }
   }
-  $ev = "실행·자동=[$($active -join ', ')]; 중지·수동·사용안함=[$($idle -join ', ')]; Win11 없음=[$($absent -join ',')]"
-  if ($active.Count -eq 0) { Add-Result 'PC-05' '양호' $ev } else { Add-Result 'PC-05' '수동' "$ev — 실행·자동 서비스의 필요성은 사람 판정(원문 p569)" }
+  $ev = "중지·사용 안 함 아님=[$($active -join ', ')]; 사용 안 함=[$($idle -join ', ')]; Win11 없음=[$($absent -join ',')]"
+  if ($active.Count -eq 0) { Add-Result 'PC-05' '양호' $ev } else { Add-Result 'PC-05' '수동' "$ev — 사용 안 함이 아닌 서비스의 필요성은 사람 판정(원문 p569)" }
 }
 
 # ── PC-06 비인가 상용 메신저 (p570): 수동 — 근거만
 Invoke-Check 'PC-06' {
   $pat = '(?i)kakaotalk|카카오톡|nateon|네이트온|skype|teams|telegram|discord|\bline\b|slack|whatsapp|signal|zoom|messenger'
-  $un = foreach ($root in 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall', 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall') {
+  # 실행 계정이 로그인 사용자와 다르면 HKCU 설치 목록은 다른 계정 것이라 읽지 않는다
+  $roots = @('HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall')
+  if ($hkcuOk) { $roots += 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall' }
+  $un = foreach ($root in $roots) {
     Get-ChildItem -LiteralPath $root -ErrorAction SilentlyContinue | ForEach-Object { $_.GetValue('DisplayName') } | Where-Object { $_ -and $_ -match $pat } }
   # -AllUsers는 관리자만 된다. 안 되면 현재 사용자 범위로 내려가고 그 사실을 근거에 남긴다
   $apxScope = '전체 사용자'
@@ -149,8 +162,11 @@ Invoke-Check 'PC-06' {
       Get-ChildItem -LiteralPath (Join-Path $u.FullName $sub) -Directory -ErrorAction SilentlyContinue -ErrorVariable +pe | Where-Object { $_.Name -match $pat } | ForEach-Object { "$($u.Name)\$sub\$($_.Name)" } } }
   $denied = @($pe | Where-Object { "$($_.CategoryInfo.Category)" -eq 'PermissionDenied' }).Count
   $proc = @(Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match $pat } | ForEach-Object ProcessName | Sort-Object -Unique)
-  $wm = RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Messenger\Client' 'PreventRun'
-  Add-Result 'PC-06' '수동' ("설치 목록=[{0}]; Appx({1})=[{2}]; 프로필 폴더=[{3}](접근 실패 {4}곳); 실행=[{5}]; Messenger PreventRun={6} — 비인가 여부는 사람 판정" -f (@($un) -join ', '), $apxScope, ($apx -join ', '), (@($dirs) -join ', '), $denied, ($proc -join ', '), (Show $wm)) + $(if (-not $hkcuOk) { " (주의: 실행 계정≠로그인 사용자 — HKCU 설치 목록·현재 사용자 Appx는 로그인 사용자 것이 아님)" } else { '' })
+  $wm = RegDword 'HKLM:\SOFTWARE\Policies\Microsoft\Messenger\Client' 'PreventRun'
+  # 문자열은 변수에서 먼저 완성한다. 명령 인수 자리에서 (...) + $(...) 로 이으면 + 뒤가 별도 인수로 넘어가 버려진다(12-19 재현)
+  $ev = "설치 목록$(if ($hkcuOk) { '' } else { '(HKLM만)' })=[{0}]; Appx({1})=[{2}]; 프로필 폴더=[{3}](접근 실패 {4}곳); 실행=[{5}]; Messenger PreventRun={6} — 비인가 여부는 사람 판정" -f (@($un) -join ', '), $apxScope, ($apx -join ', '), (@($dirs) -join ', '), $denied, ($proc -join ', '), (Show $wm)
+  if (-not $hkcuOk) { $ev += " (주의: 실행 계정≠로그인 사용자 — HKCU 설치 목록은 안 읽음, 현재 사용자 Appx는 로그인 사용자 것이 아님)" }
+  Add-Result 'PC-06' '수동' $ev
 }
 
 # ── PC-07 NTFS (p571): 모든 파티션. EFI 시스템 파티션(규격상 FAT32)·MSR(파일 시스템 없음)은 제외(해석)
@@ -173,33 +189,71 @@ Invoke-Check 'PC-07' {
   else                     { Add-Result 'PC-07' '양호' $(if ($hasEsp) { "$ev — EFI 시스템 파티션은 규격상 FAT32라 제외(해석)" } else { $ev }) }
 }
 
-# ── PC-08 멀티 부팅 (p573): Windows 부트 로더 수. 항목 구분선(------)으로 센다 — 표시 언어와 무관
+# ── PC-08 멀티 부팅 (p573). 원문 점검 방법 = '시작 및 복구 > 기본 운영체제' 목록 = Windows 부트 로더(복구 환경 제외)
+# bcdedit 출력을 항목(블록) 단위로 나눈다. 블록 = 구분선(-----) 다음 줄부터 다음 머리줄 전까지. 필드 이름은 영문/한글 모두 받는다.
+function Get-BcdEntries([string[]]$Lines) {
+  $dash = @(for ($i = 0; $i -lt $Lines.Count; $i++) { if ("$($Lines[$i])" -match '^-{5,}\s*$') { $i } })
+  for ($k = 0; $k -lt $dash.Count; $k++) {
+    $from = $dash[$k] + 1
+    $to = if ($k + 1 -lt $dash.Count) { $dash[$k + 1] - 2 } else { $Lines.Count - 1 }
+    $blk = @(if ($to -ge $from) { $Lines[$from..$to] })
+    $get = { param($re) $m = @($blk | Where-Object { "$_" -match $re } | Select-Object -First 1); if ($m.Count) { ("$($m[0])" -replace $re, '').Trim() } else { $null } }
+    # displayorder 는 여러 줄이다: 첫 줄 뒤에 들여쓴 {..} 줄이 이어진다
+    $order = @(); $inOrder = $false
+    foreach ($ln in $blk) {
+      if ("$ln" -match '^(displayorder|표시 순서)\s+(\{[^}]+\})') { $order += $Matches[2]; $inOrder = $true; continue }
+      if ($inOrder -and "$ln" -match '^\s+(\{[^}]+\})\s*$') { $order += $Matches[1]; continue }
+      $inOrder = $false
+    }
+    [pscustomobject]@{
+      Identifier   = & $get '^(identifier|식별자)\s+'
+      Description  = & $get '^(description|설명)\s+'
+      Path         = & $get '^(path|경로)\s+'
+      DisplayOrder = $order
+      WinPE        = [bool](@($blk | Where-Object { "$_" -match '^winpe\s+(Yes|예)\s*$' }).Count)
+    }
+  }
+}
+# 다른 OS 부트로더로 보이는 펌웨어 항목(UEFI 멀티 부팅은 Windows 메뉴에 안 나온다):
+#  이름이 OS 같거나, EFI 경로가 Microsoft 폴더 밖이거나, Microsoft 경로라도 {bootmgr} 자신이 아닌 항목(별도 디스크·ESP의 두 번째 Windows)
+function Get-OtherOsEntries($Apps) {
+  @($Apps | Where-Object { ($_.Description -match '(?i)linux|ubuntu|debian|fedora|centos|rocky|red ?hat|suse|arch|kali|grub|shim|refind|mac ?os|bsd') -or ($_.Path -and ($_.Path -notmatch '(?i)^\\EFI\\Microsoft\\' -or $_.Identifier -ne '{bootmgr}')) } |
+    ForEach-Object { if ($_.Description) { "$($_.Description)[$($_.Identifier)]" } else { $_.Identifier } })
+}
 Invoke-Check 'PC-08' {
   $bcd = @(bcdedit /enum osloader 2>&1); $code = $LASTEXITCODE
-  $n = @($bcd | Where-Object { "$_" -match '^-{5,}\s*$' }).Count
-  # 원문 p573 점검 방법은 '시작 및 복구 > 기본 운영체제' 목록 = Windows 부트 로더 목록. 펌웨어 항목은 사람이 볼 근거로만 남긴다
+  $real = @(Get-BcdEntries ([string[]]$bcd) | Where-Object { -not $_.WinPE })   # 근거용. 복구 환경(WinRE)도 osloader 형식이라 뺀다
   $fwOut = @(bcdedit /enum firmware 2>&1); $fwCode = $LASTEXITCODE
-  $fwN = @($fwOut | Where-Object { "$_" -match '^-{5,}\s*$' }).Count
-  if (@($fwOut | Where-Object { "$_" -match '\{fwbootmgr\}' }).Count) { $fwN-- }   # 첫 블록은 펌웨어 부트 관리자 자체
-  $fwD = @($fwOut | Where-Object { "$_" -match '^(description|설명)\s+' } | ForEach-Object { ("$_" -replace '^(description|설명)\s+', '').Trim() })
-  $ev = "Windows 부트 로더=$n; 펌웨어 부트 항목=$(if ($fwCode -eq 0) { "$fwN [$($fwD -join ', ')]" } else { "조회 실패(종료 코드 $fwCode)" })"
-  if (-not $isAdmin -or $code -ne 0 -or $n -eq 0) { Add-Result 'PC-08' '점검불가' "$ev (관리자=$isAdmin, 종료 코드=$code)" }
-  elseif ($n -eq 1) { Add-Result 'PC-08' '양호' "$ev — 다른 OS 부트로더(예: grub·shim)가 펌웨어 목록에 있으면 사람이 확인" }
+  $fwAll = @(Get-BcdEntries ([string[]]$fwOut))
+  # 판정은 '기본 운영체제' 목록 = {bootmgr} 의 displayorder(원문 p573). bootsector·ntldr 같은 비 osloader 항목도 여기 나온다
+  $bm = @($fwAll | Where-Object { $_.Identifier -eq '{bootmgr}' })
+  if (-not $bm.Count) { $bmOut = @(bcdedit /enum '{bootmgr}' 2>&1); $bm = @(Get-BcdEntries ([string[]]$bmOut) | Where-Object { $_.Identifier -eq '{bootmgr}' }) }
+  $menu = if ($bm.Count) { @($bm[0].DisplayOrder) } else { @() }
+  $apps = @($fwAll | Where-Object { $_.Identifier -ne '{fwbootmgr}' })   # 펌웨어 부트 관리자 블록 자체는 뺀다(설명 줄이 없음)
+  $fwD = @($apps | ForEach-Object { $d = if ($_.Description) { $_.Description } else { $_.Identifier }; if ($_.Path) { "$d($($_.Path))" } else { $d } })
+  $otherOs = @(Get-OtherOsEntries $apps)
+  $ev = "기본 운영체제 목록={bootmgr} displayorder $($menu.Count)개 [$($menu -join ', ')]; Windows 부트 로더(복구 환경 제외)=$($real.Count) [$((@($real | ForEach-Object Description)) -join ', ')]; 펌웨어 부트 항목=$(if ($fwCode -eq 0) { "$($apps.Count) [$($fwD -join ', ')]" } else { "조회 실패(종료 코드 $fwCode)" })"
+  if (-not $isAdmin -or $code -ne 0 -or $menu.Count -eq 0) { Add-Result 'PC-08' '점검불가' "$ev (관리자=$isAdmin, 종료 코드=$code)" }
+  elseif ($menu.Count -eq 1 -and $fwCode -eq 0 -and -not $otherOs.Count) { Add-Result 'PC-08' '양호' "$ev — 원문 p573 점검 방법(기본 운영체제 목록) 기준 하나" }
+  elseif ($menu.Count -eq 1) { Add-Result 'PC-08' '수동' "$ev — 메뉴는 하나지만 $(if ($fwCode -ne 0) { '펌웨어 목록을 못 읽음' } else { "다른 OS로 보이는 펌웨어 항목 [$($otherOs -join ', ')]" }) — 사람 확인" }
   else { Add-Result 'PC-08' '취약' $ev }
 }
 
 # ── PC-09 브라우저 종료 시 임시 파일 삭제 (p575): 결정 (가) — 값이 없으면 취약
 Invoke-Check 'PC-09' {
-  $c1 = RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\CurrentVersion\Internet Settings\Cache' 'Persistent'
+  $c1 = RegDword 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\CurrentVersion\Internet Settings\Cache' 'Persistent'
   if ($null -eq $c1) { Assert-Hkcu }
   $c2 = $null; $c3 = $null
   if ($hkcuOk) {
-    $c2 = RegVal 'HKCU:\Software\Policies\Microsoft\Windows\CurrentVersion\Internet Settings\Cache' 'Persistent'
-    $c3 = RegVal 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings\Cache' 'Persistent'
+    $c2 = RegDword 'HKCU:\Software\Policies\Microsoft\Windows\CurrentVersion\Internet Settings\Cache' 'Persistent'
+    $c3 = RegDword 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings\Cache' 'Persistent'
   }
   $ev = "정책 HKLM Persistent=$(Show $c1); 정책 HKCU=$(if ($hkcuOk) { Show $c2 } else { '(계정 불일치로 안 읽음)' }); 사용자 설정=$(if ($hkcuOk) { Show $c3 } else { '(안 읽음)' }); Windows 11에는 IE 없음"
   $eff = if ($null -ne $c1) { $c1 } elseif ($null -ne $c2) { $c2 } else { $c3 }
-  if ($null -ne $eff -and [int]$eff -eq 0) { Add-Result 'PC-09' '양호' $ev } else { Add-Result 'PC-09' '취약' "$ev — 비우기 설정 없음(결정 가)" }
+  # 다중 계정 판단은 계정 목록에 기대므로, 목록을 못 읽었으면 사용자 설정만으로 양호를 내지 않는다
+  if ($null -ne $eff -and $eff -eq 0 -and $null -eq $c1 -and $acctErr) { throw "로그인 사용자 설정으로만 충족, 계정 조회 실패로 다른 계정 확인 불가: $acctErr" }
+  if ($null -ne $eff -and $eff -eq 0 -and $null -eq $c1 -and $accts.Count -gt 1) { Add-Result 'PC-09' '수동' "$ev — 로그인 사용자 설정으로만 충족, 활성 계정 $($accts.Count)개라 다른 계정은 사람 확인" }
+  elseif ($null -ne $eff -and $eff -eq 0) { Add-Result 'PC-09' '양호' $ev } else { Add-Result 'PC-09' '취약' "$ev — 비우기 설정 없음(결정 가)" }
 }
 
 # ── PC-10 주기적 보안 패치 (p577): 혼합 — 기술(설치·자동 업데이트) + 관리 절차(사람)
@@ -208,8 +262,8 @@ Invoke-Check 'PC-10' {
   $dated = @($hf | Where-Object InstalledOn | Sort-Object InstalledOn)
   $last = if ($dated.Count) { $dated[-1] } else { $null }
   $wu = Get-Service -Name wuauserv -ErrorAction Stop
-  $nau = RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU' 'NoAutoUpdate'
-  $auo = RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU' 'AUOptions'
+  $nau = RegDword 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU' 'NoAutoUpdate'
+  $auo = RegDword 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU' 'AUOptions'
   # 일시중지: 전체·품질(보안)·기능 업데이트 각각의 만료 시각. 값을 해석하지 못하면 짐작하지 않고 점검불가로 올린다
   $pzs = [ordered]@{}; $paused = @()
   foreach ($pn in 'PauseUpdatesExpiryTime', 'PauseQualityUpdatesEndTime', 'PauseFeatureUpdatesEndTime') {
@@ -225,8 +279,8 @@ Invoke-Check 'PC-10' {
   $bad = @()
   if (-not $hf.Count) { $bad += 'HOT FIX 없음' }
   if ($null -ne $nau -and [int]$nau -eq 1) { $bad += '자동 업데이트 정책 꺼짐' }
-  # AUOptions 2(다운로드 전 알림)·3(다운로드 후 설치 알림)은 자동 설치가 아니다. 1은 '확인 안 함'(구형 값)
-  if ($null -ne $auo -and @(1, 2, 3) -contains [int]$auo) { $bad += "AUOptions=$auo(자동 설치 아님)" }
+  # 정책이 있으면 4(자동 다운로드·예약 설치)만 자동 설치 강제다. 2·3은 알림, 5는 로컬 관리자가 고름, 7은 설치 알림
+  if ($null -ne $auo -and $auo -ne 4) { $bad += "AUOptions=$auo(자동 설치 강제 아님)" }
   if ("$($wu.StartType)" -eq 'Disabled') { $bad += 'wuauserv 사용 안 함' }
   if ($paused.Count) { $bad += "업데이트 일시중지 중[$($paused -join ',')](해석: 자동 업데이트가 동작하지 않음)" }
   if ($bad.Count) { Add-Result 'PC-10' '취약' "$ev — $($bad -join ', ')" }
@@ -252,25 +306,34 @@ Invoke-Check 'PC-12' {
 $mp = $null; $mpErr = $null; try { $mp = Get-MpComputerStatus -ErrorAction Stop } catch { $mpErr = $_.Exception.Message }
 # 타사 백신이 등록되면 Defender는 꺼진 상태로 정상 응답한다(조회 실패가 아님). 보안 센터에 등록된 백신 목록으로 구분한다
 # productState 비트 의미는 공식 문서가 없어 판정에 쓰지 않고 16진수로 근거에만 남긴다
-$avList = @(); try { $avList = @(Get-CimInstance -Namespace 'root/SecurityCenter2' -ClassName AntiVirusProduct -ErrorAction Stop | ForEach-Object { '{0}(0x{1:X6})' -f $_.displayName, [int]$_.productState }) } catch {}
-$thirdAv = @($avList | Where-Object { $_ -notmatch 'Defender' })
+$avList = @(); $avErr = $null
+try { $avList = @(Get-CimInstance -Namespace 'root/SecurityCenter2' -ClassName AntiVirusProduct -ErrorAction Stop | ForEach-Object { '{0}(0x{1:X6})' -f $_.displayName, [int]$_.productState }) } catch { $avErr = "보안 센터 백신 목록 조회 실패: $($_.Exception.Message)" }
+# 이름에 Defender가 들어간 타사 제품(예: Bitdefender)이 있어 정확한 이름으로 Microsoft 제품만 뺀다
+$thirdAv = @($avList | Where-Object { $_ -notmatch '^(Windows|Microsoft) Defender( Antivirus)?\(' })
 # 타사 백신이 주 백신이면 Defender는 Passive Mode로 돌거나 꺼진다(12-18 노트북에서 AMRunningMode=Passive Mode 확인)
-$defenderNotPrimary = $mp -and ((-not $mp.AntivirusEnabled) -or ("$($mp.AMRunningMode)" -match 'Passive'))
+# -not $null 은 $true 라서 값이 없을 때 '꺼짐'으로 오판하지 않도록 $false 와 직접 비교한다
+$defenderNotPrimary = $mp -and (($mp.AntivirusEnabled -eq $false) -or ("$($mp.AMRunningMode)" -match 'Passive'))
 Invoke-Check 'PC-13' {
-  if (-not $mp) { throw "Get-MpComputerStatus 실패(타사 백신이면 수동 확인): $mpErr" }
+  # 타사 백신이 있으면 Defender 서비스가 멈춰 조회 자체가 실패할 수 있다 → 그때는 타사 백신 기준으로 사람 확인
+  if (-not $mp -and $thirdAv.Count) { Add-Result 'PC-13' '수동' "Get-MpComputerStatus 실패($mpErr); 보안 센터 등록 백신=[$($avList -join ', ')] — 타사 백신 사용, 설치·업데이트 상태는 사람 확인"; return }
+  if (-not $mp) { throw "Get-MpComputerStatus 실패: $mpErr; $(if ($avErr) { $avErr } else { "보안 센터 등록 백신=[$($avList -join ', ')]" })" }
   $age = $mp.AntivirusSignatureAge
   $ev = "AMRunningMode=$(Show $mp.AMRunningMode); AMServiceEnabled=$(Show $mp.AMServiceEnabled); AntivirusEnabled=$(Show $mp.AntivirusEnabled); 서명=$($mp.AntivirusSignatureVersion) 경과 $(Show $age)일; 보안 센터 등록 백신=[$($avList -join ', ')]"
   if ($defenderNotPrimary -and $thirdAv.Count) { Add-Result 'PC-13' '수동' "$ev — 타사 백신 사용, 설치·업데이트 상태는 사람 확인" }
+  elseif ($defenderNotPrimary -and $avErr) { Add-Result 'PC-13' '점검불가' "$ev — Defender가 주 백신이 아닌데 $avErr" }
+  elseif ($defenderNotPrimary) { Add-Result 'PC-13' '취약' "$ev — Defender가 Passive이거나 꺼져 있고 다른 백신도 없음" }
   elseif ($null -eq $age -or $null -eq $mp.AMServiceEnabled -or $null -eq $mp.AntivirusEnabled) { Add-Result 'PC-13' '점검불가' "$ev — 상태 값 없음" }
   elseif ($mp.AMServiceEnabled -and $mp.AntivirusEnabled -and [long]$age -le 1) { Add-Result 'PC-13' '양호' "$ev (최신 = 1일 이하, 해석)" }
   else { Add-Result 'PC-13' '취약' $ev }
 }
 Invoke-Check 'PC-14' {
-  if (-not $mp) { throw "Get-MpComputerStatus 실패(타사 백신이면 수동 확인): $mpErr" }
+  if (-not $mp -and $thirdAv.Count) { Add-Result 'PC-14' '수동' "Get-MpComputerStatus 실패($mpErr); 보안 센터 등록 백신=[$($avList -join ', ')] — 타사 백신 사용, 실시간 감시는 사람 확인"; return }
+  if (-not $mp) { throw "Get-MpComputerStatus 실패: $mpErr; $(if ($avErr) { $avErr } else { "보안 센터 등록 백신=[$($avList -join ', ')]" })" }
   $pref = $null; try { $pref = Get-MpPreference -ErrorAction Stop } catch {}
   $exc = if ($pref) { "예외 경로 $(@($pref.ExclusionPath | Where-Object { $_ }).Count)·프로세스 $(@($pref.ExclusionProcess | Where-Object { $_ }).Count)·확장자 $(@($pref.ExclusionExtension | Where-Object { $_ }).Count)" } else { '예외 조회 실패' }
   $ev = "AMRunningMode=$(Show $mp.AMRunningMode); RealTimeProtectionEnabled=$(Show $mp.RealTimeProtectionEnabled); IsTamperProtected=$($mp.IsTamperProtected); $exc"
-  if ($defenderNotPrimary -and $thirdAv.Count) { Add-Result 'PC-14' '수동' "$ev; 보안 센터 등록 백신=[$($avList -join ', ')] — 타사 백신 사용, 실시간 감시는 사람 확인" }
+  if ($defenderNotPrimary -and -not $thirdAv.Count) { Add-Result 'PC-14' $(if ($avErr) { '점검불가' } else { '취약' }) "$ev — Defender가 Passive이거나 꺼져 있고 $(if ($avErr) { $avErr } else { '다른 백신도 없음' })" }
+  elseif ($defenderNotPrimary -and $thirdAv.Count) { Add-Result 'PC-14' '수동' "$ev; 보안 센터 등록 백신=[$($avList -join ', ')] — 타사 백신 사용, 실시간 감시는 사람 확인" }
   elseif ($null -eq $mp.RealTimeProtectionEnabled) { Add-Result 'PC-14' '점검불가' $ev }
   elseif ($mp.RealTimeProtectionEnabled) { Add-Result 'PC-14' '양호' $ev } else { Add-Result 'PC-14' '취약' $ev }
 }
@@ -281,50 +344,66 @@ Invoke-Check 'PC-15' {
   $ev = ($fw | ForEach-Object { "$($_.Name)=$($_.Enabled)/in:$($_.DefaultInboundAction)" }) -join '; '
   if ($fw.Count -ne 3) { Add-Result 'PC-15' '점검불가' "프로필 $($fw.Count)개: $ev" }
   elseif (@($fw | Where-Object { "$($_.Enabled)" -ne 'True' }).Count) { Add-Result 'PC-15' '취약' $ev }
-  else { Add-Result 'PC-15' '양호' "$ev (3개 프로필 모두 사용 = 해석)" }
+  # 켜져 있어도 기본 인바운드가 허용이면 외부 접근 통제가 안 된다(원문 점검 목적) — 해석
+  elseif (@($fw | Where-Object { "$($_.DefaultInboundAction)" -eq 'Allow' }).Count) { Add-Result 'PC-15' '취약' "$ev — 기본 인바운드 허용 프로필 있음(해석)" }
+  else { Add-Result 'PC-15' '양호' "$ev (3개 프로필 모두 사용·기본 인바운드 차단 = 해석)" }
 }
 
 # ── PC-16 화면보호기 (p587): 10분 이하 AND 암호 보호. 화면보호기는 사용자 설정이라 HKCU(정책 값이 사용자 값보다 우선)
 Invoke-Check 'PC-16' {
   Assert-Hkcu
-  function Eff([string]$n) { $p = RegVal 'HKCU:\Software\Policies\Microsoft\Windows\Control Panel\Desktop' $n; if ($null -ne $p) { return @($p, '정책') }; return @((RegVal 'HKCU:\Control Panel\Desktop' $n), '사용자') }
+  # 화면보호기 값은 REG_SZ다. DWORD로 잘못 들어가면 Windows가 쓰지 않을 수 있어 형식이 다르면 점검불가로 올린다
+  function RegSz([string]$Path, [string]$Name) {
+    try { $k = Get-Item -LiteralPath $Path -ErrorAction Stop } catch [System.Management.Automation.ItemNotFoundException] { return $null }
+    if ($k.GetValueNames() -notcontains $Name) { return $null }
+    $kind = $k.GetValueKind($Name)
+    if ($kind -ne [Microsoft.Win32.RegistryValueKind]::String -and $kind -ne [Microsoft.Win32.RegistryValueKind]::ExpandString) { throw "$Path\$Name 형식이 REG_SZ가 아님($kind)" }
+    return "$($k.GetValue($Name))".Trim()
+  }
+  function Eff([string]$n) { $p = RegSz 'HKCU:\Software\Policies\Microsoft\Windows\Control Panel\Desktop' $n; if ($null -ne $p) { return @($p, '정책') }; return @((RegSz 'HKCU:\Control Panel\Desktop' $n), '사용자') }
   $a = Eff 'ScreenSaveActive'; $t = Eff 'ScreenSaveTimeOut'; $s = Eff 'ScreenSaverIsSecure'; $x = Eff 'SCRNSAVE.EXE'
-  $ina = RegVal 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' 'InactivityTimeoutSecs'
+  $ina = RegDword 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' 'InactivityTimeoutSecs'
   $ev = "SCRNSAVE.EXE=$(Show $x[0])($($x[1])); ScreenSaveActive=$(Show $a[0])($($a[1])); ScreenSaveTimeOut=$(Show $t[0])초($($t[1])); ScreenSaverIsSecure=$(Show $s[0])($($s[1])); 참고 InactivityTimeoutSecs=$(Show $ina)"
   # 화면보호기 프로그램이 지정되지 않으면 Active=1이어도 동작하지 않는다. 시간 값이 없으면 기본값으로 짐작하지 않는다
   $okA = ("$($a[0])" -eq '1') -and [bool]"$($x[0])"
   $okT = ($null -ne $t[0]) -and ([int]$t[0] -gt 0) -and ([int]$t[0] -le 600)
   $okS = "$($s[0])" -eq '1'
-  if ($okA -and $okT -and $okS) { Add-Result 'PC-16' '양호' $ev } else { Add-Result 'PC-16' '취약' "$ev — 사용(프로그램 지정 포함)=$okA, 10분 이하=$okT, 암호=$okS" }
+  # 화면보호기는 사용자별 설정이라 활성 계정이 여럿이면 로그인 사용자 결과만으로 확정하지 않는다
+  if ($okA -and $okT -and $okS -and $acctErr) { throw "로그인 사용자는 충족, 계정 조회 실패로 다른 계정 확인 불가: $acctErr" }
+  if ($okA -and $okT -and $okS -and $accts.Count -gt 1) { Add-Result 'PC-16' '수동' "$ev — 로그인 사용자는 충족, 활성 계정 $($accts.Count)개라 다른 계정은 사람 확인" }
+  elseif ($okA -and $okT -and $okS) { Add-Result 'PC-16' '양호' $ev } else { Add-Result 'PC-16' '취약' "$ev — 사용(프로그램 지정 포함)=$okA, 10분 이하=$okT, 암호=$okS" }
 }
 
 # ── PC-17 이동식 미디어 (p589~590): 혼합 — 자동 실행 차단(기술) + 관리 절차(사람)
 #    조치 1(GPO "자동 실행 끄기"=모든 드라이브 → NoDriveTypeAutoRun=255, 컴퓨터 정책이 사용자 정책보다 우선) 또는
 #    조치 2(제어판 "모든 미디어 및 장치에 자동 실행 사용" 해제 → DisableAutoplay=1)
 Invoke-Check 'PC-17' {
-  $d1 = RegVal 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer' 'NoDriveTypeAutoRun'
-  $n1 = RegVal 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer' 'NoAutorun'
+  $d1 = RegDword 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer' 'NoDriveTypeAutoRun'
+  $n1 = RegDword 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer' 'NoAutorun'
   $gpo = $null; $src = ''
   if ($null -ne $d1) { $gpo = [int]$d1; $src = 'HKLM' }
   else {
     Assert-Hkcu
-    $d2 = RegVal 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer' 'NoDriveTypeAutoRun'
+    $d2 = RegDword 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer' 'NoDriveTypeAutoRun'
     if ($null -ne $d2) { $gpo = [int]$d2; $src = 'HKCU' }
   }
-  if ($gpo -ne 255) { Assert-Hkcu }
-  $da = if ($hkcuOk) { RegVal 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\AutoplayHandlers' 'DisableAutoplay' } else { $null }
-  $ev = "NoDriveTypeAutoRun=$(Show $gpo)($src); NoAutorun(HKLM)=$(Show $n1); DisableAutoplay(HKCU)=$(Show $da)"
-  $blocked = ($gpo -eq 255) -or ("$da" -eq '1')
-  if (-not $blocked) { Add-Result 'PC-17' '취약' "$ev — 모든 드라이브 자동 실행 차단 아님" }
-  elseif ($gpo -eq 255) { Add-Result 'PC-17' '수동' "$ev — 자동 실행 차단됨(조치 1, 컴퓨터·사용자 정책), 관리 절차는 사람 판정" }
+  if ($gpo -ne 255 -and $src -ne 'HKLM') { Assert-Hkcu }   # 컴퓨터 정책이 255 아닌 값으로 명시되면 HKCU 없이도 취약이 확정된다
+  $da = if ($hkcuOk) { RegDword 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\AutoplayHandlers' 'DisableAutoplay' } else { $null }
+  $ev = "NoDriveTypeAutoRun=$(Show $gpo)($src); NoAutorun(HKLM)=$(Show $n1); DisableAutoplay(HKCU)=$(if ($hkcuOk) { Show $da } else { '(계정 불일치로 안 읽음)' })"
+  # 컴퓨터 정책이 255가 아닌 값으로 명시돼 있으면 관리자가 일부 드라이브 자동 실행을 허용한 것 — 사용자 제어판 값으로 덮지 않는다(해석)
+  $hklmAllows = ($src -eq 'HKLM' -and $gpo -ne 255)
+  $blocked = ($gpo -eq 255) -or (-not $hklmAllows -and $da -eq 1)
+  if (-not $blocked) { Add-Result 'PC-17' '취약' "$ev — 모든 드라이브 자동 실행 차단 아님$(if ($hklmAllows -and $da -eq 1) { '(컴퓨터 정책이 255가 아닌 값으로 명시됨 — 해석)' })" }
+  elseif ($gpo -eq 255 -and $src -eq 'HKLM') { Add-Result 'PC-17' '수동' "$ev — 자동 실행 차단됨(조치 1, 컴퓨터 정책), 관리 절차는 사람 판정" }
+  elseif ($gpo -eq 255) { Add-Result 'PC-17' '수동' "$ev — 자동 실행 차단됨(조치 1, 사용자 정책). 단 로그인 사용자 1명 범위 — 다른 계정·관리 절차는 사람 판정" }
   else { Add-Result 'PC-17' '수동' "$ev — 자동 실행 차단됨(조치 2, 원문 p590). 단 로그인 사용자 1명에게만 적용되는 설정 — 다른 계정·관리 절차는 사람 판정" }
 }
 
 # ── PC-18 원격 지원 (p591~592): 원문 "'사용 안 함'으로 설정된 경우" — 제공 정책이 명시적으로 0이고 요청 허용도 꺼져야 양호(해석)
 Invoke-Check 'PC-18' {
-  $un1 = RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services' 'fAllowUnsolicited'
-  $gh1 = RegVal 'HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services' 'fAllowToGetHelp'
-  $gh2 = RegVal 'HKLM:\SYSTEM\CurrentControlSet\Control\Remote Assistance' 'fAllowToGetHelp'
+  $un1 = RegDword 'HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services' 'fAllowUnsolicited'
+  $gh1 = RegDword 'HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services' 'fAllowToGetHelp'
+  $gh2 = RegDword 'HKLM:\SYSTEM\CurrentControlSet\Control\Remote Assistance' 'fAllowToGetHelp'
   $ev = "제공 정책 fAllowUnsolicited=$(Show $un1); 요청 정책 fAllowToGetHelp=$(Show $gh1); 시스템 속성 fAllowToGetHelp=$(Show $gh2)"
   $helpVal = if ($null -ne $gh1) { $gh1 } else { $gh2 }
   if ($null -eq $helpVal) { Add-Result 'PC-18' '점검불가' "$ev — 요청 허용 값 없음" }

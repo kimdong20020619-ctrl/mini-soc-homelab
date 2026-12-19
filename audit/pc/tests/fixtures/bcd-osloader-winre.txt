@@ -1,0 +1,24 @@
+
+Windows Boot Loader
+-------------------
+identifier              {current}
+device                  partition=C:
+path                    \WINDOWS\system32\winload.efi
+description             Windows 11
+locale                  en-US
+recoverysequence        {6f1c2a10-0000-0000-0000-000000000001}
+recoveryenabled         Yes
+osdevice                partition=C:
+systemroot              \WINDOWS
+
+Windows Boot Loader
+-------------------
+identifier              {6f1c2a10-0000-0000-0000-000000000001}
+device                  ramdisk=[\Device\HarddiskVolume4]\Recovery\WindowsRE\Winre.wim,{6f1c2a10-0000-0000-0000-000000000002}
+path                    \windows\system32\winload.efi
+description             Windows Recovery Environment
+locale                  en-US
+osdevice                ramdisk=[\Device\HarddiskVolume4]\Recovery\WindowsRE\Winre.wim,{6f1c2a10-0000-0000-0000-000000000002}
+systemroot              \windows
+nx                      OptIn
+winpe                   Yes

@@ -1,0 +1,32 @@
+﻿
+Firmware Boot Manager
+---------------------
+identifier              {fwbootmgr}
+displayorder            {bootmgr}
+                        {a9fe6df0-f9a6-11f1-a3a6-ee91e8545c3b}
+                        {a9fe6df2-f9a6-11f1-a3a6-ee91e8545c3b}
+timeout                 0
+
+Windows Boot Manager
+--------------------
+identifier              {bootmgr}
+device                  partition=\Device\HarddiskVolume1
+path                    \EFI\Microsoft\Boot\bootmgfw.efi
+description             Windows Boot Manager
+locale                  en-US
+inherit                 {globalsettings}
+default                 {current}
+resumeobject            {a9fe6df3-f9a6-11f1-a3a6-ee91e8545c3b}
+displayorder            {current}
+toolsdisplayorder       {memdiag}
+timeout                 30
+
+Firmware Application (101fffff)
+-------------------------------
+identifier              {a9fe6df0-f9a6-11f1-a3a6-ee91e8545c3b}
+description             UiApp
+
+Firmware Application (101fffff)
+-------------------------------
+identifier              {a9fe6df2-f9a6-11f1-a3a6-ee91e8545c3b}
+description             UEFI VBOX HARDDISK VB222d5a51-0d950535 
