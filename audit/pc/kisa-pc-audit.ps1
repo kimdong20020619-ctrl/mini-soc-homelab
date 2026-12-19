@@ -135,6 +135,8 @@ Invoke-Check 'PC-05' {
     $s = $null
     try { $s = Get-Service -Name $k -ErrorAction Stop }
     catch { if ($_.FullyQualifiedErrorId -like 'NoServiceFoundForGivenName*') { $absent += $k; continue } else { throw } }
+    # 이름이 없으면 표시 이름으로도 찾힌다 — 12-19 VM에서 Browser가 표시 이름 'Browser'인 드라이버 bowser로 잡혀 없는 서비스를 있다고 보고했다
+    if ($s.ServiceName -ne $k) { $absent += "$k(표시 이름만 일치: $($s.ServiceName))"; continue }
     $st = "$k=$($s.Status)/$($s.StartType)"
     # 원문 p566 조치는 '중지 / 시작 유형 → 사용 안 함'. 수동(Manual) 시작 유형은 트리거로 다시 뜰 수 있어 조치 완료로 보지 않는다
     if ("$($s.StartType)" -eq 'Disabled' -and "$($s.Status)" -ne 'Running') { $idle += $st } else { $active += $st }

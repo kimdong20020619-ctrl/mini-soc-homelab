@@ -1,0 +1,20 @@
+== KISA 2026 PC 점검 Label=after-verify(독립 대조) 시작 2026-12-19T06:54:05Z 관리자=True 실행 계정=WIN11-TARGET\analyst 컴퓨터=WIN11-TARGET
+PC-01 | 양호 | ADSI MaxPasswordAge=90일; 활성 계정 1개 중 만료 없음 플래그=[]
+PC-02 | 양호 | ADSI MinPasswordLength=8; PasswordHistoryLength=4; MinPasswordAge=1일; 암호 필요 없음 플래그=[]; PasswordComplexity=1(secedit, 같은 출처)
+PC-03 | 양호 | reg SecurityLevel=0
+PC-04 | 양호 | net share=[IPC$]; Everyone 표시=[](기본 관리 공유는 판정 제외); Everyone 권한(일반 공유)=[]; reg AutoShareWks=0
+PC-05 | 수동 | Win32_Service 사용 안 함 아님=[wuauserv=Running/Manual, CryptSvc=Running/Auto, Dhcp=Running/Auto, Dnscache=Running/Auto]; 사용 안 함=[TrkWks,WerSvc,hidserv,Spooler,RemoteRegistry,upnphost]
+PC-06 | 수동 | 비인가 프로그램 판단은 사람 몫 — 독립 대조 대상 아님
+PC-07 | 양호 | Win32_Volume=[C: NTFS, no-letter NTFS, no-letter FAT32(시스템 볼륨)]
+PC-08 | 양호 | bcdedit /v {bootmgr} displayorder 1개; 펌웨어 path 줄=[\EFI\Microsoft\Boot\bootmgfw.efi]
+PC-09 | 양호 | reg HKLM 정책=0; HKCU 정책=(없음); HKCU 사용자=1; ADSI 활성 계정 1개
+PC-10 | 수동 | WU 기록 성공 설치 6건, 최근=2026-12-18; sc START_TYPE=DEMAND_START; NoAutoUpdate=(없음); AUOptions=(없음)
+PC-11 | 수동 | 최신 빌드·관리 절차 판단은 사람 몫 — 독립 대조 대상 아님
+PC-12 | 양호 | reg AutoAdminLogon=(없음); DefaultPassword 있음=False
+PC-13 | 양호 | 보안 센터=[Windows Defender(0x061100 켜짐=True 최신=True)]
+PC-14 | 양호 | 보안 센터=[Windows Defender(0x061100 켜짐=True 최신=True)]
+PC-15 | 양호 | reg Domain=EnableFirewall 1/DefaultInboundAction (없음); Private=EnableFirewall 1/DefaultInboundAction (없음); Public=EnableFirewall 1/DefaultInboundAction (없음)
+PC-16 | 양호 | reg SCRNSAVE.EXE=C:\WINDOWS\system32\scrnsave.scr; Active=1; TimeOut=600; IsSecure=1; ADSI 활성 계정 1개
+PC-17 | 수동 | reg NoDriveTypeAutoRun HKLM=255 HKCU=(없음); DisableAutoplay=0 — 차단됨, 관리 절차는 사람 판정
+PC-18 | 양호 | reg fAllowUnsolicited=0; fAllowToGetHelp 정책=0 시스템=0
+SUMMARY | 양호 13 / 취약 0 / 수동 5 / 해당없음 0 / 점검불가 0

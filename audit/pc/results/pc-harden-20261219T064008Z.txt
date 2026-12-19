@@ -1,0 +1,9 @@
+== KISA 2026 PC 조치 시작 2026-12-19T06:40:08Z 계정=WIN11-TARGET\analyst 백업=C:\lab\backup-20261219T064008Z
+BACKUP | 완료 | C:\lab\backup-20261219T064008Z
+PC-01·02 | 조치 | 정책 복잡성1·길이8·기억4·최소1일·최대90일; analyst PasswordExpires=03/17/2027 08:31:02 PasswordRequired=True
+PC-04 | 조치 | AutoShareWks (없음) → 0; 기본 공유 삭제, 남은 공유 IPC$뿐
+PC-05 | 실패 | Service 'Browser (bowser)' cannot be configured due to the following error: The specified service does not exist as an installed service
+PC-09 | 조치 | 컴퓨터 정책 Persistent (없음) → 0(모든 사용자 적용)
+PC-16 | 조치 | SCRNSAVE.EXE=(없음), Active=1, TimeOut=(없음), IsSecure=(없음) → scrnsave.scr, Active=1, TimeOut=600, IsSecure=1(analyst)
+PC-17 | 조치 | 컴퓨터 정책 NoDriveTypeAutoRun (없음) → 255(원문 조치 1, 모든 드라이브)
+PC-18 | 조치 | 정책 fAllowUnsolicited (없음) → 0, 정책 fAllowToGetHelp (없음) → 0, 시스템 속성 fAllowToGetHelp 1 → 0
