@@ -1,0 +1,47 @@
+== KISA 2026 PC 역변조 시작 2026-12-19T06:10:45Z 계정=WIN11-TARGET\analyst 경우 45개
+PC-01 | 최대 사용 기간 120일(계정 만료 있음) | 기대=취약 | 결과=취약 | PASS | MaximumPasswordAge=120일; 활성 계정 1개 중 만료 없음=[]
+PC-01 | 90일이지만 계정 만료 없음 | 기대=취약 | 결과=취약 | PASS | MaximumPasswordAge=90일; 활성 계정 1개 중 만료 없음=[analyst] — 정책은 90일 이하지만 계정 속성이 만료 없음(원문 p555 조치 사례)
+PC-01 | 90일 + 계정 만료 있음 | 기대=양호 | 결과=양호 | PASS | MaximumPasswordAge=90일; 활성 계정 1개 중 만료 없음=[]
+PC-02 | 복잡성만 꺼짐 | 기대=취약 | 결과=취약 | PASS | PasswordComplexity=0; MinimumPasswordLength=8; PasswordHistorySize=4; MinimumPasswordAge=1; 비밀번호 필수 아님 계정=[] — 복잡성 꺼짐
+PC-02 | 길이 7 | 기대=취약 | 결과=취약 | PASS | PasswordComplexity=1; MinimumPasswordLength=7; PasswordHistorySize=4; MinimumPasswordAge=1; 비밀번호 필수 아님 계정=[] — 길이<8
+PC-02 | 기억 3 | 기대=취약 | 결과=취약 | PASS | PasswordComplexity=1; MinimumPasswordLength=8; PasswordHistorySize=3; MinimumPasswordAge=1; 비밀번호 필수 아님 계정=[] — 기억<4
+PC-02 | 최소 사용 기간 0 | 기대=취약 | 결과=취약 | PASS | PasswordComplexity=1; MinimumPasswordLength=8; PasswordHistorySize=4; MinimumPasswordAge=0; 비밀번호 필수 아님 계정=[] — 최소 사용 기간<1
+PC-02 | 계정 암호 필요 없음 | 기대=취약 | 결과=취약 | PASS | PasswordComplexity=1; MinimumPasswordLength=8; PasswordHistorySize=4; MinimumPasswordAge=1; 비밀번호 필수 아님 계정=[analyst] — 비밀번호 필수 아님 계정
+PC-02 | 모든 조건 충족 | 기대=양호 | 결과=양호 | PASS | PasswordComplexity=1; MinimumPasswordLength=8; PasswordHistorySize=4; MinimumPasswordAge=1; 비밀번호 필수 아님 계정=[]
+PC-03 | SecurityLevel=1 | 기대=취약 | 결과=취약 | PASS | RecoveryConsole\SecurityLevel=1
+PC-03 | SecurityLevel=0 | 기대=양호 | 결과=양호 | PASS | RecoveryConsole\SecurityLevel=0
+PC-03 | SecurityLevel 문자열 ""(형식 오류) | 기대=점검불가 | 결과=점검불가 | PASS | 수집 오류: HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Setup\RecoveryConsole\SecurityLevel 형식이 DWORD가 아님(String, 값='')
+PC-04 | Everyone 공유 추가 | 기대=취약 | 결과=취약 | PASS | 공유=[ADMIN$(C:\WINDOWS); C$(C:\); IPC$; tamper(C:\tamper\share,Everyone)]; AutoShareWks=(없음) — Everyone 허용 공유 있음
+PC-04 | 공유 전부 제거 + AutoShareWks=0 | 기대=양호 | 결과=수동 | FAIL | 공유=[ADMIN$(C:\WINDOWS); C$(C:\); IPC$]; AutoShareWks=0 — 공유(기본 관리 공유 포함)의 필요성은 사람 판정. AutoShareWks가 0이 아니면 재부팅 때 기본 공유가 다시 생김
+PC-07 | FAT32 가상 디스크 연결 | 기대=취약 | 결과=취약 | PASS | 파티션=[1:1 FAT32, 0:1 FAT32(EFI), 0:2 MSR, 0:3 NTFS, 0:4 NTFS]
+PC-07 | 가상 디스크 분리 | 기대=양호 | 결과=양호 | PASS | 파티션=[0:1 FAT32(EFI), 0:2 MSR, 0:3 NTFS, 0:4 NTFS] — EFI 시스템 파티션은 규격상 FAT32라 제외(해석)
+PC-08 | 부트 메뉴에 두 번째 로더 추가 | 기대=취약 | 결과=취약 | PASS | 기본 운영체제 목록={bootmgr} displayorder 2개 [{current}, {a9fe6df7-f9a6-11f1-a3a6-ee91e8545c3b}]; Windows 부트 로더(복구 환경 제외)=2 [Windows 11, tamper-second-os]; 펌웨어 부트 항목=3 [Windows Boot Manager(\EFI\Microsoft\Boot\bootmgfw.efi), UiApp, UEFI VBOX HARDDISK VB222d5a51-0d950535]
+PC-08 | 추가한 로더 삭제 | 기대=양호 | 결과=양호 | PASS | 기본 운영체제 목록={bootmgr} displayorder 1개 [{current}]; Windows 부트 로더(복구 환경 제외)=1 [Windows 11]; 펌웨어 부트 항목=3 [Windows Boot Manager(\EFI\Microsoft\Boot\bootmgfw.efi), UiApp, UEFI VBOX HARDDISK VB222d5a51-0d950535] — 원문 p573 점검 방법(기본 운영체제 목록) 기준 하나
+PC-09 | 정책 없음·사용자 1 | 기대=취약 | 결과=취약 | PASS | 정책 HKLM Persistent=(없음); 정책 HKCU=(없음); 사용자 설정=1; Windows 11에는 IE 없음 — 비우기 설정 없음(결정 가)
+PC-09 | 사용자 설정 0(계정 1개) | 기대=양호 | 결과=양호 | PASS | 정책 HKLM Persistent=(없음); 정책 HKCU=(없음); 사용자 설정=0; Windows 11에는 IE 없음
+PC-09 | 컴퓨터 정책 0·사용자 1 | 기대=양호 | 결과=양호 | PASS | 정책 HKLM Persistent=0; 정책 HKCU=(없음); 사용자 설정=1; Windows 11에는 IE 없음
+PC-10 | NoAutoUpdate=1 | 기대=취약 | 결과=취약 | PASS | HotFix 4개(설치일 있음 4), 최근=KB5137299 2026-12-18; wuauserv=Running/Manual; NoAutoUpdate=1; AUOptions=(없음); 일시중지[PauseUpdatesExpiryTime=(없음), PauseQualityUpdatesEndTime=(없음), PauseFeatureUpdatesEndTime=(없음)] — 자동 업데이트 정책 꺼짐
+PC-10 | AUOptions=3(다운로드만) | 기대=취약 | 결과=취약 | PASS | HotFix 4개(설치일 있음 4), 최근=KB5137299 2026-12-18; wuauserv=Running/Manual; NoAutoUpdate=(없음); AUOptions=3; 일시중지[PauseUpdatesExpiryTime=(없음), PauseQualityUpdatesEndTime=(없음), PauseFeatureUpdatesEndTime=(없음)] — AUOptions=3(자동 설치 강제 아님)
+PC-10 | 정책 제거 | 기대=수동 | 결과=수동 | PASS | HotFix 4개(설치일 있음 4), 최근=KB5137299 2026-12-18; wuauserv=Running/Manual; NoAutoUpdate=(없음); AUOptions=(없음); 일시중지[PauseUpdatesExpiryTime=(없음), PauseQualityUpdatesEndTime=(없음), PauseFeatureUpdatesEndTime=(없음)] — 기술 조건 충족, 최신성·관리 절차는 사람 판정
+PC-12 | AutoAdminLogon=1 | 기대=취약 | 결과=취약 | PASS | AutoAdminLogon=1; DefaultPassword 값 존재=False
+PC-12 | DefaultPassword 값만 있음 | 기대=취약 | 결과=양호 | FAIL | AutoAdminLogon=0; DefaultPassword 값 존재=True
+PC-12 | 둘 다 없음 | 기대=양호 | 결과=양호 | PASS | AutoAdminLogon=0; DefaultPassword 값 존재=False
+PC-15 | Public 방화벽 끔 | 기대=취약 | 결과=취약 | PASS | Domain=True/in:Block; Private=True/in:Block; Public=False/in:Block
+PC-15 | Public 기본 인바운드 허용 | 기대=취약 | 결과=취약 | PASS | Domain=True/in:Block; Private=True/in:Block; Public=True/in:Allow — 기본 인바운드 허용 프로필 있음(해석)
+PC-15 | 전부 사용·차단 | 기대=양호 | 결과=양호 | PASS | Domain=True/in:Block; Private=True/in:Block; Public=True/in:Block (3개 프로필 모두 사용·기본 인바운드 차단 = 해석)
+PC-16 | 조건 충족(600초·암호) | 기대=양호 | 결과=양호 | PASS | SCRNSAVE.EXE=C:\Windows\system32\scrnsave.scr(사용자); ScreenSaveActive=1(사용자); ScreenSaveTimeOut=600초(사용자); ScreenSaverIsSecure=1(사용자); 참고 InactivityTimeoutSecs=(없음)
+PC-16 | 대기 900초 | 기대=취약 | 결과=취약 | PASS | SCRNSAVE.EXE=C:\Windows\system32\scrnsave.scr(사용자); ScreenSaveActive=1(사용자); ScreenSaveTimeOut=900초(사용자); ScreenSaverIsSecure=1(사용자); 참고 InactivityTimeoutSecs=(없음) — 사용(프로그램 지정 포함)=True, 10분 이하=False, 암호=True
+PC-16 | 암호 보호 끔 | 기대=취약 | 결과=취약 | PASS | SCRNSAVE.EXE=C:\Windows\system32\scrnsave.scr(사용자); ScreenSaveActive=1(사용자); ScreenSaveTimeOut=600초(사용자); ScreenSaverIsSecure=0(사용자); 참고 InactivityTimeoutSecs=(없음) — 사용(프로그램 지정 포함)=True, 10분 이하=True, 암호=False
+PC-16 | 화면보호기 프로그램 없음 | 기대=취약 | 결과=취약 | PASS | SCRNSAVE.EXE=(없음)(사용자); ScreenSaveActive=1(사용자); ScreenSaveTimeOut=600초(사용자); ScreenSaverIsSecure=1(사용자); 참고 InactivityTimeoutSecs=(없음) — 사용(프로그램 지정 포함)=False, 10분 이하=True, 암호=True
+PC-16 | ScreenSaveActive=0 | 기대=취약 | 결과=취약 | PASS | SCRNSAVE.EXE=C:\Windows\system32\scrnsave.scr(사용자); ScreenSaveActive=0(사용자); ScreenSaveTimeOut=600초(사용자); ScreenSaverIsSecure=1(사용자); 참고 InactivityTimeoutSecs=(없음) — 사용(프로그램 지정 포함)=False, 10분 이하=True, 암호=True
+PC-16 | ScreenSaveTimeOut DWORD(형식 오류) | 기대=점검불가 | 결과=점검불가 | PASS | 수집 오류: HKCU:\Control Panel\Desktop\ScreenSaveTimeOut 형식이 REG_SZ가 아님(DWord)
+PC-17 | 컴퓨터 정책 255 | 기대=수동 | 결과=수동 | PASS | NoDriveTypeAutoRun=255(HKLM); NoAutorun(HKLM)=(없음); DisableAutoplay(HKCU)=0 — 자동 실행 차단됨(조치 1, 컴퓨터 정책), 관리 절차는 사람 판정
+PC-17 | 정책 없음·DisableAutoplay=1(조치 2) | 기대=수동 | 결과=수동 | PASS | NoDriveTypeAutoRun=(없음)(); NoAutorun(HKLM)=(없음); DisableAutoplay(HKCU)=1 — 자동 실행 차단됨(조치 2, 원문 p590). 단 로그인 사용자 1명에게만 적용되는 설정 — 다른 계정·관리 절차는 사람 판정
+PC-17 | 컴퓨터 정책 145·DisableAutoplay=1(해석) | 기대=취약 | 결과=취약 | PASS | NoDriveTypeAutoRun=145(HKLM); NoAutorun(HKLM)=(없음); DisableAutoplay(HKCU)=1 — 모든 드라이브 자동 실행 차단 아님(컴퓨터 정책이 255가 아닌 값으로 명시됨 — 해석)
+PC-17 | 정책 없음·DisableAutoplay=0 | 기대=취약 | 결과=취약 | PASS | NoDriveTypeAutoRun=(없음)(); NoAutorun(HKLM)=(없음); DisableAutoplay(HKCU)=0 — 모든 드라이브 자동 실행 차단 아님
+PC-18 | 제공 0·요청 0 | 기대=양호 | 결과=양호 | PASS | 제공 정책 fAllowUnsolicited=0; 요청 정책 fAllowToGetHelp=0; 시스템 속성 fAllowToGetHelp=1
+PC-18 | 제공 1·요청 0 | 기대=취약 | 결과=취약 | PASS | 제공 정책 fAllowUnsolicited=1; 요청 정책 fAllowToGetHelp=0; 시스템 속성 fAllowToGetHelp=1 — 제공 '사용 안 함' 설정=False, 요청 허용 꺼짐=True
+PC-18 | 제공 0·요청 1 | 기대=취약 | 결과=취약 | PASS | 제공 정책 fAllowUnsolicited=0; 요청 정책 fAllowToGetHelp=1; 시스템 속성 fAllowToGetHelp=1 — 제공 '사용 안 함' 설정=True, 요청 허용 꺼짐=False
+PC-05 | 목록 서비스 전부 중지·사용 안 함 | 기대=양호 | 결과=수동 | FAIL | 중지·사용 안 함 아님=[Browser=Stopped/Manual, CryptSvc=Running/Manual, Dhcp=Running/Disabled, TrkWks=Stopped/Automatic, Dnscache=Running/Disabled]; 사용 안 함=[wuauserv=Stopped/Disabled, WerSvc=Stopped/Disabled, hidserv=Stopped/Disabled, Spooler=Stopped/Disabled, RemoteRegistry=Stopped/Disabled, upnphost=Stopped/Disabled]; Win11 없음=[Alerter,ClipSrv,TrkSvr,ImapiService,irmon,Messenger,mnmsrvc,WmdmPmSN,simptcp,WZCSVC] — 사용 안 함이 아닌 서비스의 필요성은 사람 판정(원문 p569)
+PC-05 | Spooler만 자동·실행으로 되돌림 | 기대=수동 | 결과=수동 | PASS | 중지·사용 안 함 아님=[Browser=Stopped/Manual, CryptSvc=Running/Manual, Dhcp=Running/Disabled, TrkWks=Stopped/Automatic, Dnscache=Running/Disabled, Spooler=Running/Automatic]; 사용 안 함=[wuauserv=Stopped/Disabled, WerSvc=Stopped/Disabled, hidserv=Stopped/Disabled, RemoteRegistry=Stopped/Disabled, upnphost=Stopped/Disabled]; Win11 없음=[Alerter,ClipSrv,TrkSvr,ImapiService,irmon,Messenger,mnmsrvc,WmdmPmSN,simptcp,WZCSVC] — 사용 안 함이 아닌 서비스의 필요성은 사람 판정(원문 p569)
+SUMMARY | PASS 42 / 45

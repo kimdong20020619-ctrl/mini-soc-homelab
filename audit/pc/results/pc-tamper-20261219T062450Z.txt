@@ -1,0 +1,4 @@
+== KISA 2026 PC 역변조 시작 2026-12-19T06:24:50Z 계정=WIN11-TARGET\analyst 경우 2개
+PC-05 | 목록 서비스 전부 중지·사용 안 함 | 기대=양호 | 결과=변경 실패 | FAIL | 중지·사용 안 함으로 못 바꿈: Dhcp=Running/Disabled, Dnscache=Running/Disabled
+PC-05 | Spooler만 자동·실행으로 되돌림 | 기대=수동 | 결과=수동 | PASS | 중지·사용 안 함 아님=[Browser=Stopped/Manual, CryptSvc=Running/Manual, Dhcp=Running/Disabled, Dnscache=Running/Disabled, Spooler=Stopped/Automatic]; 사용 안 함=[wuauserv=Stopped/Disabled, TrkWks=Stopped/Disabled, WerSvc=Stopped/Disabled, hidserv=Stopped/Disabled, RemoteRegistry=Stopped/Disabled, upnphost=Stopped/Disabled]; Win11 없음=[Alerter,ClipSrv,TrkSvr,ImapiService,irmon,Messenger,mnmsrvc,WmdmPmSN,simptcp,WZCSVC] — 사용 안 함이 아닌 서비스의 필요성은 사람 판정(원문 p569)
+SUMMARY | PASS 1 / 2

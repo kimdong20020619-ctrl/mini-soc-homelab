@@ -298,7 +298,7 @@ Invoke-Check 'PC-12' {
   $dpw = $null -ne (RegVal 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon' 'DefaultPassword')
   $ev = "AutoAdminLogon=$(Show $aal); DefaultPassword 값 존재=$dpw"
   if ($null -eq $aal)       { Add-Result 'PC-12' '양호' "$ev — 키 없음 = 양호(원문 p580)" }
-  elseif ("$aal" -eq '0')   { Add-Result 'PC-12' '양호' $ev }
+  elseif ("$aal" -eq '0')   { Add-Result 'PC-12' '양호' $(if ($dpw) { "$ev — 평문 DefaultPassword 값이 남아 있음(원문 판단 기준 밖, 삭제 권고)" } else { $ev }) }
   else                      { Add-Result 'PC-12' '취약' $ev }
 }
 

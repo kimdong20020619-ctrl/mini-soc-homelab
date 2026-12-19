@@ -9,6 +9,10 @@ $tokens = $null; $errs = $null
 $ast = [System.Management.Automation.Language.Parser]::ParseFile($Path, [ref]$tokens, [ref]$errs)
 "파싱 오류 $($errs.Count)"; if ($errs.Count) { $errs | ForEach-Object { "  $($_.Extent.StartLineNumber): $($_.Message)" }; $fail++ }
 
+# 한글이 변수 이름에 붙음: "$days일"은 변수 'days일'(빈 값)로 읽힌다 — 12-19 verify-pc.ps1에서 근거 값이 비어 나와 발견. "$($days)일"로 써야 한다
+$hv = @($ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.VariableExpressionAst] -and $n.VariablePath.UserPath -match '[\uAC00-\uD7A3]' }, $true))
+"한글 붙은 변수 $($hv.Count)"; if ($hv.Count) { $hv | ForEach-Object { "  $($_.Extent.StartLineNumber): $($_.Extent.Text)" }; $fail++ }
+
 # 읽기 전용 위반: 쓰기 계열 cmdlet, 그리고 외부 명령의 쓰기 인자
 $badCmd = '^(Set|New|Remove|Clear|Stop|Start|Restart|Disable|Enable|Rename|Move|Copy|Grant|Revoke|Block|Unblock|Install|Uninstall|Register|Unregister|Suspend|Resume|Update|Reset|Rename|Write)-'
 $okCmd  = '^(Write-Output|Write-Host|New-Object)$'   # New-Object는 .NET 객체 생성뿐 — 시스템 변경 아님
@@ -41,4 +45,4 @@ $miss = @()
 foreach ($n in 1..18) { $id = 'PC-{0:D2}' -f $n; $k = @($ids | Where-Object { $_ -eq $id }).Count; if ($k -eq 0) { $miss += $id } }
 "항목 $(18 - $miss.Count)/18"; if ($miss.Count) { "  누락: $($miss -join ',')"; $fail++ }
 
-if ($fail) { "FAIL"; exit 1 } else { "PASS | 파싱 오류 0 · 별칭 충돌 0 · dot-source 0 · 금지 명령 0 · 항목 18/18"; exit 0 }
+if ($fail) { "FAIL"; exit 1 } else { "PASS | 파싱 오류 0 · 한글 붙은 변수 0 · 별칭 충돌 0 · dot-source 0 · 금지 명령 0 · 항목 18/18"; exit 0 }

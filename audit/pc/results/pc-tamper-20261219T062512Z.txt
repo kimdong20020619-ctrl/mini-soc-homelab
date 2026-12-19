@@ -1,0 +1,5 @@
+== KISA 2026 PC 역변조 시작 2026-12-19T06:25:12Z 계정=WIN11-TARGET\analyst 경우 3개
+PC-12 | AutoAdminLogon=1 | 기대=취약 | 결과=취약 | PASS | AutoAdminLogon=1; DefaultPassword 값 존재=False
+PC-12 | DefaultPassword 값만 있음(원문 기준은 자동 로그인 여부뿐 → 양호, 근거에 경고) | 기대=양호 | 결과=양호 | PASS | AutoAdminLogon=0; DefaultPassword 값 존재=True — 평문 DefaultPassword 값이 남아 있음(원문 판단 기준 밖, 삭제 권고)
+PC-12 | 둘 다 없음 | 기대=양호 | 결과=양호 | PASS | AutoAdminLogon=0; DefaultPassword 값 존재=False
+SUMMARY | PASS 3 / 3

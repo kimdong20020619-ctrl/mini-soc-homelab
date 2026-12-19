@@ -1,0 +1,4 @@
+== KISA 2026 PC 역변조 시작 2026-12-19T06:31:29Z 계정=WIN11-TARGET\analyst 경우 2개
+PC-04 | Everyone 공유 추가 | 기대=취약 | 결과=취약 | PASS | 공유=[IPC$; tamper(C:\tamper\share,Everyone)]; AutoShareWks=0 — Everyone 허용 공유 있음
+PC-04 | 공유 전부 제거 + AutoShareWks=0 | 기대=양호 | 결과=양호 | PASS | 공유=[IPC$]; AutoShareWks=0
+SUMMARY | PASS 2 / 2

@@ -1,0 +1,44 @@
+﻿== net share C$
+Share name        C$
+Path              C:\
+Remark            Default share
+Maximum users     No limit
+Users             
+Caching           Manual caching of documents
+Permission        Everyone, FULL
+
+The command completed successfully.
+
+== Get-SmbShareAccess C$
+
+Name AccountName              AccessRight AccessControlType
+---- -----------              ----------- -----------------
+C$   BUILTIN\Administrators          Full             Allow
+C$   BUILTIN\Backup Operators        Full             Allow
+C$   NT AUTHORITY\INTERACTIVE        Full             Allow
+
+
+
+== net share ADMIN$
+Share name        ADMIN$
+Path              C:\WINDOWS
+Remark            Remote Admin
+Maximum users     No limit
+Users             
+Caching           Manual caching of documents
+Permission        Everyone, FULL
+
+The command completed successfully.
+
+== Get-SmbShareAccess ADMIN$
+
+Name   AccountName              AccessRight AccessControlType
+----   -----------              ----------- -----------------
+ADMIN$ BUILTIN\Administrators          Full             Allow
+ADMIN$ BUILTIN\Backup Operators        Full             Allow
+ADMIN$ NT AUTHORITY\INTERACTIVE        Full             Allow
+
+
+
+== LanmanServer\Shares\Security
+
