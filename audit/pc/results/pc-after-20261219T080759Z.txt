@@ -1,0 +1,20 @@
+== KISA 2026 PC 점검 Label=after 시작 2026-12-19T08:07:59Z 관리자=True 실행 계정=WIN11-TARGET\analyst 로그인 사용자=WIN11-TARGET\analyst 컴퓨터=WIN11-TARGET 빌드=26300.10251
+PC-01 | 양호 | MaximumPasswordAge=90일; 활성 계정 1개 중 만료 없음=[]
+PC-02 | 양호 | PasswordComplexity=1; MinimumPasswordLength=8; PasswordHistorySize=4; MinimumPasswordAge=1; 비밀번호 필수 아님 계정=[]
+PC-03 | 양호 | RecoveryConsole\SecurityLevel=0
+PC-04 | 양호 | 공유=[IPC$]; AutoShareWks=0
+PC-05 | 수동 | 중지·사용 안 함 아님=[wuauserv=Running/Manual, CryptSvc=Running/Automatic, Dhcp=Running/Automatic, Dnscache=Running/Automatic]; 사용 안 함=[TrkWks=Stopped/Disabled, WerSvc=Stopped/Disabled, hidserv=Stopped/Disabled, Spooler=Stopped/Disabled, RemoteRegistry=Stopped/Disabled, upnphost=Stopped/Disabled]; Win11 없음=[Alerter,ClipSrv,Browser(표시 이름만 일치: bowser),TrkSvr,ImapiService,irmon,Messenger,mnmsrvc,WmdmPmSN,simptcp,WZCSVC] — 사용 안 함이 아닌 서비스의 필요성은 사람 판정(원문 p569)
+PC-06 | 수동 | 설치 목록=[]; Appx(전체 사용자)=[MSTeams]; 프로필 폴더=[](접근 실패 0곳); 실행=[]; Messenger PreventRun=(없음) — 비인가 여부는 사람 판정
+PC-07 | 양호 | 파티션=[0:1 FAT32(EFI), 0:2 MSR, 0:3 NTFS, 0:4 NTFS] — EFI 시스템 파티션은 규격상 FAT32라 제외(해석)
+PC-08 | 양호 | 기본 운영체제 목록={bootmgr} displayorder 1개 [{current}]; Windows 부트 로더(복구 환경 제외)=1 [Windows 11]; 펌웨어 부트 항목=3 [Windows Boot Manager(\EFI\Microsoft\Boot\bootmgfw.efi), UiApp, UEFI VBOX HARDDISK VB222d5a51-0d950535] — 원문 p573 점검 방법(기본 운영체제 목록) 기준 하나
+PC-09 | 양호 | 정책 HKLM Persistent=0; 정책 HKCU=(없음); 사용자 설정=1; Windows 11에는 IE 없음
+PC-10 | 수동 | HotFix 5개(설치일 있음 5), 최근=KB5121794 2026-12-19; wuauserv=Running/Manual; NoAutoUpdate=(없음); AUOptions=(없음); 일시중지[PauseUpdatesExpiryTime=(없음), PauseQualityUpdatesEndTime=(없음), PauseFeatureUpdatesEndTime=(없음)] — 기술 조건 충족, 최신성·관리 절차는 사람 판정
+PC-11 | 수동 | 빌드=26300.10251, DisplayVersion=26H2, EditionID=EnterpriseEval — 최신 빌드 여부·관리 절차는 사람 판정
+PC-12 | 양호 | AutoAdminLogon=0; DefaultPassword 값 존재=False
+PC-13 | 양호 | AMRunningMode=Normal; AMServiceEnabled=True; AntivirusEnabled=True; 서명=1.467.69.0 경과 0일; 보안 센터 등록 백신=[Windows Defender(0x061100)] (최신 = 1일 이하, 해석)
+PC-14 | 양호 | AMRunningMode=Normal; RealTimeProtectionEnabled=True; IsTamperProtected=True; 예외 경로 0·프로세스 0·확장자 0
+PC-15 | 양호 | Domain=True/in:Block; Private=True/in:Block; Public=True/in:Block (3개 프로필 모두 사용·기본 인바운드 차단 = 해석)
+PC-16 | 양호 | SCRNSAVE.EXE=C:\WINDOWS\system32\scrnsave.scr(사용자); ScreenSaveActive=1(사용자); ScreenSaveTimeOut=600초(사용자); ScreenSaverIsSecure=1(사용자); 참고 InactivityTimeoutSecs=(없음)
+PC-17 | 수동 | NoDriveTypeAutoRun=255(HKLM); NoAutorun(HKLM)=(없음); DisableAutoplay(HKCU)=0 — 자동 실행 차단됨(조치 1, 컴퓨터 정책), 관리 절차는 사람 판정
+PC-18 | 양호 | 제공 정책 fAllowUnsolicited=0; 요청 정책 fAllowToGetHelp=0; 시스템 속성 fAllowToGetHelp=0
+SUMMARY | 양호 13 / 취약 0 / 수동 5 / 해당없음 0 / 점검불가 0
