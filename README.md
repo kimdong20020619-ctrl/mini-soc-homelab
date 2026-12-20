@@ -1,36 +1,40 @@
-# Mini Home Lab SOC — Detection Engineering with Wazuh
+# Mini Security Homelab — 정보보안 담당자 실무 재현
 
-격리된 가상 홈랩에 오픈소스 SIEM(**Wazuh**)을 구축하고, 표준 시뮬레이션 도구(**Atomic Red Team**)로
-공격 기법을 재현한 뒤 **탐지 룰 작성 → MITRE ATT&CK 매핑**까지 수행하는 방어(Detection Engineering) 프로젝트.
+격리된 가상 홈랩(업무망·관리망·방화벽)을 직접 구축하고, 정보보안 담당자 업무인
+**취약점 점검과 조치 이행 관리 · 보안 솔루션 운영 · 로그 분석과 탐지 · 사고 분석**을 실제로 수행해 기록한 프로젝트.
 
-> ⚠️ **격리 홈랩 전용.** 외부·타인 시스템 대상 실행 금지. 방어(탐지) 목적의 프로젝트다.
-> 🔧 **인프라 구축 기록**은 [`docs/02-stage1-log.md`](docs/02-stage1-log.md) (VirtualBox VM 생성·Ubuntu 설치·Wazuh 설치·에이전트 등록, 트러블슈팅 포함).
+> ⚠️ **격리 홈랩 전용.** 외부·타인 시스템 대상 실행 금지. 공격 재현은 탐지 검증을 위한 표준 테스트(Atomic Red Team)만 쓴다.
 
-## 목표
+## 이 레포가 보여 주는 것
 
-**정보보안 담당자** 채용공고가 요구하는 **보안 솔루션 운영 · 로그 분석 · 탐지 정책 관리**를
-직접 구축·실습해 증빙한다. 탐지 결과는 MITRE ATT&CK에 매핑한다. (TryHackMe SOC Level 1 학습과 연계)
+| 담당자 업무 | 산출물 | 핵심 결과 |
+|---|---|---|
+| **취약점 점검·조치 이행** (주요정보통신기반시설 기준) | [`audit/server-audit-report.md`](audit/server-audit-report.md) — Unix 서버 | KISA 2026 Unix '상' 40개: 취약 8 → 0, 양호율 54% → 90% |
+| | [`audit/pc-audit-report.md`](audit/pc-audit-report.md) — Windows 11 PC | KISA 2026 PC-01~18: 취약 6 → 0, 양호율 38% → 72%(담당자 판정 반영 100%, 3개 항목 조건부) |
+| **보안 솔루션 운영·변경 관리** | [`firewall/`](firewall/) — OPNsense | 최소 권한 정책 9개 + Windows 타깃 규칙, 시험 13건, 변경 절차 CHG-001~003, 차단 로그 → SIEM |
+| **로그 분석·탐지 정책** | [`detections/`](detections/) · [`mitre-mapping.md`](mitre-mapping.md) — Wazuh·Sysmon | 탐지 시나리오 7개, 커스텀 룰, ATT&CK 매핑, Atomic Red Team 표준 테스트로 재검증 |
+| **사고 분석** | [`pcap-analysis/`](pcap-analysis/) | 악성 트래픽(NetSupport RAT) 감염 호스트·C2·타임라인·IOC |
 
-## 아키텍처
+점검 보고서는 실제 진단 보고서 형식(현황 → 판정 → 위험 → 조치 → 이행 확인)이다. 조치한 뒤에는 기존 탐지가 유지되는지 공격을 재현해 확인했다.
+
+**AI 활용과 검증 방식**: 점검·조치 스크립트는 AI가 작성했다. 판정은 그대로 믿지 않고 독립 대조(다른 방법으로 같은 사실 확인), 역변조(설정을 일부러 바꿔 판정이 뒤집히는지 확인), CIS 벤치마크 대조, 가이드 원문 대조, 외부 AI 교차 검토로 검증했다. 수동 판정과 조치 범위는 운영자가 정했다.
+
+## 구성
 
 ```
-[Windows 타깃] --Sysmon--\
-   Atomic Red Team          \  (Host-Only 192.168.56.0/24)
-                             >--- [Wazuh Server] (Manager+Indexer+Dashboard)
-[Ubuntu 타깃] --auditd------/         │
-                              탐지 룰 → 알림 → MITRE 매핑
+[업무망 10.10.10.0/24]                          [관리망 192.168.56.0/24]
+ target-web   Ubuntu 22.04 · nginx    .20 ─┐
+ win11-target Windows 11 · Sysmon     .30 ─┼─ [OPNsense] ─┬─ Wazuh Server .10 (Manager+Indexer+Dashboard)
+                                           │  .1 / .2     └─ 운영 노트북
+                                       인터넷(업무망은 53·80·443만 허용)
 
-[업무망 10.10.10.0/24]                [관리망 192.168.56.0/24]
- target-web(nginx) ── [OPNsense 방화벽] ── 노트북 · Wazuh Server
-  └ Wazuh 에이전트: nginx 로그 + /var/www/html FIM ──(1514, P9)──▶ Wazuh Server
-                          │  최소 권한 정책 9개(P9: target-web → Wazuh 1514), 차단 로그 → Wazuh(syslog)
-                        인터넷
+ · 에이전트 → Wazuh 1514/tcp (방화벽 규칙 P9·P10만 허용)   · 방화벽 차단 로그 → Wazuh(syslog, 룰 100110)
 ```
 
 ## 기술 스택
-VirtualBox · Ubuntu 22.04 · Windows 11(호스트 에이전트) · **Wazuh 4.x** · Sysmon · **OPNsense 26.7** · Windows 11 타깃 VM(win11-target) · Atomic Red Team
+VirtualBox · Ubuntu 22.04 · Windows 11 Enterprise(평가판) · **Wazuh 4.14** · Sysmon · **OPNsense 26.7** · Atomic Red Team · PowerShell·Bash(점검 스크립트)
 
-## 진행 상태 (체크리스트)
+## 진행 기록
 
 - [x] 네트워크 구성 → `docs/01-setup.md` (2026-11-28)
 - [x] Wazuh 서버 설치 — 4.14.11 All-in-One (2026-11-28)
@@ -48,7 +52,7 @@ VirtualBox · Ubuntu 22.04 · Windows 11(호스트 에이전트) · **Wazuh 4.x*
 - [x] pcap 분석 보고서 → `pcap-analysis/2026-02-28-easy-as-123.md` (Malware Traffic Analysis 2026-02-28, NetSupport RAT — 감염 호스트 5문항 공식 답안과 일치, C2·타임라인·IOC·ATT&CK — 2026-12-12)
 - [x] 방화벽 정책 운영(OPNsense) → `firewall/` (정책 9개·시험 13건·변경 절차 CHG-001·CHG-002·CHG-003(Windows 타깃 P10 추가, 12-18), 차단 로그 Wazuh 연동 룰 100110 — 2026-12-02, 구축 기록 `docs/03-firewall-setup.md`)
 
-> 상세 구축 절차는 `docs/01-setup.md`. 각 탐지 결과·스크린샷은 홈랩 실행 후 `detections/`에 채운다.
+> 상세 구축 절차는 `docs/01-setup.md`.
 
 ## 탐지 시나리오
 
@@ -64,7 +68,7 @@ VirtualBox · Ubuntu 22.04 · Windows 11(호스트 에이전트) · **Wazuh 4.x*
 
 ## 설계 노트
 
-- **왜 Wazuh**: 무료 오픈소스 SIEM으로 인덱서·대시보드·룰 엔진을 한 번에 실습할 수 있어 관제 실무와 가깝다.
+- **왜 Wazuh**: 무료 오픈소스 SIEM으로 인덱서·대시보드·룰 엔진을 한 번에 실습할 수 있어, 담당자의 보안 이벤트 모니터링·탐지 정책 관리 업무와 가깝다.
 - **왜 Atomic Red Team**: 익스플로잇을 직접 짜지 않고 MITRE ATT&CK에 매핑된 **표준 테스트**로 탐지를 검증한다(방어 중심).
 - **왜 Host-Only 격리망**: 시뮬레이션이 외부로 나가지 않게 격리한다.
 - **한계**: Wazuh 올인원은 RAM 요구가 커 저사양 호스트에서는 구동이 어렵다. 2026-07 RAM 8GB 노트북에서 막혔고, 2026-11 RAM 32GB 노트북에서 서버 VM 8GB로 구동했다.
