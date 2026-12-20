@@ -1,0 +1,66 @@
+== 회귀 시험 2026-12-20 (조치 후, 빌드 26300.10251) — 세 파일을 합침. 한글 머리줄 일부는 콘솔 인코딩 문제로 ?로 깨진 채 원본 그대로 둠
+== [1] win11-target 연결 (t3a-ports.ps1; 1515 False는 CHG-003 회수 후 정상, 스크립트의 '기대' 줄은 회수 전 값)
+== CHG-003 ?? ?? 06:30:18Z
+TCP 192.168.56.10:1514  True
+TCP 192.168.56.10:1515  False
+TCP 192.168.56.10:22  False
+TCP 192.168.56.10:443  False
+== ? (??: 1514 True, 1515 True, 22 False, 443 False)
+
+== [2] win11-target Atomic T1059.001 #17 (t4b-run.ps1; CLIXML 진행 기록 2줄은 뺌)
+== ?? ?? 2026-12-20T06:31:53Z
+PathToAtomicsFolder = C:\AtomicRedTeam\atomics
+
+Executing test: T1059.001-17 PowerShell Command Execution
+Hello, from PowerShell!
+Exit code: 0
+Done executing test: T1059.001-17 PowerShell Command Execution
+== ?? ? 2026-12-20T06:32:01Z
+PathToAtomicsFolder = C:\AtomicRedTeam\atomics
+
+Executing cleanup for test: T1059.001-17 PowerShell Command Execution
+Done executing cleanup for test: T1059.001-17 PowerShell Command Execution
+== (a) ???? Sysmon EID 1 ? '-e  JgAg' ??
+06:31:57  Image=C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe  Parent=C:\Windows\System32\cmd.exe
+06:31:56  Image=C:\Windows\System32\cmd.exe  Parent=C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+== Defender ??(?? 10?)
+== ?
+
+== [3] wazuh-server 조회 (wz-query.sh, T0=2026-12-20T06:31:00)
+== ?먯씠?꾪듃
+   ID: 003, Name: win11-target, IP: any, Active
+== 留ㅻ땲? active, logall=<logall>no <logall_json>yes 
+== alerts.json (T0=2026-12-20T06:31:00 ?댄썑, agent=win11-target)
+   ?대깽??5嫄?
+   [EID1 ?대?吏] cmd.exe x2
+   [EID1 ?대?吏] powershell.exe x1
+   ndows-Sysmon EID    11 | rule 92213 L15 x2 | 2026-12-20T06:31:51~2026-12-20T06:31:59 | powershell.exe>__PSScriptPolicyTest_iafjmrjr.jec.ps1 powershell.exe>__PSScriptPolicyTest_xbbebjir.5tr.ps1
+   ndows-Sysmon EID     1 | rule 92057 L12 x1 | 2026-12-20T06:31:58~2026-12-20T06:31:58 | cmd.exe:\"cmd.exe\" /c powershell.exe -e  JgAgACgAZwBjAG0A
+   ndows-Sysmon EID     1 | rule 100101 L10 x1 | 2026-12-20T06:31:58~2026-12-20T06:31:58 | powershell.exe:powershell.exe  -e  JgAgACgAZwBjAG0AIAAoACcAaQBlAH
+   ndows-Sysmon EID     1 | rule 92052 L4 x1 | 2026-12-20T06:32:03~2026-12-20T06:32:03 | cmd.exe:\"cmd.exe\" /c
+== archives.json (T0=2026-12-20T06:31:00 ?댄썑, agent=win11-target)
+   ?대깽??68嫄?
+   [EID1 ?대?吏] taskhostw.exe x5
+   [EID1 ?대?吏] hostname.exe x4
+   [EID1 ?대?吏] mousocoreworker.exe x2
+   [EID1 ?대?吏] svchost.exe x2
+   [EID1 ?대?吏] powershell.exe x2
+   [EID1 ?대?吏] whoami.exe x2
+   [EID1 ?대?吏] cmd.exe x2
+   [EID1 ?대?吏] applicationframehost.exe x1
+   [EID1 ?대?吏] systemsettings.exe x1
+   [EID1 ?대?吏] usoclient.exe x1
+   [EID1 ?대?吏] microsoftedgeupdate.exe x1
+   [EID1 ?대?吏] sc.exe x1
+   ndows-Sysmon EID    13 | rule - L- x25 | 2026-12-20T06:31:27~2026-12-20T06:31:58 | Explorer.EXE WMIADAP.EXE
+   ndows-Sysmon EID     1 | rule - L- x21 | 2026-12-20T06:31:06~2026-12-20T06:35:53 | ApplicationFrameHost.exe:C:\\WINDOWS\\system32\\ApplicationFrameHost.exe -E MoUsoCoreWorker.exe:\"C:\\WINDOWS\\uus\\AMD64\\MoUsoCoreWorker.exe\" u SystemSettings.exe:\"C:\\Windows\\ImmersiveControlPanel\\SystemSettin
+   ndows-Sysmon EID    12 | rule - L- x9 | 2026-12-20T06:31:27~2026-12-20T06:31:44 | WMIADAP.EXE
+       Security EID  4672 | rule - L- x3 | 2026-12-20T06:31:09~2026-12-20T06:35:54 | 
+       Security EID  4624 | rule - L- x3 | 2026-12-20T06:31:09~2026-12-20T06:35:54 | 
+   ndows-Sysmon EID    11 | rule 92213 L15 x2 | 2026-12-20T06:31:51~2026-12-20T06:31:59 | powershell.exe>__PSScriptPolicyTest_iafjmrjr.jec.ps1 powershell.exe>__PSScriptPolicyTest_xbbebjir.5tr.ps1
+         System EID  1808 | rule - L- x1 | 2026-12-20T06:31:41~2026-12-20T06:31:41 | 
+   ndows-Sysmon EID     1 | rule 92057 L12 x1 | 2026-12-20T06:31:58~2026-12-20T06:31:58 | cmd.exe:\"cmd.exe\" /c powershell.exe -e  JgAgACgAZwBjAG0A
+   ndows-Sysmon EID     1 | rule 100101 L10 x1 | 2026-12-20T06:31:58~2026-12-20T06:31:58 | powershell.exe:powershell.exe  -e  JgAgACgAZwBjAG0AIAAoACcAaQBlAH
+   ndows-Sysmon EID     1 | rule 92052 L4 x1 | 2026-12-20T06:32:03~2026-12-20T06:32:03 | cmd.exe:\"cmd.exe\" /c
+    Application EID 16394 | rule - L- x1 | 2026-12-20T06:35:57~2026-12-20T06:35:57 | 
+SUMMARY | win11-target 조회 T0=2026-12-20T06:31:00
