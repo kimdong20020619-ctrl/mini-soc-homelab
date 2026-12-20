@@ -42,6 +42,7 @@ VirtualBox · Ubuntu 22.04 · Windows 11(호스트 에이전트) · **Wazuh 4.x*
 - [x] Atomic Red Team 설치 — target-web에 PowerShell 7.7.1 + Invoke-AtomicRedTeam 2.1.0, atomics master `a0e3f9bc` (2026-12-14)
 - [x] Atomic Red Team 재검증 — Linux 표준 테스트 7기법 9회 → `detections/atomic-revalidation-2026-12.md` (즉시 탐지 6·지연 탐지 1·미탐 2, `/etc/cron.d` 지속성은 정기 FIM이라 최대 12h 지연 — 2026-12-14)
 - [x] 서버 취약점 점검·조치 → `audit/server-audit-report.md` (KISA 2026년판 Unix '상' 40개, 읽기 전용 점검 스크립트 + 3단 검증(독립 대조 40/40·역변조 18/18·SCA 대조) + agy 교차 검토 3회(가짜 양호 등 스크립트 결함 수정, U-37 원문 대조, 테스트 152+18), 취약 8 → 0·양호율 54% → 90%, 조치 후 기존 탐지 4개 유지 확인 — 2026-12-15)
+- [x] PC 취약점 점검·조치 → `audit/pc-audit-report.md` (KISA 2026년판 PC-01~18 전 항목, win11-target. 읽기 전용 점검 스크립트 + agy 교차 검토 7회(지적 44건) + 3단 검증(독립 대조 16/16·역변조 45경우 44 PASS·CIS 대조), 취약 6 → 0·양호율 38% → 72%(담당자 수동 판정 반영 100%, PC-10·11·17은 관리 절차 이행 기록이 짧아 조건부), 조치 후 T1059.001 탐지(92057·100101) 유지 확인, 보고서 agy 검토 3회 수렴 — 2026-12-20)
 - [x] 탐지 시나리오 7개 → `detections/` (T1059.001 기본 룰 92057, T1053.005 커스텀 룰 100102, T1110 기본 룰 5712, T1105 커스텀 룰 100103 — 2026-11-29 / T1070.004 FIM 기본 룰 553 — 2026-11-30 / T1190 커스텀 룰 100120 — 2026-12-02 / T1505.003·T1491.001 FIM 커스텀 룰 100130·기본 550 — 2026-12-11. 처음엔 무해한 명령으로 재현 → 2026-12-14 Atomic Red Team 표준 테스트로 재검증)
 - [x] MITRE 매핑 → `mitre-mapping.md` (9/9 — T1053.003 cron 지속성 추가 2026-12-14)
 - [x] pcap 분석 보고서 → `pcap-analysis/2026-02-28-easy-as-123.md` (Malware Traffic Analysis 2026-02-28, NetSupport RAT — 감염 호스트 5문항 공식 답안과 일치, C2·타임라인·IOC·ATT&CK — 2026-12-12)
