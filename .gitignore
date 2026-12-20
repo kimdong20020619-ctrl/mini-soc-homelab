@@ -26,3 +26,4 @@ wazuh-install-files.tar
 *.bz2
 *.xml.bak
 config-*.xml
+__pycache__/
