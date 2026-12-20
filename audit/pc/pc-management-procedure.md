@@ -39,3 +39,4 @@
 - 2026-12-18 KB5137299 설치(Windows Update, `results/precheck-20261218T080359Z.txt`)
 - 2026-12-19 절차 수립. 점검 시점에 업데이트 정책 없음, 일시중지 없음, wuauserv Running/Manual 상태를 확인했다(`results/pc-before-20261219T053338Z.txt`)
 - 2026-12-19 KB5121794 설치와 재부팅(Windows Update). 빌드가 26300.9457에서 26300.10251로 올라갔다(`results/pc-after-20261219T080759Z.txt`)
+- 2026-12-20 Windows 업데이트 화면 "You're up to date" 확인. 선택 업데이트 KB5143899(26300.10253)는 회귀 시험 기준 빌드를 유지하려고 설치하지 않았다(다음 점검 때 설치 여부 판단)
