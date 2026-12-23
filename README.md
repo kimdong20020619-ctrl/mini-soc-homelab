@@ -80,7 +80,7 @@ firewall/      방화벽 정책·시험·변경 이력
 detections/    기법별 탐지 리포트(실행 후 작성)
 audit/         서버·PC 취약점 점검 보고서, 점검·조치 스크립트, 결과 원자료
 pcap-analysis/ 악성 트래픽 분석 보고서
-isms/          정보보호 관리체계 자가점검(작성 중 — 범위·자산·위험평가·보호대책까지)
+isms/          정보보호 관리체계 자가점검(작성 중 — 범위·자산·위험평가·보호대책·정책까지)
 win11/         Windows 타깃 구축·이벤트 조회 스크립트
 rules/         Wazuh 커스텀 룰 (local_rules.xml 스타터 포함 — 홈랩에서 튜닝)
 wazuh/         에이전트 그룹 설정 (agent-groups/web-servers/agent.conf)
