@@ -30,8 +30,8 @@ done
 
 ## Atomic 재검증 (2026-12-14)
 - Atomic Red Team 표준 테스트로 다시 확인([`atomic-revalidation-2026-12.md`](atomic-revalidation-2026-12.md) #1·#2).
-- **T1110.004 SSH Credential Stuffing**(`4f08197a`, target-web localhost, 482줄): **5710 ×145 + 5712 ×4** 외에 PAM 계열 **5503·5551**(L10)도 함께 발생 → 기존 판정(5710/5712) 유효. 단 `root` 대상 `Failed password`(5760/5763)는 안 나옴(root 시도도 5710 계열로 집계, PermitRootLogin 추정).
-- **T1110.001 SUDO Brute Force**(`ba1bf0b6`): 로컬 sudo 비밀번호 추측 → **5401 ×3 + 5403 + 5402**(성공), 사용자/그룹 추가는 **5901·5902**. 3회 실패라 5404(3회 실패 묶음)는 발생 안 함.
+- **T1110.004 SSH Credential Stuffing**(`4f08197a`, target-web localhost, 482줄): **5710 ×145 + 5712 ×4** 외에 PAM 계열 **5503·5551**(L10)도 함께 발생 → 기존 판정(5710/5712) 유효. 단 `root` 대상 `Failed password`(5760/5763)는 안 나옴(어느 룰로 집계됐는지 미확인 — 5710은 없는 계정용이라 root에는 해당하지 않음).
+- **T1110.001 SUDO Brute Force**(`ba1bf0b6`): 로컬 sudo 비밀번호 추측 → **5401 ×3 + 5403 + 5402**(성공), 사용자/그룹 추가는 **5901·5902**. 실패 3번이 각각 다른 `sudo` 호출이라 5404(한 호출 안에서 3회 실패)는 발생 안 함.
 
 ## 완화책
 - 비밀번호 인증 끄기(키 인증만), fail2ban 또는 Wazuh Active Response로 반복 실패 IP 차단, SSH 접근 IP 제한

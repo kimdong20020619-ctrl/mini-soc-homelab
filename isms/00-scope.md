@@ -9,8 +9,8 @@
 |---|---|---|
 | 서비스 | 업무망 웹 서버의 정적 웹 페이지 제공(nginx) | [`../docs/04-web-agent-setup.md`](../docs/04-web-agent-setup.md) |
 | 지원 시스템 | 보안 모니터링(Wazuh), 방화벽(OPNsense), 업무용 PC(win11-target) | [`../README.md`](../README.md) 구성 절 |
-| 망 | 업무망 10.10.10.0/24, 관리망 192.168.56.0/24, 방화벽 WAN(VirtualBox NAT), 운영 노트북의 인터넷 연결(거주지 무선망 — AP는 조직 자산이 아님) | [`../firewall/policy.md`](../firewall/policy.md#구성) |
-| 서버·단말 | target-web, win11-target, wazuh-server, fw-opnsense(가상 머신 4대), 운영 노트북 1대 | [`01-asset-inventory.md`](01-asset-inventory.md) |
+| 망 | 업무망 10.10.10.0/24, 관리망 192.168.56.0/24, 방화벽 WAN(VirtualBox NAT), wazuh-server의 NAT(방화벽을 거치지 않는 인터넷 경로), pcap-lab 전용 NAT(업무망·관리망과 연결 없음), 운영 노트북의 인터넷 연결(거주지 무선망 — AP는 조직 자산이 아님) | [`../firewall/policy.md`](../firewall/policy.md#구성) |
+| 서버·단말 | target-web, win11-target, wazuh-server, fw-opnsense, pcap-lab(가상 머신 5대, pcap-lab은 악성 트래픽 분석 때만 켬), 운영 노트북 1대 | [`01-asset-inventory.md`](01-asset-inventory.md) |
 | 운영 노트북 | 관리용 단말 겸 하이퍼바이저(VirtualBox) 호스트로 포함. 모든 VM에 접근하는 유일한 단말이라 빼면 범위가 성립하지 않는다. 개인 용도 자료는 범위 밖이며 이 문서들에 적지 않는다 | 설계 5.1절 |
 | 물리 위치 | 운영자 거주지 1곳(노트북 한 대 안에서 모든 VM이 돈다) | — |
 | 외부 서비스 | 이 레포를 올린 GitHub 저장소(SaaS). 정책·탐지 룰·점검 결과 같은 정보자산을 둔다. 서비스 자체의 보안은 제공자 몫이고, 이 조직은 이용 관리(계정 보안·공개 범위)를 맡는다 | [`01-asset-inventory.md`](01-asset-inventory.md) A-14 |
@@ -69,3 +69,4 @@
 | 일자 | 내용 | 승인 |
 |---|---|---|
 | 2026-12-20 | 최초 작성 | 운영자 |
+| 2026-12-23 | 원문 판본·항목 목록 대조 기록 추가, 외부 서비스(GitHub) 포함, 빠져 있던 분석용 VM pcap-lab 추가 | 운영자 |

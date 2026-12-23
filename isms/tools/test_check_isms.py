@@ -4,6 +4,7 @@
 실행: python -I -m unittest discover -s isms/tools -v
 """
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -127,6 +128,46 @@ class CheckIsmsTest(unittest.TestCase):
         # fixtures/repo/: isms/00-scope.md(정상), isms/tools/bad.md(깨진 링크) — tools는 검사 제외
         self.assertEqual(main(["--root", str(FIX / "repo")]), 0)
         self.assertEqual(main(["--root", str(FIX / "repo"), "--require-all"]), 1)
+
+    # ---- 전체 재검증(2026-12-23)에서 찾은 "검사가 조용히 통과"하던 경우 ----
+    def _repo(self, tmp, name, text):
+        isms = Path(tmp) / "isms"
+        isms.mkdir()
+        (isms / name).write_text(text, encoding="utf-8")
+        return ["--root", tmp]
+
+    def test_main_reports_unrecognized_table(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            args = self._repo(tmp, "02-risk-assessment.md", "| 위험번호 | 자산 |\n|---|---|\n| R-01 | A-01 |\n")
+            self.assertEqual(main(args), 1)
+
+    def test_cross_applic_measure_missing(self):
+        errs = check_cross([], [], [{"항목": "2.6.1", "적용": "적용", "대책": "M-01, M-99"}],
+                           [{"대책": "M-01", "관련 위험": "-"}], [])
+        self.assertEqual(len(errs), 1)
+        self.assertIn("M-99", errs[0])
+
+    def test_cross_risk_measure_link_one_way(self):
+        risks = [{"위험": "R-01", "자산": "", "처리": "감소", "대책": "M-01"},
+                 {"위험": "R-02", "자산": "", "처리": "수용", "대책": "-"}]
+        plan = [{"대책": "M-01", "관련 위험": "R-02"}]
+        self.assertEqual(len(check_cross([], risks, [], plan, [])), 2)  # R-01→M-01, M-01→R-02 각각 한쪽만
+
+    def test_cross_duplicate_ids(self):
+        errs = check_cross([{"자산": "A-01"}, {"자산": "A-01"}], [], [], [], [])
+        self.assertEqual(len(errs), 1)
+
+    def test_public_ip_leading_zero(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "a.md"
+            p.write_text("8.8.08.8", encoding="utf-8")
+            self.assertEqual(len(check_public([p], [])), 1)
+
+    def test_public_forbidden_ignores_case(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "a.md"
+            p.write_text("C:/Users/HongGD", encoding="utf-8")
+            self.assertEqual(len(check_public([p], ["honggd"])), 1)
 
 
 if __name__ == "__main__":

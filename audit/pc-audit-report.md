@@ -126,7 +126,7 @@
 | PC-12 | 580 | 자동 로그인 사용 안 함 | `reg query "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon" /v AutoAdminLogon` | "0" 또는 값 없음(원문: 키가 없으면 양호) |
 | PC-13 | 582 | 백신 설치·최신 업데이트 | `Get-MpComputerStatus \| fl AMServiceEnabled,AntivirusEnabled,AntivirusSignatureAge` | True, True, 1 이하 |
 | PC-14 | 584 | 실시간 감시 사용 | `Get-MpComputerStatus \| fl AMRunningMode,RealTimeProtectionEnabled,IsTamperProtected` | Normal, True, True |
-| PC-15 | 585 | Windows 방화벽 사용 | `Get-NetFirewallProfile \| ft Name,Enabled,DefaultInboundAction` | 3개 모두 True, Block |
+| PC-15 | 585 | Windows 방화벽 사용 | `Get-NetFirewallProfile -PolicyStore ActiveStore \| ft Name,Enabled,DefaultInboundAction` | 3개 모두 True, Block |
 | PC-16 | 587 | 화면보호기 사용·10분 이하·암호 | `reg query "HKCU\Control Panel\Desktop" /v SCRNSAVE.EXE`(같은 방법으로 ScreenSaveActive·ScreenSaveTimeOut·ScreenSaverIsSecure) | scrnsave.scr 경로, 1, 600 이하, 1 |
 | PC-17 | 589~590 | 이동식 미디어 자동 실행 안 됨, 관리 절차 | `reg query HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer /v NoDriveTypeAutoRun` | 0xff + 절차 문서 3절 |
 | PC-18 | 591~592 | 원격 지원 사용 안 함 | `reg query "HKLM\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services"` / `reg query "HKLM\SYSTEM\CurrentControlSet\Control\Remote Assistance" /v fAllowToGetHelp` | fAllowUnsolicited 0x0·fAllowToGetHelp 0x0 / 0x0 |

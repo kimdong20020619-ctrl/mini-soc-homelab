@@ -45,7 +45,7 @@
 
 | # | 기법 · 테스트 (GUID) | 변형 | 실행 명령 | Claude 예측 | 복습 메모 | 실행 시각 | 실제 경보 | 판정 | 미탐 원인 |
 |:-:|---|---|---|---|---|---|---|---|---|
-| 1 | T1110.004 SSH Credential Stuffing From Linux (4f08197a) | 기본(`localhost`) | `cp …/credstuffuserpass.txt /tmp/` → 482줄(root 79줄)마다 `sshpass -p <pw> ssh -o StrictHostKeyChecking=no <user>@localhost`. sshpass 사전설치 | 대부분 없는 사용자 → **5710 다수 + 5712**. `root` 줄은 5760, 8회 넘으면 5763. 단 auth.log를 수집하지 않으면 전부 미탐 | | 05:48:32~05:50:36 UTC | **5710 ×145**, **5712 ×4**(L10 brute force), **5503 ×66**(PAM 실패), **5551 ×9**(L10 PAM 다발) | **탐지** | 예측 중 root의 5760/5763은 **안 나옴** — `Failed password for root` 로그가 없고 root 시도도 5710 계열로만 집계됨(PermitRootLogin 추정). journald 수집으로 탐지됨 |
+| 1 | T1110.004 SSH Credential Stuffing From Linux (4f08197a) | 기본(`localhost`) | `cp …/credstuffuserpass.txt /tmp/` → 482줄(root 79줄)마다 `sshpass -p <pw> ssh -o StrictHostKeyChecking=no <user>@localhost`. sshpass 사전설치 | 대부분 없는 사용자 → **5710 다수 + 5712**. `root` 줄은 5760, 8회 넘으면 5763. 단 auth.log를 수집하지 않으면 전부 미탐 | | 05:48:32~05:50:36 UTC | **5710 ×145**, **5712 ×4**(L10 brute force), **5503 ×66**(PAM 실패), **5551 ×9**(L10 PAM 다발) | **탐지** | 예측 중 root의 5760/5763은 **안 나옴** — `Failed password for root` 로그가 없음. root 대상 시도가 어느 룰로 집계됐는지는 확인하지 못함(5710은 없는 계정용이라 root에는 해당하지 않음. PAM 실패 5503·5551일 수 있으나 추정). 원본 sshd 로그 확인 필요. journald 수집으로 탐지됨 |
 | 2 | T1110.001 SUDO Brute Force - Debian (ba1bf0b6) | 기본 | root로 `useradd -G sudo … art` → `art`로 GitHub `sudo_bruteforce.sh` 실행(비밀번호 5개를 `sudo -S`로 시도, 4번째 `password123`이 정답) | 실패 3회 → **5401 ×3**(호출마다 1회 실패라 5404는 안 날 것), 성공 → **5402 + 5403**. 사용자 추가 경보는 룰 미확인 | | 05:53:55~05:54:16 UTC | **5401 ×3**, **5403 ×1**(첫 sudo), **5402**(password123 성공), **5901 ×1**(그룹 추가)+**5902 ×1**(사용자 추가) | **탐지** | 예측 일치(5404 안 남 ✓). "룰 미확인"이던 useradd는 **5901·5902**로 확인. ※같은 창에 5710 ×78 등 비존재 SSH 로그인 경보가 섞여 나옴 — 원인 미확인(복습 시 재확인) |
 | 3① | T1070.004 Delete a single file (562d737f) | 기본(`/tmp/victim-files/`) | `rm -f /tmp/victim-files/T1070.004-test.txt` | **미탐**(`/tmp`는 FIM 감시 밖) | | 05:57:04~05:57:09 UTC | FIM 경보 없음(victim-files 매치는 sudo 로그 1건뿐) | **미탐(예측대로)** | `/tmp`가 syscheck 감시 경로 아님 |
 | 3② | 同 | `/var/www/html/atomic-t1070/` | 사전 조건으로 파일 생성 → `rm -f …` | 생성 **554**, 삭제 **553**(실시간 감시 경로) | | 생성 05:58:13 / 삭제 05:58:42 UTC | **554**(added, 05:58:23) + **553 L7**(deleted, 05:58:47) | **탐지(예측대로)** | — |
@@ -57,7 +57,7 @@
 
 ## 4. 요약
 
-2026-12-14 실행(모든 시각 UTC). 7개 기법 9회. 실행 기록은 [`atomic-execution-log-2026-12-14.csv`](atomic-execution-log-2026-12-14.csv), 결과 표의 시각과 불일치 0.
+2026-12-14 실행(모든 시각 UTC). 기법 5개(하위 기법 기준)·테스트 7개를 9회 실행. 실행 기록은 [`atomic-execution-log-2026-12-14.csv`](atomic-execution-log-2026-12-14.csv), 결과 표의 시각은 명령을 시작한 때라 CSV 기록보다 2~4초 빠르다.
 
 - **즉시 탐지 6 / 지연 탐지 1 / 미탐 2** (미탐 2건은 모두 예측대로의 설계상 공백)
 - 탐지: #1(SSH 크리덴셜 스터핑 → 5710·5712·5503·5551), #2(sudo brute force → 5401·5402·5403·5901·5902), #3②·#4(실시간 FIM 경로 파일 생성·삭제 → 554·553), #6(crontab 교체 → 2833), #7②(차단 포트 다운로드 → 100110)
@@ -67,7 +67,7 @@
 **예측 대비 주요 차이**
 - #5: 2분 안에는 경보가 없었고(주기 검사 12h, 예측대로), 에이전트 재시작 후에도 554가 없었다. 처음에는 원인을 `alert_new_files` 미설정으로 적었으나 **틀린 설명이라 정정**(2026-12-14): Wazuh 문서상 `alert_new_files`는 기본값 yes이고 3.12 미만 에이전트에만 적용된다(이 랩은 4.14.11). 또 문서는 "Syscheck always runs a scan when it starts, to create the baseline"라고 하므로, 재시작 스캔은 기준선을 새로 만드는 스캔일 수 있다. **재시험으로 확인(2026-12-14 06:45~06:50 UTC):** 기준선 스캔이 끝난 뒤 파일을 만들고, 재시작 없이 매니저에서 `agent_control -r -u 002`로 검사 → 554(06:47:03). 삭제 후 같은 방법 → 553(06:49:55). 즉 설정 문제가 아니라 **검사 시점 문제**였다.
   - 근거: [Wazuh syscheck 레퍼런스](https://documentation.wazuh.com/current/user-manual/reference/ossec-conf/syscheck.html) (`alert_new_files`·`scan_on_start` 항목)
-- #1: root 대상 `Failed password`(5760/5763)가 안 나옴 — root 시도도 5710 계열로만 집계(PermitRootLogin 영향 추정).
+- #1: root 대상 `Failed password`(5760/5763)가 안 나옴 — root 대상 시도가 어느 룰로 집계됐는지는 확인하지 못함(5710은 없는 계정용이라 root에는 해당하지 않음. PAM 실패 5503·5551일 수 있으나 추정). 원본 sshd 로그 확인 필요(2026-12-23 정정: 처음에는 "5710 계열로 집계"라고 적었음).
 - #2: 실행 전 "룰 미확인"이던 사용자/그룹 추가가 **5901·5902**로 확인됨.
 - #6: 예측한 2832 대신 더 구체적인 root 전용 룰 2833만 발생(정상 동작).
 

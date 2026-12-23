@@ -107,8 +107,16 @@ need_passwd() {
   [[ -s "$pw" ]] || { emit "$1" 점검불가 "/etc/passwd 비어 있음"; return 1; }
 }
 
+# PAM 줄의 제어 플래그가 실패를 거부로 만드는 값인가. optional·sufficient는 모듈이 있어도 막지 못한다.
+# 대괄호 제어는 default가 bad·die이고 성공은 ok, 나머지 값도 거부일 때만 인정한다(일부 실패를 ignore로 넘기면 막지 못한다).
+PAM_ENFORCED_RE='(required|requisite|\[[[:space:]]*(((success|new_authtok_reqd)=ok|ignore=ignore|[a-z_]+=(bad|die))[[:space:]]+)*default=(bad|die)([[:space:]]+((success|new_authtok_reqd)=ok|ignore=ignore|[a-z_]+=(bad|die)))*[[:space:]]*\])'
+pam_enforced() { grep -qE "^[[:space:]]*[a-z]+[[:space:]]+$PAM_ENFORCED_RE[[:space:]]" <<<"$1"; }
+
 # 주석·빈 줄 제외한 줄만
 active_lines() { grep -vE '^[[:space:]]*(#|$)' "$1" 2>/dev/null; }
+
+# 셸 설정 줄에서 따옴표 밖의 " # 주석"을 지운다(주석 속 PATH= 를 설정으로 읽지 않게)
+strip_inline_comment() { sed -E "s/^(([^\"'#\\\\]|\\\\.|\"([^\"\\\\]|\\\\.)*\"|'[^']*'|[^[:space:];\"'\\\\#]#+)*[[:space:];])#.*\$/\1/"; }
 
 # key=value 또는 "key value" 형식에서 마지막 값(pwquality·login.defs·faillock은 뒤에 나온 값이 적용)
 conf_last() { # conf_last <키> <파일…>
@@ -202,6 +210,7 @@ check_U02() {
   uline=$(grep -nE 'pam_unix\.so' <<<"$lines" | head -1)
   hline=$(grep -nE 'pam_pwhistory\.so' <<<"$lines" | head -1)
   if [[ -z "$qline" ]]; then problems+=("pam_pwquality 미적용")
+  elif ! pam_enforced "${qline#*:}"; then problems+=("pam_pwquality가 required·requisite 아님")
   elif [[ -n "$uline" && ${qline%%:*} -gt ${uline%%:*} ]]; then problems+=("pam_pwquality가 pam_unix 아래")
   fi
   local k v
@@ -218,6 +227,7 @@ check_U02() {
   ev+=("remember=${v:-미설정}")
   if [[ -z "$hline" ]]; then problems+=("pam_pwhistory 미적용")
   else
+    pam_enforced "${hline#*:}" || problems+=("pam_pwhistory가 required·requisite 아님")
     [[ -n "$uline" && ${hline%%:*} -gt ${uline%%:*} ]] && problems+=("pam_pwhistory가 pam_unix 아래")
     { n=$(dec "$v") && (( n >= 4 )); } || problems+=("remember<4·미설정·정수 아님")
   fi
@@ -249,8 +259,27 @@ check_U03() {
     { n=$(dec "$tok") && (( n >= 1 && n <= 10 )); } || bad=1
   done <<<"$mods"
   local deny src; deny=$(printf '%s, ' "${ev[@]}"); deny="${deny%, }"; src="줄별 적용값"
-  if [[ -z "$bad" ]]; then emit U-03 양호 "$deny ($src)"
-  else emit U-03 취약 "$deny ($src) — 10회 초과·0 이하·정수 아님 포함"; fi
+  # deny 값이 맞아도 잠금이 동작하려면 확인 줄(preauth)이 거부로 이어지고, 실패 기록 줄(authfail)이 pam_unix 아래에 있어야 한다.
+  local broken=() all pre fail unix
+  all=$(active_lines "$ca")
+  if grep -q 'pam_faillock' <<<"$mods"; then
+    pre=$(grep -nE 'pam_faillock\.so.*[[:space:]]preauth' <<<"$all" | head -1)
+    fail=$(grep -nE 'pam_faillock\.so.*[[:space:]]authfail' <<<"$all" | head -1)
+    unix=$(grep -nE 'pam_unix\.so' <<<"$all" | head -1)
+    { [[ -n "$pre" ]] && pam_enforced "${pre#*:}"; } || broken+=("preauth 줄 없음·required/requisite 아님")
+    [[ -n "$fail" ]] || broken+=("authfail 줄 없음")
+    # pam_unix부터 authfail 앞까지에 실패 즉시 끝내는 줄(예: requisite pam_deny)이 있으면 authfail이 실행되지 않아 실패 횟수가 쌓이지 않는다
+    [[ -n "$fail" && -n "$unix" && ${fail%%:*} -gt ${unix%%:*} ]] && sed -n "${unix%%:*},$((${fail%%:*}-1))p" <<<"$all" | grep -qE '^[[:space:]]*auth[[:space:]]+(requisite|\[[^]]*=die[^]]*\])[[:space:]]' && broken+=("authfail 앞에서 인증이 끝나 실패가 기록되지 않음")
+    [[ -n "$pre" && -n "$unix" && ${pre%%:*} -gt ${unix%%:*} ]] && broken+=("preauth가 pam_unix 아래")
+    [[ -n "$fail" && -n "$unix" && ${fail%%:*} -lt ${unix%%:*} ]] && broken+=("authfail이 pam_unix 위")
+  else
+    pre=$(grep -nE 'pam_tally2?\.so' <<<"$all" | head -1); unix=$(grep -nE 'pam_unix\.so' <<<"$all" | head -1)
+    pam_enforced "${pre#*:}" || broken+=("tally 줄이 required/requisite 아님")
+    [[ -n "$unix" && ${pre%%:*} -gt ${unix%%:*} ]] && broken+=("tally가 pam_unix 아래")
+  fi
+  if [[ -n "$bad" ]]; then emit U-03 취약 "$deny ($src) — 10회 초과·0 이하·정수 아님 포함"
+  elif (( ${#broken[@]} )); then emit U-03 취약 "$deny ($src) — 잠금이 동작하지 않는 구성: $(IFS=,; echo "${broken[*]}")"
+  else emit U-03 양호 "$deny ($src)"; fi
 }
 
 # U-04 비밀번호 파일 보호 (원문 p25): /etc/passwd 둘째 필드가 x(쉐도우 사용)이고 /etc/shadow가 있으면 양호.
@@ -279,7 +308,9 @@ check_U05() {
 check_U06() {
   local su; su="$(rf /etc/pam.d/su)"
   fstate "$su" || { emit U-06 점검불가 "/etc/pam.d/su 없음/못 읽음"; return; }
-  local wheel; wheel=$(active_lines "$su" | grep -E '^[[:space:]]*auth[[:space:]].*pam_wheel\.so' | head -1)
+  # required·requisite만 막는다. deny 옵션 줄은 특정 그룹만 막고 나머지는 허용하므로 제외한다.
+  local wheel; wheel=$(active_lines "$su" | grep -E "^[[:space:]]*auth[[:space:]]+$PAM_ENFORCED_RE[[:space:]]+([^[:space:]]*/)?pam_wheel\.so" \
+    | grep -vE '[[:space:]]deny([[:space:]]|$)' | head -1)
   if [[ -n "$wheel" ]]; then emit U-06 양호 "pam_wheel 적용: $(tr -s ' ' <<<"$wheel")"; return; fi
   local bin mode; bin="$(rf /usr/bin/su)"
   if [[ -e "$bin" ]] && mode=$(stat -c %a "$bin" 2>/dev/null) && (( (8#$mode & 1) == 0 )); then
@@ -375,16 +406,15 @@ user_homes() { awk -F: '($3==0 || ($3>=1000 && $3!=65534)) {print $1":"$6}' "$(r
 # U-14 root PATH (원문 p39): PATH 맨 앞·중간에 "." 또는 빈 항목(현재 디렉터리와 같음)이 있으면 취약. 맨 뒤 "."은 원문 기준상 양호.
 check_U14() {
   local files=(/etc/environment /etc/profile /etc/bash.bashrc /root/.profile /root/.bashrc /root/.bash_profile)
-  local f readable=0 bad=() unread=() line val
+  local f readable=0 bad=() unread=() val
   dir_glob "$(rf /etc/profile.d)" '*.sh'; [[ $? -eq 3 ]] && unread+=("/etc/profile.d")
   for f in "${GLOB[@]}"; do files+=("${f#"$AUDIT_ROOT"}"); done
   for f in "${files[@]}"; do
     fstate "$(rf "$f")"; case $? in 2) continue ;; 3) unread+=("$f"); continue ;; esac
     readable=$((readable+1))
-    while IFS= read -r line; do
-      val=$(sed -nE 's/.*(^|[[:space:];])(export[[:space:]]+)?PATH=("([^"]*)"|'"'"'([^'"'"']*)'"'"'|([^[:space:];]*)).*/\4\5\6/p' <<<"$line")
-      # 값이 비어도(PATH="" · PATH='' · export PATH=) 빈 PATH = 현재 디렉터리 검색이라 평가한다
-      [[ -n "$val" ]] || [[ "$line" =~ PATH=(\"\"|\'\'|[[:space:]]*$|[[:space:];]) ]] || continue
+    # 한 줄에 대입이 여러 개면 모두 본다. 값이 비어도(PATH="" · export PATH=) 현재 디렉터리 검색이라 평가한다
+    while IFS= read -r val; do
+      val="${val#*PATH=}"; val="${val//[\"\']/}"
       # 빈 항목(앞·중간·끝)을 그대로 살려 나눈다(IFS read는 끝의 빈 항목을 버린다)
       local rest="$val" ents=() i n
       while [[ "$rest" == *:* ]]; do ents+=("${rest%%:*}"); rest="${rest#*:}"; done; ents+=("$rest")
@@ -396,7 +426,8 @@ check_U14() {
           if [[ "${ents[$i]}" == "." || -z "${ents[$i]}" ]]; then bad+=("$f: PATH=$val"); break; fi
         done
       fi
-    done < <(active_lines "$(rf "$f")" | grep -E '(^|[[:space:];])(export[[:space:]]+)?PATH=')
+    done < <(active_lines "$(rf "$f")" | strip_inline_comment \
+      | grep -oE "(^|[[:space:];])PATH=(\"[^\"]*\"|'[^']*'|[^[:space:];\"'])*")
   done
   (( readable > 0 )) || { emit U-14 점검불가 "PATH 설정 파일을 하나도 못 읽음"; return; }
   if (( ${#bad[@]} == 0 && ${#unread[@]} )); then emit U-14 점검불가 "못 읽음: ${unread[*]}"; return; fi
@@ -548,16 +579,39 @@ extport() { printf ':(%s)$' "$1"; }
 
 # U-28 접속 IP·포트 제한 (원문 p56): ufw 활성 + 사용자 규칙, 또는 TCP Wrapper(hosts.deny 기본 거부 + hosts.allow 허용)면 양호.
 # ufw 상태는 파일로 판단한다 — `ufw status`·`iptables -L`은 커널 모듈을 올릴 수 있어 쓰지 않는다(읽기 전용 원칙).
+# 모든 출발지(0.0.0.0/0·::/0)에 전체 포트나 관리 포트(22)를 여는 인바운드 허용 규칙을 "프로토콜/포트"로 출력한다.
+# tuple 형식: 동작 프로토콜 목적지포트 목적지 출발지포트 출발지 [앱 앱] 방향 [comment=…]
+# 인바운드 허용 규칙 줄만 고른다. 방향은 (comment= 를 뺀) 마지막 칸이다 — 앱 이름도 in_·out_으로 시작할 수 있어 위치로 본다.
+ufw_in_rules() {
+  cat "$@" 2>/dev/null | awk '
+    /^### tuple ###/ {
+      last = NF; while (last > 10 && $last ~ /^comment=/) last--
+      if ($4 ~ /^(allow|limit)/ && $last ~ /^in(_|$)/) print
+    }'
+}
+ufw_open_rules() {
+  ufw_in_rules "$@" | awk '
+    {
+      proto=$5; port=$6; src=$9
+      if (src != "0.0.0.0/0" && src != "::/0" && src != "any") next
+      hit = (port == "any" && proto ~ /^(any|tcp|udp)$/); n = split(port, ps, ",")
+      for (i=1; i<=n; i++) { m = split(ps[i], r, ":"); lo = r[1]+0; hi = (m > 1 ? r[2] : r[1])+0; if (lo <= 22 && 22 <= hi) hit = 1 }
+      if (hit) print proto "/" port
+    }'
+}
 check_U28() {
-  local conf rules allow deny ev=() ok=0
-  conf="$(rf /etc/ufw/ufw.conf)"; rules="$(rf /etc/ufw/user.rules)"; allow="$(rf /etc/hosts.allow)"; deny="$(rf /etc/hosts.deny)"
-  local f; for f in "$conf" "$rules" "$allow" "$deny"; do fstate "$f"; [[ $? -eq 3 ]] && { emit U-28 점검불가 "${f#"$AUDIT_ROOT"} 못 읽음"; return; }; done
+  local conf rules rules6 allow deny ev=() ok=0
+  conf="$(rf /etc/ufw/ufw.conf)"; rules="$(rf /etc/ufw/user.rules)"; rules6="$(rf /etc/ufw/user6.rules)"; allow="$(rf /etc/hosts.allow)"; deny="$(rf /etc/hosts.deny)"
+  local f; for f in "$conf" "$rules" "$rules6" "$allow" "$deny"; do fstate "$f"; [[ $? -eq 3 ]] && { emit U-28 점검불가 "${f#"$AUDIT_ROOT"} 못 읽음"; return; }; done
   local defu; defu="$(rf /etc/default/ufw)"
   fstate "$defu"; [[ $? -eq 3 ]] && { emit U-28 점검불가 "/etc/default/ufw 못 읽음"; return; }
   local en pol; en=$(conf_last ENABLED "$conf"); pol=$(conf_last DEFAULT_INPUT_POLICY "$defu")
-  local nrule; nrule=$(grep -cE '^### tuple ###' "$rules" 2>/dev/null); nrule=${nrule:-0}
+  local nrule; nrule=$(cat "$rules" "$rules6" 2>/dev/null | grep -cE '^### tuple ###'); nrule=${nrule:-0}
+  local open nin; open=$(ufw_open_rules "$rules" "$rules6")
+  nin=$(ufw_in_rules "$rules" "$rules6" | grep -c .)
   ev+=("ufw ENABLED=${en:-없음} 인바운드 기본=${pol:-없음} 규칙 ${nrule}개")
-  if [[ "${en,,}" == yes ]] && (( nrule > 0 )); then
+  [[ -n "$open" ]] && ev+=("모든 출발지에 열린 규칙: ${open//$'\n'/, }")
+  if [[ "${en,,}" == yes && -z "$open" ]] && (( nin > 0 )); then
     case "${pol^^}" in
       DROP|REJECT) ok=1 ;;
       "") emit U-28 점검불가 "ufw는 켜져 있으나 기본 인바운드 정책 확인 불가 — ${ev[*]}"; return ;;
@@ -671,7 +725,7 @@ check_U61() { snmp_item U-61 '접근 제어(com2sec·rocommunity 출발지)'; }
 check_U64() {
   local ev=() n=0 f
   f="$(rf /etc/apt/apt.conf.d/20auto-upgrades)"
-  if fstate "$f"; then ev+=("자동 보안 업데이트: $(grep -oE 'Unattended-Upgrade "[0-9]+"' "$f" | head -1 || echo 설정 없음)"); n=$((n+1)); fi
+  if fstate "$f"; then ev+=("자동 보안 업데이트: $(sed -E 's:/\*.*\*/::g; s:(//|#).*::; /\/\*/,/\*\//d' "$f" | grep -oE 'Unattended-Upgrade "[0-9]+"' | tail -1 | grep . || echo 설정 없음)"); n=$((n+1)); fi
   f="$(rf /var/log/dpkg.log)"
   if fstate "$f"; then ev+=("마지막 패키지 업그레이드: $(grep -E ' upgrade ' "$f" | tail -1 | cut -c1-19)"); n=$((n+1)); fi
   local up

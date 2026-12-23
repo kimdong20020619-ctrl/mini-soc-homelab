@@ -15,7 +15,8 @@
 
 1. 적용 전: 스냅샷(VM 끈 상태)을 찍는다
 2. 적용 후: `systemctl is-active wazuh-agent ssh nginx`, 웹 응답(HTTP 200), Wazuh 대시보드에서 에이전트 Active 확인
-3. 기록: 적용 일시·패키지 수·재부팅 여부를 이 레포 변경 기록에 남긴다(`/var/log/apt/history.log`가 원본)
+3. PAM 관련 패키지(`libpam-*`)가 바뀌었으면: `sudo bash kisa-u-audit.sh --only U-02,U-03`으로 비밀번호·계정 잠금 설정이 덮이지 않았는지 재확인(2026-12-23 추가)
+4. 기록: 적용 일시·패키지 수·재부팅 여부를 이 레포 변경 기록에 남긴다(`/var/log/apt/history.log`가 원본)
 
 ## 3. 정보 확인
 

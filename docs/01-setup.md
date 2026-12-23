@@ -1,6 +1,8 @@
 # 홈랩 구축 절차 (검증된 명령 기준, 2026-07)
 
 > 버전 문자열은 공식 문서에서 최신으로 대체할 것. 모든 작업은 Host-Only 격리망에서.
+>
+> **2026-07 초안을 바탕으로 한 첫 구축 절차다.** 타깃 VM 주소와 운영체제는 이후 바뀌었다. 현재는 방화벽 뒤 업무망에 target-web(10.10.10.20)과 win11-target(Windows 11, 10.10.10.30)이 있다 → `03-firewall-setup.md`, `04-web-agent-setup.md`, `05-win11-target-setup.md`.
 
 ## 0. 네트워크
 - VirtualBox → 네트워크 관리자 → Host-Only 생성(`192.168.56.1/24`).
@@ -9,8 +11,8 @@
 | VM | IP | 스펙 |
 |----|-----|------|
 | Wazuh Server (Ubuntu 22.04.5) | 192.168.56.10 | 4vCPU/8GB/50GB (2026-11 실제 구축값, 2026-12-02 2vCPU로 축소 — `docs/03-firewall-setup.md`) |
-| Ubuntu 타깃 | 192.168.56.20 | 1vCPU/2GB/20GB |
-| Windows 10 타깃 | 192.168.56.30 | 2vCPU/4GB/40GB |
+| Ubuntu 타깃 (초안) | 192.168.56.20 | 1vCPU/2GB/20GB |
+| Windows 10 타깃 (초안) | 192.168.56.30 | 2vCPU/4GB/40GB |
 
 ## 1. Wazuh 서버 (All-in-One)
 ```bash

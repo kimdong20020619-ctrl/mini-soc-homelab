@@ -39,13 +39,14 @@
 | 항목 | 조치 전 → 조치 후 (실행 기록) | 재점검 | 되돌리는 방법 |
 |---|---|---|---|
 | PC-01·02 | 정책 복잡성 0·길이 0·기억 0·최소 0·최대 42 → 1·8·4·1·90. analyst PasswordExpires 없음 → 2027-03-17, PasswordRequired False → True | 양호·양호 | `secedit /configure /db x.sdb /cfg secpol-before.inf /areas SECURITYPOLICY`, `Set-LocalUser analyst -PasswordNeverExpires $true`, `net user analyst /passwordreq:no` |
-| PC-04 | AutoShareWks 없음 → 0, C$·ADMIN$ 삭제(IPC$만 남음) | 양호 | `lanman.reg` 가져오기 또는 AutoShareWks 값 삭제 후 재부팅(기본 공유 다시 생성) |
+| PC-04 | AutoShareWks 없음 → 0, C$·ADMIN$ 삭제(IPC$만 남음) | 양호 | AutoShareWks 값 삭제 후 재부팅(기본 공유 다시 생성) |
 | PC-05 | Spooler·upnphost·TrkWks·WerSvc·hidserv → 사용 안 함·중지. Browser는 Win11에 없음(아래 참고) | 수동 → 담당자 판정 양호(4절) | `services-before.csv`의 시작 유형으로 `Set-Service -StartupType` |
-| PC-09 | 컴퓨터 정책 Persistent 없음 → 0 | 양호 | `cacheP.reg` 가져오기 또는 정책 값 삭제 |
-| PC-16 | 화면보호기 프로그램·대기·암호 없음 → scrnsave.scr·600초·암호(analyst) | 양호 | `desktop.reg` 가져오기 |
-| PC-17 | 컴퓨터 정책 NoDriveTypeAutoRun 없음 → 255 | 수동 → 담당자 판정 양호(4절) | `explorer.reg` 가져오기 또는 값 삭제 |
-| PC-18 | 정책 fAllowUnsolicited·fAllowToGetHelp 없음 → 0·0, 시스템 속성 fAllowToGetHelp 1 → 0 | 양호 | `ts.reg`·`ra.reg` 가져오기 |
+| PC-09 | 컴퓨터 정책 Persistent 없음 → 0 | 양호 | 정책 값 `Persistent` 삭제 |
+| PC-16 | 화면보호기 프로그램·대기·암호 없음 → scrnsave.scr·600초·암호(analyst) | 양호 | `SCRNSAVE.EXE`·`ScreenSaveTimeOut`·`ScreenSaverIsSecure` 값 삭제(`ScreenSaveActive`는 조치 전에도 1이라 그대로 둔다) |
+| PC-17 | 컴퓨터 정책 NoDriveTypeAutoRun 없음 → 255 | 수동 → 담당자 판정 양호(4절) | `NoDriveTypeAutoRun` 값 삭제 |
+| PC-18 | 정책 fAllowUnsolicited·fAllowToGetHelp 없음 → 0·0, 시스템 속성 fAllowToGetHelp 1 → 0 | 양호 | 정책 값 `fAllowUnsolicited`·`fAllowToGetHelp` 삭제 + `ra.reg` 가져오기(시스템 속성 1로 복원) |
 
+- 되돌리는 방법은 2026-12-23에 정정했다. `.reg` 가져오기는 백업에 있던 값만 되돌리고 조치로 **새로 생긴 값은 지우지 않는다.** 그래서 조치 전에 없던 값은 직접 삭제해야 한다. 실제로 되돌려 보지는 않았다.
 - 조치 스크립트의 PC-05 단계는 "실패"로 끝났다. 원인은 `Get-Service Browser`가 표시 이름이 "Browser"인 커널 드라이버 `bowser`를 찾아온 것이다(VM 오류 메시지 `Service 'Browser (bowser)' … does not exist`). 앞의 5개 서비스는 이미 조치됐다. 같은 원인으로 점검 스크립트도 before·after 두 번 모두 Windows 11에 없는 Computer Browser를 "Running/Manual"로 보고했다. 독립 대조(Win32_Service)에는 Browser가 없었지만 판정이 둘 다 수동이라 비교에서 걸러지지 않았다. 두 스크립트 모두 찾은 서비스의 실제 이름이 요청한 이름과 같을 때만 "있음"으로 보게 고쳤다. 재점검(`results/pc-after-20261219T065603Z.txt`)에서 "Browser(표시 이름만 일치: bowser)"가 "Win11 없음"으로 옮겨진 것을 확인했다. 노트북에는 bowser 드라이버가 없어서 재현하지 못했다.
 - 재점검 결과는 양호 13 / 취약 0 / 수동 5다. 독립 대조(`results/pc-after-verify-20261219T065405Z.txt`)와 16/16 일치했다.
 

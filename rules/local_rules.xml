@@ -11,11 +11,17 @@
        (?i) 정규식은 OS_Regex가 아니라 PCRE2 문법이라 type="pcre2" 필요
        2026-11-29 결과: 이 룰은 발동하지 않음. 같은 이벤트를 기본 룰 92057(level 12,
        "Powershell.exe spawned a powershell process which executed a base64 encoded command")이 먼저 매칭함.
-       기본 룰로 탐지가 충분하므로 서버에는 남겨 두되 실제 탐지는 92057 기준으로 기록한다. -->
+       2026-12-18 정정: 위 판단은 부모가 powershell인 경우에만 맞다. 92057은 부모가 powershell일 때만 보므로,
+       cmd.exe가 실행한 인코딩 PowerShell은 이 룰이 잡는다(win11-target에서 실제 발동, detections/T1059.001-powershell.md).
+       2026-12-23 수정: 이전 정규식은 -e·-enc·-encodedcommand만 봐서 -ec, -en, -enco 같은 축약과 /e 형태를 놓쳤다.
+       Windows PowerShell 5.1이 실제로 받아들이는 축약 전부(-·/ 각 15개)로 넓혔다. /e를 넣으면 -Command 안의 robocopy·xcopy /e까지 잡히므로
+       옵션 뒤에 Base64로 보이는 문자열(8자 이상)이 올 때만 탐지한다. 서버에는 아직 반영하지 않았다.
+       남은 한계: -Command·-File 안에서 다른 명령의 -e·-enc 인자가 8자 이상 영숫자면 오탐한다(예: git grep -e Password).
+       Base64 앞쪽에 공백을 끼운 형태는 놓친다. 옵션을 따옴표로 감싸거나 하이픈 대신 다른 대시 문자를 쓰는 형태는 확인하지 않았다. -->
   <rule id="100101" level="10">
     <if_group>sysmon_event1</if_group>
     <field name="win.eventdata.image" type="pcre2">(?i)(powershell|pwsh)\.exe$</field>
-    <field name="win.eventdata.commandLine" type="pcre2">(?i)\s-e(nc|ncodedcommand)?\s</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)\s[-/]e(c|n(c(o(d(e(d(c(o(m(m(a(n(d)?)?)?)?)?)?)?)?)?)?)?)?)?\s+(?:\\?["'])*[A-Za-z0-9+][A-Za-z0-9+/]{4,}([A-Za-z0-9+/]{3}|[A-Za-z0-9+/]{2}=|[A-Za-z0-9+/]==)(?![\w+/.:=-]|\\[^"'])</field>
     <description>T1059.001 - 인코딩된 PowerShell 명령 실행</description>
     <mitre><id>T1059.001</id></mitre>
   </rule>

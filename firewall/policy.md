@@ -9,7 +9,7 @@
 |---|---|---|---|
 | WAN | em0 | DHCP(10.0.2.15) | VirtualBox NAT → 인터넷 |
 | LAN = 관리망(MGMT) | em1 | 192.168.56.2/24 | Host-Only — 노트북 .1, Wazuh .10 |
-| OPT1 = 업무망(CORP) | em2 | 10.10.10.1/24 | 내부망 `corp` — target-web .20 |
+| OPT1 = 업무망(CORP) | em2 | 10.10.10.1/24 | 내부망 `corp` — target-web .20, win11-target .30 |
 
 노트북 → 업무망은 정적 경로 `10.10.10.0/24 → 192.168.56.2`로만 지난다(기본 경로는 그대로).
 
@@ -19,6 +19,7 @@
 |---|---|---|---|
 | `MGMT_PC` | Host | 192.168.56.1 | 지정 관리PC(노트북) |
 | `TARGET_WEB` | Host | 10.10.10.20 | 업무망 웹 서버 |
+| `WIN11_TARGET` | Host | 10.10.10.30 | 업무망 Windows PC(CHG-003) |
 | `WAZUH_SRV` | Host | 192.168.56.10 | Wazuh 서버(에이전트 통신, CHG-002) |
 | `WEB_OUT` | Port | 53, 80, 443 | 업무망의 인터넷 허용 포트 |
 
@@ -51,7 +52,7 @@ OPNsense는 **패킷이 들어오는 인터페이스**의 규칙을 위에서부
 | C5 | 6 | 허용 | TCP/UDP | CORP net | any | `WEB_OUT` | – | 업데이트 등 필수 통신 |
 | C6 | 7 | **차단** | any | CORP net | any | any | ✅ | 이그레스 필터링 — [T1105](../detections/T1105-ingress-tool.md) 완화책 |
 
-- 순서·목적지는 실제 방화벽 규칙 화면 기준이다. C1~C4는 `screenshots/fw-chg002-revoked.png`, C4 목적지와 C5·C6은 CHG-002 이전 화면 `screenshots/fw-rules-corp.png`.
+- 순서·목적지는 실제 방화벽 규칙 화면 기준이다. C1~C4는 `screenshots/fw-chg002-revoked.png`, C2b는 `screenshots/fw-chg003-revoked.png`, C4 목적지와 C5·C6은 CHG-002 이전 화면 `screenshots/fw-rules-corp.png`.
 - C2(P9)는 C3보다 위에 둔다. 목적지 Wazuh 서버가 관리망 안에 있어 C3에 먼저 걸리기 때문이다. P9는 로그를 끈다(에이전트 통신이 계속 흘러 차단 로그 판독을 방해). 등록용 1515는 CHG-002에서 임시로 열었다가 지웠다(화면 `fw-chg002-applied.png` → `fw-chg002-revoked.png`, 변경 기록 [CHG-002](change-log.md) 3~7절). C2b(P10)는 win11-target용으로 같은 방식(CHG-003)이며 P9 바로 다음(sequence 755)에 둔다.
 - C3·C4를 C5보다 위에 둔다. C5의 목적지 `any`에는 관리망·방화벽 자신도 포함되기 때문이다.
 - 설치 때 넣은 임시 규칙 `TEMP 설치용`은 업무망 기본 규칙(P6~P8)을 넣은 뒤 지운다.

@@ -335,6 +335,86 @@ for _v in 'Include=/etc/ssh/sshd_config.d/*.conf' 'INCLUDE /etc/ssh/sshd_config.
     check t_U01_include_variant_${_n} 취약 \"\$(fx_run check_U01)\"; }"
 done
 
+# ---- 전체 재검증(2026-12-23) 재현 테스트: 취약한 설정이 양호로 나오던 경우 ----
+UFW_ON() { fx etc/default/ufw 'DEFAULT_INPUT_POLICY="DROP"'; fx etc/ufw/ufw.conf 'ENABLED=yes'; }
+UFW_MGMT='### tuple ### allow tcp 22 0.0.0.0/0 any 192.168.56.0/24 in'
+t_U28_allow_any_any() { fx_new; UFW_ON; fx etc/ufw/user.rules '### tuple ### allow any any 0.0.0.0/0 any 0.0.0.0/0 in'
+  check t_U28_allow_any_any 취약 "$(fx_run check_U28)"; }
+t_U28_ssh_from_anywhere() { fx_new; UFW_ON; fx etc/ufw/user.rules '### tuple ### allow tcp 22 0.0.0.0/0 any 0.0.0.0/0 in'
+  check t_U28_ssh_from_anywhere 취약 "$(fx_run check_U28)"; }
+t_U28_ssh_in_range_app_rule() { fx_new; UFW_ON; fx etc/ufw/user.rules '### tuple ### limit tcp 20:25,80 0.0.0.0/0 any 0.0.0.0/0 OpenSSH - in'
+  check t_U28_ssh_in_range_app_rule 취약 "$(fx_run check_U28)"; }
+t_U28_v6_open() { fx_new; UFW_ON; fx etc/ufw/user.rules "$UFW_MGMT"; fx etc/ufw/user6.rules '### tuple ### allow tcp 22 ::/0 any ::/0 in'
+  check t_U28_v6_open 취약 "$(fx_run check_U28)"; }
+t_U28_out_rule_only() { fx_new; UFW_ON; fx etc/ufw/user.rules '### tuple ### allow tcp 443 0.0.0.0/0 any 0.0.0.0/0 out'
+  check t_U28_out_rule_only 취약 "$(fx_run check_U28)"; }
+t_U28_target_web_rules_ok() { fx_new; UFW_ON   # harden.sh u28_ufw가 만드는 상태: 22는 관리망만, 80은 공개
+  fx etc/ufw/user.rules "$UFW_MGMT comment=4b495341"$'\n### tuple ### allow tcp 80 0.0.0.0/0 any 0.0.0.0/0 in comment=4b495341'
+  fx etc/ufw/user6.rules '### tuple ### allow tcp 80 ::/0 any ::/0 in comment=4b495341'
+  check t_U28_target_web_rules_ok 양호 "$(fx_run check_U28)"; }
+t_U06_wheel_optional() { fx_new; fx etc/passwd "$U06_PW"; fx etc/pam.d/su 'auth optional pam_wheel.so'; check t_U06_wheel_optional 취약 "$(fx_run check_U06)"; }
+t_U06_wheel_sufficient_trust() { fx_new; fx etc/passwd "$U06_PW"; fx etc/pam.d/su 'auth sufficient pam_wheel.so trust'; check t_U06_wheel_sufficient_trust 취약 "$(fx_run check_U06)"; }
+t_U06_wheel_deny_group_only() { fx_new; fx etc/passwd "$U06_PW"; fx etc/pam.d/su 'auth required pam_wheel.so deny group=nosu'; check t_U06_wheel_deny_group_only 취약 "$(fx_run check_U06)"; }
+U03_UNIX='auth [success=1 default=ignore] pam_unix.so nullok'
+t_U03_no_authfail() { fx_new; fx etc/security/faillock.conf 'deny = 10'; fx etc/pam.d/common-auth $'auth requisite pam_faillock.so preauth\n'"$U03_UNIX"
+  check t_U03_no_authfail 취약 "$(fx_run check_U03)"; }
+t_U03_preauth_optional() { fx_new; fx etc/security/faillock.conf 'deny = 10'; fx etc/pam.d/common-auth $'auth optional pam_faillock.so preauth\n'"$U03_UNIX"$'\nauth [default=die] pam_faillock.so authfail'
+  check t_U03_preauth_optional 취약 "$(fx_run check_U03)"; }
+t_U03_authfail_above_unix() { fx_new; fx etc/security/faillock.conf 'deny = 10'; fx etc/pam.d/common-auth $'auth requisite pam_faillock.so preauth\nauth [default=die] pam_faillock.so authfail\n'"$U03_UNIX"
+  check t_U03_authfail_above_unix 취약 "$(fx_run check_U03)"; }
+t_U03_preauth_below_unix() { fx_new; fx etc/security/faillock.conf 'deny = 10'; fx etc/pam.d/common-auth "$U03_UNIX"$'\nauth requisite pam_faillock.so preauth\nauth [default=die] pam_faillock.so authfail'
+  check t_U03_preauth_below_unix 취약 "$(fx_run check_U03)"; }
+t_U03_tally_optional() { fx_new; fx etc/pam.d/common-auth $'auth optional pam_tally2.so deny=5\n'"$U03_UNIX"; check t_U03_tally_optional 취약 "$(fx_run check_U03)"; }
+t_U14_path_in_comment() { fx_new; fx etc/profile 'export PATH=".:/usr/bin" # default PATH=/usr/bin'; check t_U14_path_in_comment 취약 "$(fx_run check_U14)"; }
+t_U14_two_assignments() { fx_new; fx etc/profile 'PATH=.:/bin; PATH=/usr/bin'; check t_U14_two_assignments 취약 "$(fx_run check_U14)"; }
+t_U14_comment_dot_ignored() { fx_new; fx etc/profile 'PATH=/usr/bin:/bin # 예: PATH=.:/bin'; check t_U14_comment_dot_ignored 양호 "$(fx_run check_U14)"; }
+t_U02_pwquality_optional() { fx_new; fx etc/security/pwquality.conf "$U02_PWQ"; fx etc/login.defs $'PASS_MAX_DAYS 90\nPASS_MIN_DAYS 1'
+  fx etc/pam.d/common-password "${U02_CP/password requisite pam_pwquality/password optional pam_pwquality}"
+  check t_U02_pwquality_optional 취약 "$(fx_run check_U02)"; }
+t_U64_commented_setting() { fx_new; fx etc/apt/apt.conf.d/20auto-upgrades '// APT::Periodic::Unattended-Upgrade "1";'
+  local out; out=$(AUDIT_ROOT="$FXR" run_in_audit 'FORMAT=text; check_U64'); rm -rf "$FXR"
+  check t_U64_commented_setting 1 "$(grep -c '설정 없음' <<<"$out")"; }
+# 2026-12-23 교차 검토 2차 지적
+t_U03_bracket_die_ok() { fx_new; fx etc/pam.d/common-auth $'auth [success=ok ignore=ignore default=die] pam_faillock.so preauth deny=5\n'"$U03_UNIX"$'\nauth [default=die] pam_faillock.so authfail deny=5'
+  check t_U03_bracket_die_ok 양호 "$(fx_run check_U03)"; }
+t_U03_bracket_ignore() { fx_new; fx etc/pam.d/common-auth $'auth [default=ignore] pam_faillock.so preauth deny=5\n'"$U03_UNIX"$'\nauth [default=die] pam_faillock.so authfail deny=5'
+  check t_U03_bracket_ignore 취약 "$(fx_run check_U03)"; }
+t_U03_unix_requisite() { fx_new; fx etc/pam.d/common-auth $'auth requisite pam_faillock.so preauth deny=5\nauth requisite pam_unix.so nullok\nauth [default=die] pam_faillock.so authfail deny=5'
+  check t_U03_unix_requisite 취약 "$(fx_run check_U03)"; }
+t_U03_tally_below_unix() { fx_new; fx etc/pam.d/common-auth "$U03_UNIX"$'\nauth required pam_tally2.so deny=5'
+  check t_U03_tally_below_unix 취약 "$(fx_run check_U03)"; }
+t_U06_bracket_die_ok() { fx_new; fx etc/pam.d/su 'auth [success=ok default=die] pam_wheel.so group=sudo'; fx etc/passwd 'u:x:1000:1000::/home/u:/bin/bash'
+  check t_U06_bracket_die_ok 양호 "$(fx_run check_U06)"; }
+t_U06_bracket_auth_err_ignored() { fx_new; fx etc/pam.d/su 'auth [perm_denied=ignore default=die] pam_wheel.so group=sudo'; fx etc/passwd 'u:x:1000:1000::/home/u:/bin/bash'
+  check t_U06_bracket_auth_err_ignored 취약 "$(fx_run check_U06)"; }
+t_U14_escaped_quote() { fx_new; fx etc/profile 'echo "a \" # b"; PATH=.:/usr/bin'; check t_U14_escaped_quote 취약 "$(fx_run check_U14)"; }
+t_U14_partial_quote() { fx_new; fx etc/profile 'PATH="/opt/my app":.:/usr/bin'; check t_U14_partial_quote 취약 "$(fx_run check_U14)"; }
+t_U14_comment_after_semicolon() { fx_new; fx etc/profile 'PATH=/usr/bin;# 예;PATH=.:/bin'; check t_U14_comment_after_semicolon 양호 "$(fx_run check_U14)"; }
+fx_ufw() { fx_new; fx etc/ufw/ufw.conf 'ENABLED=yes'; fx etc/default/ufw 'DEFAULT_INPUT_POLICY="DROP"'; fx etc/ufw/user.rules "$1"; }
+t_U28_portless_proto_ok() { fx_ufw $'### tuple ### allow tcp 22 0.0.0.0/0 any 192.168.56.0/24 in\n### tuple ### allow esp any 0.0.0.0/0 any 0.0.0.0/0 in'
+  check t_U28_portless_proto_ok 양호 "$(fx_run check_U28)"; }
+t_U28_route_only() { fx_ufw '### tuple ### route:allow tcp 80 0.0.0.0/0 any 0.0.0.0/0 in_eth0!out_eth1'; check t_U28_route_only 취약 "$(fx_run check_U28)"; }
+t_U28_app_named_in_out_only() { fx_ufw '### tuple ### allow tcp 443 0.0.0.0/0 any 0.0.0.0/0 in_proxy - out'; check t_U28_app_named_in_out_only 취약 "$(fx_run check_U28)"; }
+t_U28_app_named_out_open() { fx_ufw '### tuple ### allow tcp 22 0.0.0.0/0 any 0.0.0.0/0 out_ssh - in comment=6f7574'; check t_U28_app_named_out_open 취약 "$(fx_run check_U28)"; }
+t_U28_counts_ipv6_rules() { fx_ufw '# 규칙 없음'; fx etc/ufw/user6.rules '### tuple ### allow tcp 80 ::/0 any ::/0 in'
+  local out; out=$(AUDIT_ROOT="$FXR" run_in_audit 'FORMAT=text; check_U28'); rm -rf "$FXR"
+  check t_U28_counts_ipv6_rules 1 "$(grep -c '규칙 1개' <<<"$out")"; }
+t_U64_trailing_comment() { fx_new; fx etc/apt/apt.conf.d/20auto-upgrades $'APT::Periodic::Update-Package-Lists "1"; // Unattended-Upgrade "1";\n/* APT::Periodic::Unattended-Upgrade "1"; */\n/*\nAPT::Periodic::Unattended-Upgrade "1";\n*/'
+  local out; out=$(AUDIT_ROOT="$FXR" run_in_audit 'FORMAT=text; check_U64'); rm -rf "$FXR"
+  check t_U64_trailing_comment 1 "$(grep -c '설정 없음' <<<"$out")"; }
+t_U03_deny_before_authfail() { fx_new; fx etc/pam.d/common-auth $'auth requisite pam_faillock.so preauth deny=5\nauth [success=1 default=ignore] pam_unix.so nullok\nauth requisite pam_deny.so\nauth required pam_permit.so\nauth [default=die] pam_faillock.so authfail deny=5'
+  check t_U03_deny_before_authfail 취약 "$(fx_run check_U03)"; }
+t_U03_bracket_default_first() { fx_new; fx etc/pam.d/common-auth $'auth [default=die success=ok] pam_faillock.so preauth deny=5\n'"$U03_UNIX"$'\nauth [default=die] pam_faillock.so authfail deny=5'
+  check t_U03_bracket_default_first 양호 "$(fx_run check_U03)"; }
+t_U06_bracket_default_first() { fx_new; fx etc/pam.d/su 'auth [default=bad success=ok] pam_wheel.so group=sudo'; fx etc/passwd 'u:x:1000:1000::/home/u:/bin/bash'
+  check t_U06_bracket_default_first 양호 "$(fx_run check_U06)"; }
+t_U06_bracket_ignore_after_default() { fx_new; fx etc/pam.d/su 'auth [default=bad perm_denied=ignore] pam_wheel.so group=sudo'; fx etc/passwd 'u:x:1000:1000::/home/u:/bin/bash'
+  check t_U06_bracket_ignore_after_default 취약 "$(fx_run check_U06)"; }
+t_U14_double_hash_comment() { fx_new; fx etc/profile 'export PATH="/usr/bin:/bin" ## 이전: PATH=.:/usr/bin # 제거'; check t_U14_double_hash_comment 양호 "$(fx_run check_U14)"; }
+t_U14_param_expansion_hash() { fx_new; fx etc/profile 'x=${0##*/}; PATH=.:/usr/bin'; check t_U14_param_expansion_hash 취약 "$(fx_run check_U14)"; }
+t_U03_authfail_first_no_error() { fx_new; fx etc/pam.d/common-auth $'auth [default=die] pam_faillock.so authfail deny=5\n'"$U03_UNIX"
+  local err; err=$(AUDIT_ROOT="$FXR" run_in_audit 'FORMAT=text; check_U03' 2>&1 >/dev/null); rm -rf "$FXR"; check t_U03_authfail_first_no_error '' "$err"; }
+
 for t in $(declare -F | awk '{print $3}' | grep '^t_'); do "$t"; done
 printf 'PASS %d / FAIL %d\n' "$PASS" "$FAIL"
 [[ $FAIL -eq 0 ]]

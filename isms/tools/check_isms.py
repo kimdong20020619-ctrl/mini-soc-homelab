@@ -12,6 +12,7 @@ import ipaddress
 import os
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 VERDICTS = ("이행", "부분 이행", "미이행", "해당 없음")
@@ -189,6 +190,10 @@ def check_cross(assets: list[dict], risks: list[dict], applic: list[dict],
     asset_ids = {a.get("자산") for a in assets}
     risk_ids = {r.get("위험") for r in risks}
     plan_ids = {p.get("대책") for p in plan}
+    for rows, key in ((assets, "자산"), (risks, "위험"), (plan, "대책")):
+        for i, n in Counter(r.get(key) for r in rows).items():
+            if n > 1:
+                errs.append(f"{i}: {key} 번호가 {n}번 나옴")
     if assets:
         for r in risks:
             for a in split_ids(r.get("자산", "")):
@@ -207,6 +212,14 @@ def check_cross(assets: list[dict], risks: list[dict], applic: list[dict],
                 for rid in split_ids(p.get("관련 위험", "")):
                     if rid not in risk_ids:
                         errs.append(f"{p.get('대책')}: 관련 위험 {rid} 없음")
+            by_risk = {(r.get("위험"), m) for r in risks for m in split_ids(r.get("대책", "")) if m in plan_ids}
+            by_plan = {(x, p.get("대책")) for p in plan for x in split_ids(p.get("관련 위험", "")) if x in risk_ids}
+            for rid, m in sorted(by_risk ^ by_plan):
+                errs.append(f"{rid}↔{m}: 위험평가와 대책 표 중 한쪽에만 연결됨")
+        for a in applic:
+            for m in split_ids(a.get("대책", "")):
+                if m not in plan_ids:
+                    errs.append(f"{a.get('항목')}: 적용표의 대책 {m} 없음")
     if assess and risks:
         used = {x for a in assess for x in split_ids(a.get("위험", ""))}
         for rid in sorted(risk_ids - used):
@@ -262,7 +275,7 @@ def load_forbidden() -> list[str]:
 def _is_public_ip(octets: tuple[str, ...]) -> bool:
     if any(int(o) > 255 for o in octets):
         return False
-    ip = ipaddress.ip_address(".".join(octets))
+    ip = ipaddress.ip_address(".".join(str(int(o)) for o in octets))  # "08" 같은 앞자리 0은 ipaddress가 거부한다
     return not (ip.is_private or ip.is_loopback or ip.is_unspecified or ip.is_link_local)
 
 
@@ -270,12 +283,13 @@ def check_public(paths: list[Path], forbidden: list[str]) -> list[str]:
     errs = []
     for p in paths:
         text = p.read_text(encoding="utf-8")
+        folded = text.casefold()
         for m in EMAIL_RE.finditer(text):
             errs.append(f"{p}: 이메일 {m.group()}")
         for m in PHONE_RE.finditer(text):
             errs.append(f"{p}: 전화번호 {m.group()}")
         for w in forbidden:
-            if w in text:
+            if w.casefold() in folded:
                 errs.append(f"{p}: 금지어 포함")
         for m in IPV4_RE.finditer(text):
             if _is_public_ip(m.groups()):
@@ -313,7 +327,10 @@ def main(argv: list[str]) -> int:
         if not p.exists():
             print(f"건너뜀: {name}")
             return []
-        return parse_table(p.read_text(encoding="utf-8"), header)
+        rows = parse_table(p.read_text(encoding="utf-8"), header)
+        if not rows:  # 머리줄이 바뀌면 그 표의 검사가 통째로 빠지므로 통과시키지 않는다
+            errs.append(f"{name}: 표를 찾지 못함 → {header}")
+        return rows
 
     tsv = isms / "criteria-isms-80.tsv"
     criteria = load_criteria(tsv) if tsv.exists() else []
