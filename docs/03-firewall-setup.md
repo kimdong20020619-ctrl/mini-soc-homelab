@@ -61,7 +61,7 @@
 ## 4. 한계
 
 - 저장점 롤백 없음: 26.7의 `/api/firewall/filter/savepoint`가 404라서 규칙은 자동 롤백 없이 적용된다. 잠기면 VM 콘솔 메뉴로 복구한다.
-- target-web NTP 차단: 업무망은 53/80/443만 나간다(P6). 시간 동기화를 쓰려면 별도 정책이 필요하다.
+- target-web NTP 차단: 업무망은 80/443만 나간다(P6, 2026-12-24 [CHG-004](../firewall/change-log.md#chg-004-web_out-별칭-정정)에서 정정). 시간 동기화를 쓰려면 별도 정책이 필요하다.
 - 호스트 블루스크린 원인은 확정하지 못했다(#11).
 - IDS/IPS(Suricata), VPN, VLAN 태깅은 범위 밖이다.
 
