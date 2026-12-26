@@ -86,12 +86,13 @@ VM 안 명령은 전부 공유 폴더의 `.ps1`(UTF-8 BOM)을 관리자 PowerShe
 | "Windows License is expired", 시계가 26시간 어긋남 | 게스트 시계 미동기화 | 게스트 확장 설치 → 시계 정상 → 온라인 인증 성공 |
 | IP·이름 변경 `PermissionDenied` | 터미널이 관리자 권한이 아님 | 시작 메뉴 PowerShell → 관리자로 실행. (Windows Terminal 관리자 실행은 `0xd000003a`로 실패, 원인 미확인) |
 | 재부팅 후 붙여넣기가 안 됨 | 클립보드 공유를 실행 중 설정으로만 켬 | VM을 끈 상태에서 영구 설정 |
-| wazuh-server 부팅이 `Loading essential drivers`에서 멈춤 | 미확인(12-14에 이어 2회째) | 전원 끄고 다시 켜면 정상 |
+| wazuh-server 부팅이 `Loading essential drivers`에서 멈춤 | 미확인(12-14에 이어 2회째, 12-24에도 1회) | 전원 끄고 다시 켜면 정상 |
 | **1515 회수 후에도 연결됨** | 규칙을 목록에서 지우고 **Apply를 안 누름** | Apply 후 재시험 → 1515 False. 목록 화면은 적용 상태가 아니다 |
+| VM 창을 띄운 뒤 노트북에서 타자를 치면 화면이 계속 잠김(12-26) | 확정 못 함. VM 창이 키보드를 가로채 Windows 키가 눌린 상태로 남고 `L`이 `Win+L`로 처리된 것으로 추정 | VirtualBox의 키보드 자동 캡처를 끔(`GUI/Input/AutoCapture=false`). 이후 VM 창을 연 시험 동안에는 재발 보고 없음 |
+| 경보 조회가 `binary file matches`와 함께 0건(12-26) | 경보 파일에 NUL 바이트 1,017개. 호스트 재부팅으로 wazuh-server가 비정상 종료된 탓으로 추정 | `grep -a`로 읽고 NUL을 지움([`wz-rule-hits.sh`](../win11/wz-rule-hits.sh)). `wz-query.sh`·`audit/tests/alert-query.sh`는 같은 문제가 남아 있음 |
 
 ## 6. 남은 것
 
 - 92213 오탐 조정 룰
-- 100101 수정본(축약 옵션 탐지 확대, 2026-12-23 레포에서 주석과 함께 수정)을 Wazuh 서버에 반영하고 재현 시험
 - wazuh-server 부팅 멈춤 원인(vCPU 1개 시험 등)
 - 다른 Windows 기법(T1053.005 등)을 VM에서 Atomic으로 재검증

@@ -1,0 +1,32 @@
+manager active, 룰 파일 d4b47d0efd7e9929
+경보 파일 NUL 바이트 1017개, 첫 위치 8752135, 크기 12010012
+HIT 05:37:27 92057 L12 cmd.exe 부모=powershell.exe | \"cmd.exe\" /c powershell.exe -e  JgAgACgAZwBjAG0AIAAoACcAaQBlAHsAMAB9ACcAIAAtAGYAIAAnAHgAJwApACkAIAAoACIAVwBy
+HIT 05:37:27 100101 L10 powershell.exe 부모=cmd.exe | powershell.exe  -e  JgAgACgAZwBjAG0AIAAoACcAaQBlAHsAMAB9ACcAIAAtAGYAIAAnAHgAJwApACkAIAAoACIAVwByACIAKwAiAGkAdA
+HIT 05:37:51 92052 L4 cmd.exe 부모=powershell.exe | \"cmd.exe\" /c
+HIT 05:38:02 92057 L12 cmd.exe 부모=powershell.exe | \"C:\\WINDOWS\\system32\\cmd.exe\" /c \"powershell.exe -NoProfile -e VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAnAGYAb
+HIT 05:38:02 100101 L10 powershell.exe 부모=cmd.exe | powershell.exe  -NoProfile -e VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAnAGYAbwByAG0AIAAtAGUAJwA=
+HIT 05:38:13 92057 L12 cmd.exe 부모=powershell.exe | \"C:\\WINDOWS\\system32\\cmd.exe\" /c \"powershell.exe -NoProfile -ec VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAnAGYA
+HIT 05:38:13 100101 L10 powershell.exe 부모=cmd.exe | powershell.exe  -NoProfile -ec VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAnAGYAbwByAG0AIAAtAGUAYwAnAA==
+HIT 05:38:20 92057 L12 cmd.exe 부모=powershell.exe | \"C:\\WINDOWS\\system32\\cmd.exe\" /c \"powershell.exe -NoProfile -en VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAnAGYA
+HIT 05:38:20 100101 L10 powershell.exe 부모=cmd.exe | powershell.exe  -NoProfile -en VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAnAGYAbwByAG0AIAAtAGUAbgAnAA==
+HIT 05:38:26 92057 L12 cmd.exe 부모=powershell.exe | \"C:\\WINDOWS\\system32\\cmd.exe\" /c \"powershell.exe -NoProfile -enco VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAnAG
+HIT 05:38:27 100101 L10 powershell.exe 부모=cmd.exe | powershell.exe  -NoProfile -enco VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAnAGYAbwByAG0AIAAtAGUAbgBjAG8AJwA=
+HIT 05:38:33 92057 L12 cmd.exe 부모=powershell.exe | \"C:\\WINDOWS\\system32\\cmd.exe\" /c \"powershell.exe -NoProfile -EncodedCommand VwByAGkAdABlAC0ATwB1AHQAcAB1
+HIT 05:38:34 100101 L10 powershell.exe 부모=cmd.exe | powershell.exe  -NoProfile -EncodedCommand VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAnAGYAbwByAG0AIAAtAEUAbgBjAG8AZAB
+HIT 05:38:40 92004 L4 cmd.exe 부모=powershell.exe | \"C:\\WINDOWS\\system32\\cmd.exe\" /c \"powershell.exe -NoProfile /ec VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAnAGYA
+HIT 05:38:41 100101 L10 powershell.exe 부모=cmd.exe | powershell.exe  -NoProfile /ec VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAnAGYAbwByAG0AIAAvAGUAYwAnAA==
+HIT 05:38:47 92057 L12 cmd.exe 부모=powershell.exe | \"C:\\WINDOWS\\system32\\cmd.exe\" /c \"powershell.exe -NoProfile -Command echo plain-e -e abc\"
+HIT 05:38:47 92032 L3 powershell.exe 부모=cmd.exe | powershell.exe  -NoProfile -Command echo plain-e -e abc
+HIT 05:38:54 92004 L4 cmd.exe 부모=powershell.exe | \"C:\\WINDOWS\\system32\\cmd.exe\" /c \"powershell.exe -NoProfile -Command echo xcopy C:\\a C:\\b /e /i\"
+HIT 05:38:54 92032 L3 powershell.exe 부모=cmd.exe | powershell.exe  -NoProfile -Command echo xcopy C:\\a C:\\b /e /i
+== 룰별 경보 수(EID 1 외 포함)
+   100101 L10 x7
+   60642 L3 x1
+   61104 L3 x1
+   92004 L4 x2
+   92032 L3 x2
+   92052 L4 x1
+   92057 L12 x7
+   92213 L15 x10
+읽지 못한 줄 0
+SUMMARY | 경보 조회 2026-12-26T05:37:00 ~ 2026-12-26T05:39:30

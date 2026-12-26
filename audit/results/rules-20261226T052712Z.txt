@@ -1,0 +1,28 @@
+서버(이전) 67ff516226e1a428 / 레포 e558c27b4b997549
+100101 조건: (?i)\s-e(nc|ncodedcommand)?\s
+100101 조건: (?i)\s[-/]e(c|n(c(o(d(e(d(c(o(m(m(a(n(d)?)?)?)?)?)?)?)?)?)?)?)?)?\s+(?:\\?["'])*[A-Za-z0-9+][A-Za-z0-9+/]{4,}([A-Za-z0-9+/]{3}|[A-Za-z0-9+/]{2}=|[A-Za-z0-9+/]==)(?![\w+/.:=-]|\\[^"'])
+100101 외 차이: 
+--- 서버
++++ 레포
+@@ -1,8 +0,0 @@
+-<group name="local,syslog,sshd,">
+-<rule id="100001" level="5">
+-<if_sid>5716</if_sid>
+-<srcip>1.1.1.1</srcip>
+-<description>sshd: authentication failed from IP 1.1.1.1.</description>
+-<group>authentication_failed,pci_dss_10.2.4,pci_dss_10.2.5,</group>
+-</rule>
+-</group>
+@@ -14 +6 @@
+-<description>T1059.001 - Encoded PowerShell command</description>
++<description>T1059.001 - 인코딩된 PowerShell 명령 실행</description>
+@@ -21 +13 @@
+-<description>T1053.005 - Scheduled task created</description>
++<description>T1053.005 - 스케줄 작업 생성 시도</description>
+@@ -24,2 +15,0 @@
+-</group>
+-<group name="local,homelab,attack,">
+@@ -29 +19 @@
+-<description>T1105 - Suspicious download command (ingress tool transfer)</description>
++<description>T1105 - 의심 다운로드(도구 반입) 명령</description>
+SUMMARY | 반영 안 함(다른 차이 있음)

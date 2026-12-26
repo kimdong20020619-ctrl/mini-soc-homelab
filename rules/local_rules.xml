@@ -15,14 +15,14 @@
        cmd.exe가 실행한 인코딩 PowerShell은 이 룰이 잡는다(win11-target에서 실제 발동, detections/T1059.001-powershell.md).
        2026-12-23 수정: 이전 정규식은 -e·-enc·-encodedcommand만 봐서 -ec, -en, -enco 같은 축약과 /e 형태를 놓쳤다.
        Windows PowerShell 5.1이 실제로 받아들이는 축약 전부(-·/ 각 15개)로 넓혔다. /e를 넣으면 -Command 안의 robocopy·xcopy /e까지 잡히므로
-       옵션 뒤에 Base64로 보이는 문자열(8자 이상)이 올 때만 탐지한다. 서버에는 아직 반영하지 않았다.
+       옵션 뒤에 Base64로 보이는 문자열(8자 이상)이 올 때만 탐지한다. 2026-12-26 서버에 반영(win11/wz-rules.sh).
        남은 한계: -Command·-File 안에서 다른 명령의 -e·-enc 인자가 8자 이상 영숫자면 오탐한다(예: git grep -e Password).
        Base64 앞쪽에 공백을 끼운 형태는 놓친다. 옵션을 따옴표로 감싸거나 하이픈 대신 다른 대시 문자를 쓰는 형태는 확인하지 않았다. -->
   <rule id="100101" level="10">
     <if_group>sysmon_event1</if_group>
     <field name="win.eventdata.image" type="pcre2">(?i)(powershell|pwsh)\.exe$</field>
     <field name="win.eventdata.commandLine" type="pcre2">(?i)\s[-/]e(c|n(c(o(d(e(d(c(o(m(m(a(n(d)?)?)?)?)?)?)?)?)?)?)?)?)?\s+(?:\\?["'])*[A-Za-z0-9+][A-Za-z0-9+/]{4,}([A-Za-z0-9+/]{3}|[A-Za-z0-9+/]{2}=|[A-Za-z0-9+/]==)(?![\w+/.:=-]|\\[^"'])</field>
-    <description>T1059.001 - 인코딩된 PowerShell 명령 실행</description>
+    <description>T1059.001 - Encoded PowerShell command</description>
     <mitre><id>T1059.001</id></mitre>
   </rule>
 
@@ -31,7 +31,7 @@
     <if_group>sysmon_event1</if_group>
     <field name="win.eventdata.image" type="pcre2">(?i)schtasks\.exe$</field>
     <field name="win.eventdata.commandLine" type="pcre2">(?i)/create</field>
-    <description>T1053.005 - 스케줄 작업 생성 시도</description>
+    <description>T1053.005 - Scheduled task created</description>
     <mitre><id>T1053.005</id></mitre>
   </rule>
 
@@ -46,7 +46,7 @@
          튜닝 1차: 'curl\s+http'는 옵션이 URL 앞에 오는 일반적인 사용을 놓침
          튜닝 2차: '"?'만 허용했으나 이스케이프 문자 때문에 여전히 놓침 -->
     <field name="win.eventdata.commandLine" type="pcre2">(?i)(certutil(\.exe)?\S*\s.*-urlcache|curl(\.exe)?\S*\s.*https?://|powershell(\.exe)?\S*\s.*(Invoke-WebRequest|iwr\s)|wget(\.exe)?\S*\s.*https?://)</field>
-    <description>T1105 - 의심 다운로드(도구 반입) 명령</description>
+    <description>T1105 - Suspicious download command (ingress tool transfer)</description>
     <mitre><id>T1105</id></mitre>
   </rule>
 

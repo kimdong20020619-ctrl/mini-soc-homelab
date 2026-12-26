@@ -1,0 +1,13 @@
+서버(이전) 67ff516226e1a428 / 레포 d4b47d0efd7e9929
+예시 룰 100001은 뺀다
+100101 이전 (?i)\s-e(nc|ncodedcommand)?\s
+100101 이후 (?i)\s[-/]e(c|n(c(o(d(e(d(c(o(m(m(a(n(d)?)?)?)?)?)?)?)?)?)?)?)?)?\s+(?:\\?["'])*[A-Za-z0-9+][A-Za-z0-9+/]{4,}([A-Za-z0-9+/]{3}|[A-Za-z0-9+/]{2}=|[A-Za-z0-9+/]==)(?![\w+/.:=-]|\\[^"'])
+비교한 룰 6 / 100101 외 차이: 없음
+2026/12/26 05:31:20 wazuh-analysisd: INFO: Rule tree threshold 'analysisd.rule_tree_memory_warning' set to 65027072 nodes: 25% of 7937 MiB of physical memory, 32 bytes per node.
+백업 /var/ossec/etc/local_rules.xml.bak-20261226T053119Z
+manager: active, 적용 시각 2026-12-26T05:31:51Z, 서버(이후) d4b47d0efd7e9929
+   ID: 000, Name: wazuh-server (server), IP: 127.0.0.1, Active/Local
+   ID: 001, Name: laptop-win11, IP: any, Active
+   ID: 002, Name: target-web, IP: any, Disconnected
+   ID: 003, Name: win11-target, IP: any, Active
+SUMMARY | 룰 반영 완료

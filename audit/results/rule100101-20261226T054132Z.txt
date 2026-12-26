@@ -1,0 +1,5 @@
+manager active, 룰 파일 d4b47d0efd7e9929
+grep: /var/ossec/logs/alerts/alerts.json: binary file matches
+== 룰별 경보 수(EID 1 외 포함)
+읽지 못한 줄 0
+SUMMARY | 경보 조회 2026-12-26T05:37:00 ~ 2026-12-26T05:39:30

@@ -1,0 +1,76 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261226143706
+Username: WIN11-TARGET\analyst
+RunAs User: WIN11-TARGET\analyst
+Configuration Name: 
+Machine: WIN11-TARGET (Microsoft Windows NT 10.0.26300.0)
+Host Application: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File S:\go.ps1
+Process ID: 7892
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+== 실행 시작 2026-12-26T05:37:13Z
+PathToAtomicsFolder = C:\AtomicRedTeam\atomics
+Executing test:
+T1059.001-17 PowerShell Command Execution
+
+Hello, from PowerShell!
+#< CLIXML
+<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04"><Obj S="progress" RefId="0"><TN RefId="0"><T>System.Management.Automation.PSCustomObject</T><T>System.Object</T></TN><MS><I64 N="SourceId">1</I64><PR N="Record"><AV>Preparing modules for first use.</AV><AI>0</AI><Nil /><PI>-1</PI><PC>-1</PC><T>Completed</T><SR>-1</SR><SD> </SD></PR></MS></Obj><Obj S="information" RefId="1"><TN RefId="1"><T>System.Management.Automation.InformationRecord</T><T>System.Object</T></TN><ToString>Hello, from PowerShell!</ToString><Props><Obj N="MessageData" RefId="2"><TN RefId="2"><T>System.Management.Automation.HostInformationMessage</T><T>System.Object</T></TN><ToString>Hello, from PowerShell!</ToString><Props><S N="Message">Hello, from PowerShell!</S><B N="NoNewLine">false</B><S N="ForegroundColor">Gray</S><S N="BackgroundColor">Black</S></Props></Obj><S N="Source">Write-Host</S><DT N="TimeGenerated">2026-12-26T14:37:40.1736616+09:00</DT><Obj N="Tags" RefId="3"><TN RefId="3"><T>System.Collections.Generic.List`1[[System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]</T><T>System.Object</T></TN><LST><S>PSHOST</S></LST></Obj><S N="User">WIN11-TARGET\analyst</S><S N="Computer">WIN11-TARGET</S><U32 N="ProcessId">8052</U32><U32 N="NativeThreadId">8188</U32><U32 N="ManagedThreadId">9</U32></Props></Obj></Objs>
+Exit code: 0
+Done executing test:
+T1059.001-17 PowerShell Command Execution
+
+== 실행 끝 2026-12-26T05:37:52Z
+PathToAtomicsFolder = C:\AtomicRedTeam\atomics
+Executing cleanup for test:
+T1059.001-17 PowerShell Command Execution
+
+Done executing cleanup for test:
+T1059.001-17 PowerShell Command Execution
+
+== (a) 실행됨? Sysmon EID 1 중 '-e  JgAg' 포함
+05:37:26  Image=C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe  Parent=C:\Windows\System32\cmd.exe
+05:37:25  Image=C:\Windows\System32\cmd.exe  Parent=C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+== Defender 탐지(최근 10분)
+== 끝
+== 시작 2026-12-26T05:38:05Z
+form -e
+form -ec
+form -en
+form -enco
+form -EncodedCommand
+form /ec
+Write-Output : Parameter cannot be processed because the parameter name 'e' is ambiguous. Possible matches
+include: -ErrorAction -ErrorVariable.
+At line:1 char:14
++ echo plain-e -e abc
++              ~~
+    + CategoryInfo          : InvalidArgument: (:) [Write-Output], ParameterBindingException
+    + FullyQualifiedErrorId : AmbiguousParameter,Microsoft.PowerShell.Commands.WriteOutputCommand
+xcopy
+C:\a
+C:\b
+/e
+/i
+== Sysmon EID 1 (부모가 cmd.exe인 powershell.exe)
+05:38:06  powershell.exe  -NoProfile -e VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAnAGYAbwByAG0AIAAtAGUAJwA=
+05:38:17  powershell.exe  -NoProfile -ec VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAnAGYAbwByAG0AIAAtAGUAYwAnAA==
+05:38:23  powershell.exe  -NoProfile -en VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAnAGYAbwByAG0AIAAtAGUAbgAnAA==
+05:38:28  powershell.exe  -NoProfile -enco VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAnAGYAbwByAG0AIAAtAGUAbgBjAG8AJwA=
+05:38:33  powershell.exe  -NoProfile -EncodedCommand VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAnAGYAbwByAG0AIAAtAEUAbgBjAG8AZABlAGQAQwBvAG0AbQBhAG4AZAAnAA==
+05:38:38  powershell.exe  -NoProfile /ec VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAnAGYAbwByAG0AIAAvAGUAYwAnAA==
+05:38:43  powershell.exe  -NoProfile -Command echo plain-e -e abc
+05:38:50  powershell.exe  -NoProfile -Command echo xcopy C:\a C:\b /e /i
+== 끝 2026-12-26T05:38:59Z
+**********************
+Windows PowerShell transcript end
+End time: 20261226143859
+**********************
