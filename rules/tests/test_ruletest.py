@@ -1,5 +1,5 @@
 """시험기의 시험. 실행: python -I -m unittest discover -s rules/tests"""
-import json, sys, tempfile, unittest
+import contextlib, io, json, subprocess, sys, tempfile, unittest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -66,6 +66,26 @@ class T(unittest.TestCase):
     def test_서버에서_따로_고친_룰은_덮어쓰지_않음(self):
         old = self.live.read_bytes(); rc, calls = self.apply(known=['0' * 16])
         self.assertEqual((rc, calls, self.live.read_bytes()), (1, [], old))
+
+    def test_커밋하지_않은_파일이_있으면_반영용으로_묶지_않음(self):
+        root = self.o / 'repo'; here = root / 'rules/tests'; here.mkdir(parents=True)
+        files = {'rules/local_rules.xml': XML, 'rules/tests/cases.json': json.dumps(SPEC), 'rules/tests/ruletest.py': '# 시험기\n'}
+        for f, s in files.items(): (root / f).write_bytes(s.encode())
+        git = lambda *a: subprocess.run(['git', '-C', str(root), '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'core.autocrlf=false', *a],
+                                        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        git('init'); git('add', '.'); git('commit', '-m', 'x')
+        self.addCleanup(setattr, rt, 'HERE', rt.HERE); self.addCleanup(setattr, rt, '__file__', rt.__file__)
+        rt.HERE, rt.__file__ = here, str(here / 'ruletest.py')
+        def pack(apply):
+            with contextlib.redirect_stdout(io.StringIO()): return rt.pack(self.o / 'out.sh', apply)
+        self.assertEqual(pack(True), 0)
+        for f, s in files.items():
+            with self.subTest(f):
+                (root / f).write_bytes((s + '\n').encode())
+                self.assertEqual((pack(True), pack(False)), (1, 0))   # 시험만 하는 것은 막지 않는다
+                (root / f).write_bytes(s.replace('\n', '\r\n').encode())
+                self.assertEqual(pack(True), 0)   # 줄 끝만 다른 것은 같은 파일로 본다
+                (root / f).write_bytes(s.encode())
 
 
 if __name__ == '__main__': unittest.main()

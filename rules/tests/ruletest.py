@@ -213,8 +213,12 @@ def pack(out, apply):
     bad = coverage(xml.decode('utf-8'), json.loads(spec.read_text(encoding='utf-8')))
     if bad: print('\n'.join(bad)); return 1
     git = lambda *a: subprocess.run(['git', '-C', str(HERE), *a], stdout=subprocess.PIPE, check=True).stdout
-    if apply and git('show', 'HEAD:rules/local_rules.xml') != xml:
-        print('커밋하지 않은 룰은 반영하지 않는다. 먼저 시험만 돌리고 커밋한 뒤 다시 실행한다.'); return 1
+    # 시험 입력이나 시험기를 느슨하게 고친 채로도 반영되지 않게 셋 다 본다
+    lf = lambda b: b.replace(b'\r\n', b'\n')
+    dirty = [f for f, p in (('local_rules.xml', rules), ('tests/cases.json', spec), ('tests/ruletest.py', Path(__file__)))
+             if lf(git('show', 'HEAD:rules/' + f)) != lf(p.read_bytes())] if apply else []
+    if dirty:
+        print('커밋하지 않은 파일이 있어 반영하지 않는다:', ', '.join(dirty), '- 먼저 시험만 돌리고 커밋한 뒤 다시 실행한다.'); return 1
     commits = git('log', '--format=%H', '--', ':/rules/local_rules.xml').decode().split()
     known = sorted({sha(git('show', c + ':rules/local_rules.xml')) for c in commits})
     files = {'local_rules.xml': xml, 'cases.json': spec.read_bytes(), 'ruletest.py': Path(__file__).read_bytes().replace(b'\r\n', b'\n'),
