@@ -50,6 +50,9 @@ def coverage(xml, spec):
     """룰마다 잡아야 하는 입력, 잡으면 안 되는 입력, 틀린 룰이 하나 이상 있는지 본다."""
     bad = []
     ids = rule_ids(xml)
+    # 아래에서 <rule id="..."> 모양만 찾으므로, 다른 모양의 태그가 시험 없이 지나가지 않게 막는다
+    if len(ids) != len(re.findall(r'<rule\s', strip_comments(xml))):
+        bad.append('<rule id="번호" ...> 모양이 아닌 룰이 있음')
     if len(set(ids)) != len(ids):
         bad.append('룰 번호가 겹침')
     names = [c['name'] for c in spec['cases']]
@@ -57,10 +60,11 @@ def coverage(xml, spec):
         bad.append('시험 이름이 겹침')
     for i in ids:
         if not any(c.get('rule') == i and not c.get('known') for c in spec['cases']): bad.append(f'{i}: 잡아야 하는 입력이 없음')
-        if not any(c.get('not') == i for c in spec['cases']): bad.append(f'{i}: 잡으면 안 되는 입력이 없음')
+        if not any(c.get('not') == i and not c.get('known') for c in spec['cases']): bad.append(f'{i}: 잡으면 안 되는 입력이 없음')
         if not any(m['rule'] == i for m in spec['mutants']): bad.append(f'{i}: 틀린 룰이 없음')
     for m in spec['mutants']:
         if m['rule'] not in ids: bad.append(f"{m['name']}: 없는 룰 {m['rule']}")
+        if not m['fails']: bad.append(f"{m['name']}: 실패해야 할 시험이 없음")
         for n in m['fails']:
             if n not in names: bad.append(f"{m['name']}: 없는 시험 {n}")
     return bad
@@ -168,14 +172,27 @@ def apply_rules(xml, known, ossec, ctl, say=print):
     # rules/ 안에 두면 룰 파일로 읽히므로 밖에 둔다
     bak = ossec / 'etc' / ('local_rules.xml.bak-' + time.strftime('%Y%m%dT%H%M%SZ', time.gmtime()))
     shutil.copy2(live, bak); say('백업', bak)
-    live.write_bytes(new)   # 같은 파일에 덮어써 소유자와 권한을 유지한다
-    try: ok = ctl('check') and ctl('restart')
+    try:
+        live.write_bytes(new)   # 같은 파일에 덮어써 소유자와 권한을 유지한다
+        ok = ctl('check') and ctl('restart')
     except (OSError, subprocess.SubprocessError) as e: say('오류', e); ok = False
     if ok:
         say('반영', time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), f'{sha(old)} -> {sha(live.read_bytes())}'); return 0
-    live.write_bytes(old)
-    say('FAIL 반영 실패, 이전 룰로 되돌림. manager 재시작', '성공' if ctl('restart') else '실패 — 직접 확인할 것')
+    try: live.write_bytes(old)
+    except OSError as e: say(f'FAIL 되돌리지도 못함({e}). 직접 {bak}을 {live}에 복사하고 manager를 재시작할 것'); return 1
+    try: back = ctl('restart')
+    except (OSError, subprocess.SubprocessError) as e: say('오류', e); back = False
+    say('FAIL 반영 실패, 이전 룰로 되돌림. manager 재시작', '성공' if back else '실패 — 직접 확인할 것')
     return 1
+
+
+def make_ctl(ossec, run=subprocess.run):
+    def ctl(what):
+        if what == 'check': return run([ossec / 'bin/wazuh-analysisd', '-t'], timeout=120).returncode == 0
+        # 재시작 명령이 실패해도 이전 프로세스가 살아 있으면 is-active는 성공이므로 둘 다 본다
+        return (run(['systemctl', 'restart', 'wazuh-manager'], timeout=300).returncode == 0
+                and run(['systemctl', 'is-active', '--quiet', 'wazuh-manager'], timeout=60).returncode == 0)
+    return ctl
 
 
 def server(apply):
@@ -186,15 +203,10 @@ def server(apply):
     live = sha((ossec / 'etc/rules/local_rules.xml').read_bytes())
     print(time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), '서버 룰', live, '/ 레포 룰', sha(xml.encode()), '같음' if live == sha(xml.encode()) else '다름')
     if not tool.exists(): print(f'FAIL {tool}이 없음'); print('SUMMARY | 룰 시험 못 함'); return 2
-
-    def ctl(what):
-        if what == 'check': return subprocess.run([ossec / 'bin/wazuh-analysisd', '-t'], timeout=120).returncode == 0
-        subprocess.run(['systemctl', 'restart', 'wazuh-manager'], timeout=300)
-        return subprocess.run(['systemctl', 'is-active', '--quiet', 'wazuh-manager']).returncode == 0
     n = test_all(xml, spec, ossec, [str(tool)])
     if n: print('SUMMARY | 룰 시험 실패', f'{n}건,', '반영하지 않음' if apply else '운영 룰은 그대로'); return 1
     print('PASSED', meta['key'])
-    if apply and apply_rules(xml, meta['known'], ossec, ctl): print('SUMMARY | 룰 시험 통과, 반영 실패'); return 1
+    if apply and apply_rules(xml, meta['known'], ossec, make_ctl(ossec)): print('SUMMARY | 룰 시험 통과, 반영 실패'); return 1
     now = sha((ossec / 'etc/rules/local_rules.xml').read_bytes())
     print('SUMMARY | 룰 시험 통과,', f'서버 룰 {now}', '레포와 같음' if now == sha(xml.encode()) else '레포와 다름(반영 전)')
     return 0
@@ -222,9 +234,9 @@ def pack(out, apply):
     commits = git('log', '--format=%H', '--', ':/rules/local_rules.xml').decode().split()
     known = sorted({sha(git('show', c + ':rules/local_rules.xml')) for c in commits})
     files = {'local_rules.xml': xml, 'cases.json': spec.read_bytes(), 'ruletest.py': Path(__file__).read_bytes().replace(b'\r\n', b'\n'),
-             'meta.json': json.dumps({'key': key(), 'known': known}).encode()}
+             'meta.json': json.dumps({'key': key(HERE), 'known': known}).encode()}
     blob = base64.b85encode(gzip.compress(json.dumps({k: v.decode('utf-8') for k, v in files.items()}, ensure_ascii=False).encode(), 9)).decode()
-    sh = ('#!/usr/bin/env bash\nT=$(mktemp -d); trap \'rm -rf "$T"\' EXIT\n'
+    sh = ('#!/usr/bin/env bash\nset -eu\nT=$(mktemp -d); trap \'rm -rf "$T"\' EXIT\n'
           "python3 -I - \"$T\" <<'PY'\nimport sys,json,gzip,base64,pathlib\n"
           f'd=json.loads(gzip.decompress(base64.b85decode({blob!r})))\n'
           'for k,v in d.items(): pathlib.Path(sys.argv[1],k).write_bytes(v.encode())\nPY\n'
@@ -233,11 +245,13 @@ def pack(out, apply):
 
 
 def status():
-    """마지막으로 통과한 결과 파일의 값과 지금 파일을 비교한다."""
-    done = [(f.name, l[7:].strip()) for f in sorted((HERE.parents[1] / 'audit/results').glob('ruletest-*.txt'), key=lambda f: f.name[-20:])
-            for l in f.read_text(encoding='utf-8').splitlines() if l.startswith('PASSED ')]
-    if done and done[-1][1] == key(): print('시험 통과한 룰과 같음:', done[-1][0]); return 0
-    print('룰이나 시험 입력이 마지막 시험 뒤에 바뀜. rules\\rule-test.ps1을 실행할 것' if done else '시험 기록이 없음'); return 1
+    """가장 최근 시험이 통과했고 그때의 룰·시험 입력·시험기가 지금과 같은지 본다."""
+    logs = sorted((HERE.parents[1] / 'audit/results').glob('ruletest-*.txt'), key=lambda f: f.name[-20:])
+    if not logs: print('시험 기록이 없음'); return 1
+    done = [l[7:].strip() for l in logs[-1].read_text(encoding='utf-8').splitlines() if l.startswith('PASSED ')]
+    if not done: print('가장 최근 시험이 실패함:', logs[-1].name); return 1
+    if done[0] == key(HERE): print('시험 통과한 룰과 같음:', logs[-1].name); return 0
+    print('룰·시험 입력·시험기 중 하나가 마지막 시험 뒤에 바뀜. rules\\rule-test.ps1을 실행할 것'); return 1
 
 
 if __name__ == '__main__':

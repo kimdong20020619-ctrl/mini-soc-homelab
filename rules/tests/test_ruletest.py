@@ -87,5 +87,67 @@ class T(unittest.TestCase):
                 self.assertEqual(pack(True), 0)   # 줄 끝만 다른 것은 같은 파일로 본다
                 (root / f).write_bytes(s.encode())
 
+    def test_모양이_다른_룰_태그도_빠뜨리지_않음(self):
+        for tag in ('<rule level="3" id="100199">', "<rule id='100199' level='3'>", '<rule  id="100199" level="3">'):
+            with self.subTest(tag):
+                new = XML.replace('</group>', tag + '<if_sid>1</if_sid><description>x</description></rule></group>', 1)
+                self.assertTrue(rt.coverage(new, SPEC))
+
+    def test_빈_틀린_룰과_알려진_한계는_시험으로_세지_않음(self):
+        weak = json.loads(json.dumps(SPEC)); weak['mutants'][0]['fails'] = []
+        self.assertTrue(rt.coverage(XML, weak))
+        weak = json.loads(json.dumps(SPEC))
+        for c in weak['cases']:
+            if c.get('not') == '100101': c['known'] = True
+        self.assertTrue(rt.coverage(XML, weak))
+
+    def test_이미지_조건을_빼면_실패(self):
+        for i, f in (('100101', '(?i)(powershell|pwsh)\\.exe$'), ('100102', '(?i)schtasks\\.exe$')):
+            with self.subTest(i):
+                self.assertGreater(self.run_all(rt.mutate(XML, {'rule': i, 'name': 'x', 'find': f, 'replace': '.'})), 0)
+
+    def test_쓰기가_실패하면_백업_위치를_알리고_실패로_끝남(self):
+        old = self.live.read_bytes(); real = Path.write_bytes
+        self.addCleanup(setattr, Path, 'write_bytes', real)
+        for times, msg in ((1, '이전 룰로 되돌림'), (9, '직접')):   # 새 룰 쓰기만 실패 / 되돌리기도 실패
+            with self.subTest(times):
+                n = []; self.log.clear(); real(self.live, old)
+                def fail(p, b):
+                    n.append(1)
+                    if len(n) <= times: raise OSError('No space left on device')
+                    return real(p, b)
+                Path.write_bytes = fail
+                try: rc = rt.apply_rules(XML, [rt.sha(old)], self.o, lambda w: True, self.say)
+                finally: Path.write_bytes = real
+                self.assertEqual(rc, 1)
+                self.assertTrue(any('FAIL' in l and msg in l for l in self.log), self.log)
+                self.assertEqual(any('FAIL' in l and 'bak-' in l for l in self.log), times == 9)
+
+    def test_재시작이_예외여도_이전_룰로_남음(self):
+        old = self.live.read_bytes()
+        def ctl(w):
+            if w == 'restart': raise subprocess.TimeoutExpired('systemctl', 300)
+            return True
+        self.assertEqual(rt.apply_rules(XML, [rt.sha(old)], self.o, ctl, self.say), 1)
+        self.assertEqual(self.live.read_bytes(), old)
+        self.assertTrue(any('직접 확인' in l for l in self.log))
+
+    def test_재시작_명령이_실패하면_서비스가_살아_있어도_실패(self):
+        def run(cmd, **k): return subprocess.CompletedProcess(cmd, 1 if 'restart' in cmd else 0)
+        ctl = rt.make_ctl(self.o, run)
+        self.assertEqual((ctl('check'), ctl('restart')), (True, False))
+
+    def test_status는_가장_최근_시험을_본다(self):
+        root = self.o / 'st'; res = root / 'audit/results'; res.mkdir(parents=True)
+        here = root / 'rules/tests'; here.mkdir(parents=True)
+        for f in ('rules/local_rules.xml', 'rules/tests/cases.json', 'rules/tests/ruletest.py'): (root / f).write_text('x')
+        self.addCleanup(setattr, rt, 'HERE', rt.HERE); rt.HERE = here
+        def status():
+            with contextlib.redirect_stdout(io.StringIO()): return rt.status()
+        (res / 'ruletest-20260101T000000Z.txt').write_text('PASSED ' + rt.key(here))
+        self.assertEqual(status(), 0)
+        (res / 'ruletest-20260102T000000Z.txt').write_text('SUMMARY | 룰 시험 실패 1건', encoding='utf-8')
+        self.assertEqual(status(), 1)
+
 
 if __name__ == '__main__': unittest.main()
