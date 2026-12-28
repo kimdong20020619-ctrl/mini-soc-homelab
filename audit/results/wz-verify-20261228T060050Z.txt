@@ -1,0 +1,43 @@
+05:48:29 업데이트가 아직 진행 중 — 기다림
+05:49:30 업데이트가 아직 진행 중 — 기다림
+05:50:30 업데이트가 아직 진행 중 — 기다림
+05:51:32 업데이트가 아직 진행 중 — 기다림
+05:52:32 업데이트가 아직 진행 중 — 기다림
+05:53:32 업데이트가 아직 진행 중 — 기다림
+05:54:32 업데이트가 아직 진행 중 — 기다림
+05:54:52 OK 진행 중인 업데이트: 0
+05:54:52 /var/log/wz-upgrade-20261228T052502Z.log 오류 줄: 0
+05:54:53 OK wazuh-indexer: 4.14.12-1ii
+05:54:53 OK wazuh-manager: 4.14.12-1ii
+05:54:53 OK wazuh-dashboard: 4.14.12-1ii
+05:54:53 OK 설정이 덜 끝난 패키지: 0
+05:54:54 남은 업데이트 0개, 커널 5.15.0-208-generic, 설치된 최신 커널 5.15.0-217-generic
+05:54:54 OK 서비스 wazuh-indexer: active
+05:54:54 OK 서비스 wazuh-manager: active
+05:54:54 OK 서비스 filebeat: active
+05:54:54 OK 서비스 wazuh-dashboard: active
+05:54:54 인덱서 "status":"green" "unassigned_shards":0
+05:54:54 OK 샤드 배치: "enable":"all"
+05:54:54 OK 대시보드 HTTP: 200
+05:54:55 OK Filebeat 오류: 0
+05:54:55 OK 룰 파일 해시: d4b47d0efd7e9929
+05:54:56 OK 룰 시험(없는 계정 SSH 실패): 5710
+05:54:56 OK 등록 암호 목록에 !kRSA: 1
+05:54:56 OK 켜져 있는 Wazuh 저장소: 0
+05:54:56 OK target-web 에이전트: Active
+05:54:56 OK 오류 났던 섹터 73145344 다시 읽기: 0
+06:00:49 FAIL 체크섬이 다른 설치 파일(설정 파일 제외): 1256 (기대 0)
+missing   c /etc/init.d/wazuh-manager
+missing     /var/ossec/packages_files
+missing     /var/ossec/packages_files/manager_installation_scripts
+missing     /var/ossec/packages_files/manager_installation_scripts/add_localfiles.sh
+missing     /var/ossec/packages_files/manager_installation_scripts/gen_ossec.sh
+missing     /var/ossec/packages_files/manager_installation_scripts/src
+missing     /var/ossec/packages_files/manager_installation_scripts/src/init
+missing     /var/ossec/packages_files/manager_installation_scripts/src/init/template-select.sh
+missing     /var/ossec/packages_files/manager_installation_scripts/src/init/functions.sh
+missing     /var/ossec/packages_files/manager_installation_scripts/src/init/update-indexer.sh
+missing     /var/ossec/packages_files/manager_installation_scripts/src/init/replace_manager_ip.sh
+missing     /var/ossec/packages_files/manager_installation_scripts/src/init/wazuh
+06:00:49 재부팅 필요하지만 예약하지 않음
+SUMMARY | 확인 끝, 실패 1건

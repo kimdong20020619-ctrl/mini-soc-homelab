@@ -1,0 +1,45 @@
+06:04:32 OK 진행 중인 업데이트: 0
+06:04:32 /var/log/wz-upgrade-20261228T052502Z.log 오류 줄: 0
+06:04:32 OK wazuh-indexer: 4.14.12-1ii
+06:04:32 OK wazuh-manager: 4.14.12-1ii
+06:04:32 OK wazuh-dashboard: 4.14.12-1ii
+06:04:32 OK 설정이 덜 끝난 패키지: 0
+06:04:34 남은 업데이트 0개, 커널 5.15.0-208-generic, 설치된 최신 커널 5.15.0-217-generic
+06:04:34 OK 서비스 wazuh-indexer: active
+06:04:34 OK 서비스 wazuh-manager: active
+06:04:34 OK 서비스 filebeat: active
+06:04:34 OK 서비스 wazuh-dashboard: active
+06:04:34 인덱서 "status":"green" "unassigned_shards":0
+06:04:34 OK 샤드 배치: "enable":"all"
+06:04:34 OK 대시보드 HTTP: 200
+06:04:34 OK Filebeat 오류: 0
+06:04:34 OK 룰 파일 해시: d4b47d0efd7e9929
+06:04:36 OK 룰 시험(없는 계정 SSH 실패): 5710
+06:04:36 OK 등록 암호 목록에 !kRSA: 1
+06:04:36 OK 켜져 있는 Wazuh 저장소: 0
+06:04:36 OK target-web 에이전트: Active
+06:04:36 OK 오류 났던 섹터 73145344 다시 읽기: 0
+06:07:24 FAIL 내용이 바뀐 설치 파일(설정 파일 제외): 908 (기대 0)
+??5??????   /var/ossec/framework/python/lib/python3.10/logging/__pycache__/config.cpython-310.pyc
+??5??????   /var/ossec/framework/python/lib/python3.10/logging/__pycache__/handlers.cpython-310.pyc
+??5??????   /var/ossec/framework/python/lib/python3.10/logging/__pycache__/__init__.cpython-310.pyc
+??5??????   /var/ossec/framework/python/lib/python3.10/collections/__pycache__/__init__.cpython-310.pyc
+??5??????   /var/ossec/framework/python/lib/python3.10/collections/__pycache__/abc.cpython-310.pyc
+??5??????   /var/ossec/framework/python/lib/python3.10/html/__pycache__/__init__.cpython-310.pyc
+??5??????   /var/ossec/framework/python/lib/python3.10/html/__pycache__/entities.cpython-310.pyc
+??5??????   /var/ossec/framework/python/lib/python3.10/sqlite3/__pycache__/__init__.cpython-310.pyc
+??5??????   /var/ossec/framework/python/lib/python3.10/sqlite3/__pycache__/dbapi2.cpython-310.pyc
+??5??????   /var/ossec/framework/python/lib/python3.10/urllib/__pycache__/__init__.cpython-310.pyc
+??5??????   /var/ossec/framework/python/lib/python3.10/urllib/__pycache__/error.cpython-310.pyc
+??5??????   /var/ossec/framework/python/lib/python3.10/urllib/__pycache__/response.cpython-310.pyc
+??5??????   /var/ossec/framework/python/lib/python3.10/urllib/__pycache__/parse.cpython-310.pyc
+??5??????   /var/ossec/framework/python/lib/python3.10/urllib/__pycache__/request.cpython-310.pyc
+??5??????   /var/ossec/framework/python/lib/python3.10/__pycache__/subprocess.cpython-310.pyc
+06:07:24 FAIL 없는 설치 파일(/var/ossec/packages_files 제외): 3 (기대 0)
+      2 /var/ossec/ruleset/sca
+      1 /var/ossec/tmp/vd_1.0.0_vd_4.13.0.tar.xz
+missing     /var/ossec/ruleset/sca/cis_ubuntu22-04.yml.disabled
+missing     /var/ossec/ruleset/sca/cis_debian8.yml
+missing     /var/ossec/tmp/vd_1.0.0_vd_4.13.0.tar.xz
+06:07:24 재부팅 필요하지만 예약하지 않음
+SUMMARY | 확인 끝, 실패 2건

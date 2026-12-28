@@ -1,0 +1,91 @@
+시각 2026-12-28T05:47:26Z, 가동 up 35 minutes
+== 업데이트 실행 여부
+  wz-upgrade-3001.service loaded active running /usr/bin/bash /root/wz-upgrade.…
+3005 /usr/bin/bash /root/wz-upgrade.Zoz8k6
+54826 apt-get -o DPkg::Lock::Timeout=300 upgrade -y --with-new-pkgs -o Dpkg::Options::=--force-confdef -o Dpkg::Options:
+55659 /usr/bin/dpkg --force-confdef --force-confold --status-fd 41 --no-triggers --configure libgssapi-krb5-2:amd64
+55660 sh -c (test -x /usr/lib/needrestart/dpkg-status && /usr/lib/needrestart/dpkg-status || cat > /dev/null)
+55665 sh -c (test -x /usr/lib/needrestart/dpkg-status && /usr/lib/needrestart/dpkg-status || cat > /dev/null)
+55666 /bin/sh /usr/lib/needrestart/dpkg-status
+-rw------- 1 root root  7045 2026-12-28T05:25:02 /root/wz-upgrade.Zoz8k6
+-rw-r--r-- 1 root root 36443 2026-12-28T05:47:26 /var/log/wz-upgrade-20261228T052502Z.log
+/root/wz-backup-20261228T052502Z
+-- /var/log/wz-upgrade-20261228T052502Z.log 끝부분
+(Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 
+Preparing to unpack .../libkrb5support0_1.19.2-2ubuntu0.13_amd64.deb ...
+Unpacking libkrb5support0:amd64 (1.19.2-2ubuntu0.13) over (1.19.2-2ubuntu0.12) ...
+Setting up libkrb5support0:amd64 (1.19.2-2ubuntu0.13) ...
+(Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 
+Preparing to unpack .../libkrb5-3_1.19.2-2ubuntu0.13_amd64.deb ...
+Unpacking libkrb5-3:amd64 (1.19.2-2ubuntu0.13) over (1.19.2-2ubuntu0.12) ...
+Setting up libkrb5-3:amd64 (1.19.2-2ubuntu0.13) ...
+(Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 
+Preparing to unpack .../libgssapi-krb5-2_1.19.2-2ubuntu0.13_amd64.deb ...
+Unpacking libgssapi-krb5-2:amd64 (1.19.2-2ubuntu0.13) over (1.19.2-2ubuntu0.12) ...
+Setting up libgssapi-krb5-2:amd64 (1.19.2-2ubuntu0.13) ...
+== 버전·패키지 상태
+filebeat 7.10.2-2 ii 
+wazuh-dashboard 4.14.12-1 ii 
+wazuh-indexer 4.14.12-1 ii 
+wazuh-manager 4.14.12-1 ii 
+dpkg 점검: [Another process has locked the database for writing, and might currently be
+modifying it, some of the following problems might just be due to that.
+The following packages have been unpacked but not yet configured.
+They must be configured using dpkg --configure or the configure]
+Start-Date: 2026-12-28  05:36:07
+Commandline: apt-get -o DPkg::Lock::Timeout=300 install -y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold wazuh-dashboard=4.14.12-1
+Start-Date: 2026-12-28  05:46:54
+Commandline: apt-get -o DPkg::Lock::Timeout=300 upgrade -y --with-new-pkgs -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold
+== 서비스
+wazuh-indexer active Mon 2026-12-28 05:27:23 UTC / 멈춤 Mon 2026-12-28 05:25:58 UTC
+wazuh-manager active Mon 2026-12-28 05:35:46 UTC / 멈춤 Mon 2026-12-28 05:25:57 UTC
+filebeat active Mon 2026-12-28 05:35:53 UTC / 멈춤 Mon 2026-12-28 05:25:37 UTC
+wazuh-dashboard active Mon 2026-12-28 05:46:01 UTC / 멈춤 Mon 2026-12-28 05:25:37 UTC
+2026-12-28T05:46:28+0000 wazuh-server opensearch-dashboards[54402]: {"type":"log","@timestamp":"2026-12-28T05:46:28Z","tags":["info","plugins","wazuh","monitoring"],"pid":54402,"me
+2026-12-28T05:46:28+0000 wazuh-server opensearch-dashboards[54402]: {"type":"log","@timestamp":"2026-12-28T05:46:28Z","tags":["listening","info"],"pid":54402,"message":"Server runn
+2026-12-28T05:46:29+0000 wazuh-server opensearch-dashboards[54402]: {"type":"log","@timestamp":"2026-12-28T05:46:29Z","tags":["info","http","server","OpenSearchDashboards"],"pid":5
+2026-12-28T05:46:29+0000 wazuh-server opensearch-dashboards[54402]: {"type":"response","@timestamp":"2026-12-28T05:46:29Z","tags":[],"pid":54402,"method":"get","statusCode":200,"re
+2026-12-28T05:46:34+0000 wazuh-server opensearch-dashboards[54402]: {"type":"log","@timestamp":"2026-12-28T05:46:34Z","tags":["info","plugins","wazuh","monitoring"],"pid":54402,"me
+2026-12-28T05:46:34+0000 wazuh-server opensearch-dashboards[54402]: {"type":"log","@timestamp":"2026-12-28T05:46:34Z","tags":["info","plugins","wazuh","monitoring"],"pid":54402,"me
+== 디스크
+/dev/sda2 ext4   rw,relatime
+/dev/sda2        49G   26G   21G  56% /
+[   24.082550] systemd[1]: Starting Remount Root and Kernel File Systems...
+[   24.185097] systemd[1]: Finished Remount Root and Kernel File Systems.
+[ 1880.315809] blk_update_request: I/O error, dev sda, sector 73145344 op 0x0:(READ) flags 0x80700 phys_seg 8 prio class 0
+룰 해시 d4b47d0efd7e9929
+== 방화벽 차단 알림(100110, 05:14~05:16)
+   10.10.10.20 1.1.1.1 50 x3
+   10.10.10.20 1.1.1.1 53 x3
+   10.10.10.20 1.1.1.1 8080 x3
+   10.10.10.20 10.10.10.1 443 x3
+   10.10.10.20 185.125.190.56 123 x1
+   10.10.10.20 185.125.190.57 123 x1
+   10.10.10.20 185.125.190.58 123 x1
+   10.10.10.20 192.168.56.10 22 x3
+   10.10.10.20 91.189.91.157 123 x1
+   192.168.56.1 10.10.10.20 3306 x3
+   192.168.56.1 192.168.56.2 22 x3
+   합계 25
+SUMMARY | 상태 확인 끝
