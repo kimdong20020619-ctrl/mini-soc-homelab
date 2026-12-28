@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# 2026-12-26에 한 번 쓴 기록이다. 이후 룰 반영은 시험을 먼저 돌리는 rules/rule-test.ps1 -Apply로 한다.
 # 레포의 rules/local_rules.xml을 wazuh-server에 반영한다(root). RULES_B64는 실행 전에 gzip+base64 값으로 바꿔 쓴다.
 # 100101의 명령줄 조건과 주석 말고 다른 차이가 있으면 덮어쓰지 않는다(서버에서 따로 고친 룰을 지우지 않으려고).
 RULES_B64="__RULES_B64__"

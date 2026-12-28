@@ -1,0 +1,41 @@
+2026-12-28T07:18:59Z 서버 룰 d4b47d0efd7e9929 / 레포 룰 d4b47d0efd7e9929 같음
+OK   인코딩 PowerShell -e | 100101 레벨 10 
+OK   인코딩 PowerShell -ec | 100101 레벨 10 
+OK   인코딩 PowerShell -en | 100101 레벨 10 
+OK   인코딩 PowerShell -enco | 100101 레벨 10 
+OK   인코딩 PowerShell -EncodedCommand | 100101 레벨 10 
+OK   인코딩 PowerShell /ec | 100101 레벨 10 
+OK   인코딩 PowerShell(pwsh, 따옴표) | 100101 레벨 10 
+FAIL PowerShell이 부모면 기본 룰 92057 | 92057 대신 100101(레벨 10) 
+OK   일반 명령 안의 -e | 92032 레벨 3 
+OK   xcopy /e /i | 92032 레벨 3 
+OK   다른 명령의 -e 인자(오탐) | 100101 레벨 10 (알려진 한계)
+OK   예약 작업 생성 | 100102 레벨 10 
+OK   예약 작업 조회 | 92032 레벨 3 
+OK   curl 다운로드 | 100103 레벨 12 
+OK   Invoke-WebRequest 다운로드 | 100103 레벨 12 
+OK   certutil 다운로드 | 100103 레벨 12 
+OK   wget 다운로드 | 100103 레벨 12 
+OK   다운로드가 아닌 curl | 61603 레벨 0 
+OK   certutil 해시 계산 | 92032 레벨 3 
+OK   편집 명령에 든 Invoke-WebRequest 글자 | 61603 레벨 0 
+OK   방화벽 차단 | 100110 레벨 5 
+OK   방화벽 허용 | 87700 레벨 0 
+OK   SQL 삽입 참/거짓(따옴표) | 100120 레벨 7 
+OK   SQL 삽입 참/거짓(%27) | 100120 레벨 7 
+OK   SQL 삽입 쿼리 덧붙이기 | 100120 레벨 7 
+OK   SQL 삽입 시간 지연 | 100120 레벨 7 
+OK   SQL 삽입 benchmark | 100120 레벨 7 
+OK   정상 검색어 | 31100 레벨 0 
+OK   이름의 작은따옴표 | 31100 레벨 0 
+OK   UNION SELECT는 기본 룰 31106 | 31106 레벨 6 
+OK   웹 루트에 php 추가 | 100130 레벨 10 
+OK   웹 루트에 phtml 추가 | 100130 레벨 10 
+OK   웹 루트에 대문자 PHP 추가 | 100130 레벨 10 
+OK   웹 루트에 jsp 추가 | 100130 레벨 10 
+OK   웹 루트에 html 추가 | 554 레벨 5 
+OK   웹 루트 밖의 php | 554 레벨 5 
+OK   일반 파일 추가는 기본 룰 554 | 554 레벨 5 
+OK   없는 계정 SSH 실패는 기본 룰 5710 | 5710 레벨 5 
+룰 시험 38건, 실패 1건
+SUMMARY | 룰 시험 실패 1건, 운영 룰은 그대로

@@ -84,14 +84,14 @@ audit/         서버·PC 취약점 점검 보고서, 점검·조치 스크립�
 pcap-analysis/ 악성 트래픽 분석 보고서
 isms/          정보보호 관리체계(범위·위험평가·정책·지침·자가점검·시정조치 계획)
 win11/         Windows 타깃 구축·이벤트 조회 스크립트
-rules/         Wazuh 커스텀 룰 (local_rules.xml 스타터 포함 — 홈랩에서 튜닝)
+rules/         Wazuh 커스텀 룰(local_rules.xml)과 룰 시험 도구
 wazuh/         에이전트 그룹 설정 (agent-groups/web-servers/agent.conf)
 screenshots/   대시보드 캡처
 mitre-mapping.md
 ```
 
-> `rules/local_rules.xml` 은 커스텀 룰 모음이다(100101~100105 기법별 출발점, 100110 방화벽 차단 로그, 100120 웹 공격 요청, 100130 웹셸 설치. 100104·100105는 주석 처리한 미적용 초안). 서버 `/var/ossec/etc/rules/`에 반영 후
-> `systemctl restart wazuh-manager`. 실제 로그 필드를 보며 튜닝한다.
+> `rules/local_rules.xml` 은 커스텀 룰 모음이다(100101~100105 기법별 출발점, 100110 방화벽 차단 로그, 100120 웹 공격 요청, 100130 웹셸 설치. 100104·100105는 주석 처리한 미적용 초안). 서버에는 [시험을 통과한 룰만 반영](rules/README.md)한다.
+> 실제 로그 필드를 보며 튜닝한다.
 
 ## 배운 점 / 트러블슈팅
 1단계(서버·에이전트) 기록과 트러블슈팅은 [`docs/02-stage1-log.md`](docs/02-stage1-log.md).
