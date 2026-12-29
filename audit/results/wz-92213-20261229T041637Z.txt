@@ -1,0 +1,23 @@
+== 읽은 파일 20개, 해석 못 한 줄 0
+== 1) 92213 12844건 (2026-11-29 ~ 2026-12-29)
+       44 | win11-target | 100140이 뺌
+        3 | win11-target | 다른 파일이라 남김
+    10295 | 노트북 | 100140이 뺌
+     2484 | 노트북 | 다른 파일이라 남김
+       18 | 노트북 | 정책 확인 파일이지만 남김
+== 2) 정책 확인 파일 10953건
+       59 | win11-target | 92205 L9 | Windows PowerShell 32비트 | SystemTemp
+       44 | win11-target | 92213 L15 | Windows PowerShell | 사용자 Temp
+        4 | win11-target | 92205 L9 | Windows PowerShell | SystemTemp
+    10279 | 노트북 | 92213 L15 | Windows PowerShell | 사용자 Temp
+      252 | 노트북 | 92201 L9 | Windows PowerShell | 사용자 LocalLow
+      205 | 노트북 | 92205 L9 | Windows PowerShell 32비트 | SystemTemp
+       41 | 노트북 | 92205 L9 | Windows PowerShell | SystemTemp
+       35 | 노트북 | 92201 L9 | Windows PowerShell | 앱 샌드박스
+       16 | 노트북 | 92213 L15 | Windows PowerShell 32비트 | 사용자 Temp
+       15 | 노트북 | 92213 L15 | 그 밖의 프로그램 | 사용자 Temp
+        3 | 노트북 | 92213 L15 | pwsh.exe(다른 경로) | 사용자 Temp
+== 3) 100141·100142 조건에 맞는 과거 프로세스 생성 0건
+== 살펴본 프로세스 생성: alerts 9830건, archives 2915건 (alerts에는 경보가 된 것만 있음)
+== 서로 다른 이름 10953개, 룰의 이름 형식과 다른 것 0개
+SUMMARY | 92213 12844건 중 10339건 제외 대상, 2505건 유지, 우회 룰에 걸리는 과거 기록 0건

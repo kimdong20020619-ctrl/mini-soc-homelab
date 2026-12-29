@@ -59,9 +59,10 @@ class T(unittest.TestCase):
         self.assertEqual([p.read_bytes() for p in (self.o / 'etc').glob('*.bak-*')], [old])
 
     def test_검사나_재시작이_실패하면_되돌림(self):
-        for res in ([False], [True, False]):
-            old = self.live.read_bytes(); rc, _ = self.apply(results=res)
-            self.assertEqual((rc, self.live.read_bytes()), (1, old))
+        # 검사에서 걸리면 서비스는 이전 룰로 계속 돌고 있으므로 재시작하지 않는다
+        for res, want in (([False], ['check']), ([True, False], ['check', 'restart', 'restart'])):
+            old = self.live.read_bytes(); rc, calls = self.apply(results=res)
+            self.assertEqual((rc, self.live.read_bytes(), calls), (1, old, want))
 
     def test_서버에서_따로_고친_룰은_덮어쓰지_않음(self):
         old = self.live.read_bytes(); rc, calls = self.apply(known=['0' * 16])

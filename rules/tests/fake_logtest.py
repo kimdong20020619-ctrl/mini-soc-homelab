@@ -20,7 +20,14 @@ def base(line):
         if not json_ok: return None
         if 'file' in d: return '554', 5, {'554'}, d
         e = {'win.eventdata.' + k: v for k, v in d['win']['eventdata'].items()}
+        if 'win.eventdata.targetFilename' in e:
+            hit = re.search(r'(?i)[c-z]:\\\\Users\\\\.+\\\\AppData\\\\Local\\\\Temp\\\\.+\.(exe|com|dll|vbs|js|bat|cmd|pif|wsh|ps1|msi|vbe)', e['win.eventdata.targetFilename'])
+            return ('92213', 15, {'sysmon_event_11', '92213'}, e) if hit else ('61613', 0, {'sysmon_event_11'}, e)
         c, p = e['win.eventdata.commandLine'], e['win.eventdata.parentImage']
+        # 레벨 0인 92028이 같은 층의 다른 룰보다 먼저 걸리고, 그 뒤에는 92028의 하위 룰만 본다(실제 서버에서 확인)
+        if re.search(r'(?i)powershell\.exe$', e['win.eventdata.originalFileName']) and re.search(r'(?i)\.(bat|cmd|lnk|pif|vbs|vbe|js|wsh|ps1)', c):
+            hit = re.search(r'(?i)[c-z]:\\\\(Windows\\\\Temp|Users)\\.+\.(bat|cmd|lnk|pif|vbs|vbe|js|wsh|ps1)', c)
+            return ('92029' if hit else '92028'), 6 if hit else 0, {'92028'}, e
         if re.search(r'(?i)powershell\.exe', p) and re.search(r'(?i)powershell\.exe.+-\b(encodedcommand|e|ea|ec|encodeda|encode|en|enco)\b', c): return '92057', 12, {'sysmon_event1'}, e
         return '61603', 0, {'sysmon_event1'}, e
     if 'filterlog' in line:
@@ -40,6 +47,6 @@ for line in sys.stdin.buffer.read().decode('utf-8').splitlines():
     for r in tree.iter('rule'):
         up = {(r.findtext('if_sid') or r.findtext('if_group'))}
         conds = [(c.get('name', 'url'), c.text) for c in r if c.tag in ('field', 'url')]
-        if up & parents and int(r.get('level')) >= lv and all(re.search(p, f.get(n, '')) for n, p in conds):
+        if up & parents and (int(r.get('level')) >= lv or r.findtext('if_sid') == i) and all(re.search(p, f.get(n, '')) for n, p in conds):
             i, lv, desc = r.get('id'), int(r.get('level')), re.sub(r'\$\((\w+)\)', lambda m: f.get(m.group(1), ''), r.findtext('description'))
     print(f"\n**Phase 3: Completed filtering (rules).\n       Rule id: '{i}'\n       Level: '{lv}'\n       Description: '{desc}'")

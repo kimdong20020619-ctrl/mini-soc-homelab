@@ -38,10 +38,12 @@ def event(case):
         return json.dumps({'file': case['file']})
     # Wazuh는 Windows 필드의 따옴표와 역슬래시 앞에 역슬래시를 붙여 저장한다(실제 경보로 확인)
     esc = lambda s: s.replace('\\', '\\\\').replace('"', '\\"')
-    data = {'image': case['image'], 'originalFileName': case['image'].split('\\')[-1], 'commandLine': case['cmd'],
+    eid = '11' if 'target' in case else '1'
+    data = {'image': case['image'], 'targetFilename': case['target']} if eid == '11' else {
+            'image': case['image'], 'originalFileName': case['image'].split('\\')[-1], 'commandLine': case['cmd'],
             'parentImage': case['parent'], 'parentCommandLine': case.get('parentCmd', '"%s"' % case['parent'])}
     return json.dumps({'win': {
-        'system': {'providerName': 'Microsoft-Windows-Sysmon', 'eventID': '1', 'severityValue': 'INFORMATION',
+        'system': {'providerName': 'Microsoft-Windows-Sysmon', 'eventID': eid, 'severityValue': 'INFORMATION',
                    'channel': 'Microsoft-Windows-Sysmon/Operational', 'computer': 'ruletest'},
         'eventdata': {k: esc(v) for k, v in data.items()}}})
 
@@ -172,14 +174,17 @@ def apply_rules(xml, known, ossec, ctl, say=print):
     # rules/ 안에 두면 룰 파일로 읽히므로 밖에 둔다
     bak = ossec / 'etc' / ('local_rules.xml.bak-' + time.strftime('%Y%m%dT%H%M%SZ', time.gmtime()))
     shutil.copy2(live, bak); say('백업', bak)
+    tried = False
     try:
         live.write_bytes(new)   # 같은 파일에 덮어써 소유자와 권한을 유지한다
-        ok = ctl('check') and ctl('restart')
+        ok = ctl('check')
+        if ok: tried = True; ok = ctl('restart')
     except (OSError, subprocess.SubprocessError) as e: say('오류', e); ok = False
     if ok:
         say('반영', time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), f'{sha(old)} -> {sha(live.read_bytes())}'); return 0
     try: live.write_bytes(old)
     except OSError as e: say(f'FAIL 되돌리지도 못함({e}). 직접 {bak}을 {live}에 복사하고 manager를 재시작할 것'); return 1
+    if not tried: say('FAIL 반영 실패, 이전 룰로 되돌림. manager는 재시작하지 않아 이전 룰로 계속 동작'); return 1
     try: back = ctl('restart')
     except (OSError, subprocess.SubprocessError) as e: say('오류', e); back = False
     say('FAIL 반영 실패, 이전 룰로 되돌림. manager 재시작', '성공' if back else '실패 — 직접 확인할 것')
@@ -232,7 +237,7 @@ def pack(out, apply):
     if dirty:
         print('커밋하지 않은 파일이 있어 반영하지 않는다:', ', '.join(dirty), '- 먼저 시험만 돌리고 커밋한 뒤 다시 실행한다.'); return 1
     commits = git('log', '--format=%H', '--', ':/rules/local_rules.xml').decode().split()
-    known = sorted({sha(git('show', c + ':rules/local_rules.xml')) for c in commits})
+    known = sorted({sha(lf(git('show', c + ':rules/local_rules.xml'))) for c in commits})
     files = {'local_rules.xml': xml, 'cases.json': spec.read_bytes(), 'ruletest.py': Path(__file__).read_bytes().replace(b'\r\n', b'\n'),
              'meta.json': json.dumps({'key': key(HERE), 'known': known}).encode()}
     blob = base64.b85encode(gzip.compress(json.dumps({k: v.decode('utf-8') for k, v in files.items()}, ensure_ascii=False).encode(), 9)).decode()
