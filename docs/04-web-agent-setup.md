@@ -44,7 +44,7 @@
 
 | 룰 | 부모 | 이유 | 문서 |
 |---|---|---|---|
-| 100120 (L7, T1190) | 31100 | 기본 SQLi 룰 31103이 단어 목록만 봐서 `' or 1=1`·`;drop`·`sleep(` 형태를 놓침 | T1190 |
+| 100120 (L7, T1190) | 31100 | 기본 SQLi 룰 31103이 단어 목록만 봐서 `' or 1=1`·`;drop`·`sleep(` 형태를 놓침(2026-12-29 `%3D`·`%3B`와 공백 없는 형태 보완) | T1190 |
 | 100130 (L10, T1505.003) | 554 | 웹 루트에 PHP 파일이 생겨도 기본은 L5·MITRE 없음 | T1505.003 |
 
 적용은 모두 Wazuh API(대시보드 세션 경유): `GET /rules/files/local_rules.xml?raw=true`(백업) → `PUT ...?overwrite=true` → `GET /manager/configuration/validation` → `PUT /manager/restart`. 레포 원본은 [`rules/local_rules.xml`](../rules/local_rules.xml)(한국어 주석), 서버본은 영어 주석이다.

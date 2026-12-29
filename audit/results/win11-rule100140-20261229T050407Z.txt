@@ -1,0 +1,79 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261229140407
+Username: WIN11-TARGET\analyst
+RunAs User: WIN11-TARGET\analyst
+Configuration Name: 
+Machine: WIN11-TARGET (Microsoft Windows NT 10.0.26300.0)
+Host Application: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File S:\go.ps1
+Process ID: 4400
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+== 실행 시작 2026-12-29T05:04:08Z
+PathToAtomicsFolder = C:\AtomicRedTeam\atomics
+Executing test:
+T1059.001-17 PowerShell Command Execution
+
+Hello, from PowerShell!
+#< CLIXML
+<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04"><Obj S="progress" RefId="0"><TN RefId="0"><T>System.Management.Automation.PSCustomObject</T><T>System.Object</T></TN><MS><I64 N="SourceId">1</I64><PR N="Record"><AV>Preparing modules for first use.</AV><AI>0</AI><Nil /><PI>-1</PI><PC>-1</PC><T>Completed</T><SR>-1</SR><SD> </SD></PR></MS></Obj><Obj S="information" RefId="1"><TN RefId="1"><T>System.Management.Automation.InformationRecord</T><T>System.Object</T></TN><ToString>Hello, from PowerShell!</ToString><Props><Obj N="MessageData" RefId="2"><TN RefId="2"><T>System.Management.Automation.HostInformationMessage</T><T>System.Object</T></TN><ToString>Hello, from PowerShell!</ToString><Props><S N="Message">Hello, from PowerShell!</S><B N="NoNewLine">false</B><S N="ForegroundColor">Gray</S><S N="BackgroundColor">Black</S></Props></Obj><S N="Source">Write-Host</S><DT N="TimeGenerated">2026-12-29T14:04:19.1322418+09:00</DT><Obj N="Tags" RefId="3"><TN RefId="3"><T>System.Collections.Generic.List`1[[System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]</T><T>System.Object</T></TN><LST><S>PSHOST</S></LST></Obj><S N="User">WIN11-TARGET\analyst</S><S N="Computer">WIN11-TARGET</S><U32 N="ProcessId">5516</U32><U32 N="NativeThreadId">2056</U32><U32 N="ManagedThreadId">8</U32></Props></Obj></Objs>
+Exit code: 0
+Done executing test:
+T1059.001-17 PowerShell Command Execution
+
+== 실행 끝 2026-12-29T05:04:23Z
+PathToAtomicsFolder = C:\AtomicRedTeam\atomics
+Executing cleanup for test:
+T1059.001-17 PowerShell Command Execution
+
+Done executing cleanup for test:
+T1059.001-17 PowerShell Command Execution
+
+== (a) 실행됨? Sysmon EID 1 중 '-e  JgAg' 포함
+05:04:15  Image=C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe  Parent=C:\Windows\System32\cmd.exe
+05:04:14  Image=C:\Windows\System32\cmd.exe  Parent=C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+== Defender 탐지(최근 10분)
+== 끝
+== 시작 2026-12-29T05:04:30Z
+05:04:30  A1  PowerShell을 새로 켬 (정책 확인 파일이 저절로 생김)
+05:04:35  A2  PowerShell이 이름이 다른 .ps1을 Temp에 만듦
+05:04:36  A3  cmd가 같은 이름 형식의 파일을 Temp에 만듦
+
+05:04:37  B1  PowerShell이 이름을 흉내 낸 파일을 만듦 (여기서는 경보가 빠짐)
+05:04:37  B2  그 파일을 PowerShell -File로 실행 (부모 cmd)
+homelab
+05:04:42  C1  PowerShell로 .ps1 내려받기 시도
+05:04:49  C2  curl.exe로 내려받기 시도
+
+05:04:50  C3  정상: 다른 프로그램의 인자에 curl https 글자
+
+== Sysmon EID 11 (Temp에 생긴 .ps1)
+05:04:32  powershell.exe | C:\Users\analyst\AppData\Local\Temp\__PSScriptPolicyTest_f3s3in2k.mm0.ps1
+05:04:36  powershell.exe | C:\Users\analyst\AppData\Local\Temp\homelab-92213.ps1
+05:04:37  cmd.exe | C:\Users\analyst\AppData\Local\Temp\__PSScriptPolicyTest_homelab2.tst.ps1
+05:04:37  powershell.exe | C:\Users\analyst\AppData\Local\Temp\__PSScriptPolicyTest_homelab1.tst.ps1
+05:04:39  powershell.exe | C:\Users\analyst\AppData\Local\Temp\__PSScriptPolicyTest_1iccao0e.rrd.ps1
+05:04:43  powershell.exe | C:\Users\analyst\AppData\Local\Temp\__PSScriptPolicyTest_2lp0lvoo.ssf.ps1
+== Sysmon EID 1 (시험에서 띄운 프로세스)
+05:04:31  cmd.exe | "C:\WINDOWS\system32\cmd.exe" /c "powershell.exe -NoProfile -Command Get-Date"
+05:04:31  powershell.exe | powershell.exe  -NoProfile -Command Get-Date
+05:04:37  cmd.exe | "C:\WINDOWS\system32\cmd.exe" /c "echo Write-Output 'homelab'> "C:\Users\analyst\AppData\Local\Temp\__PSScriptPolicyTest_homelab2.tst.ps1""
+05:04:38  cmd.exe | "C:\WINDOWS\system32\cmd.exe" /c "powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\Users\analyst\AppData\Local\Temp\__PSScriptPolicyTest_homelab1.tst.ps1""
+05:04:38  powershell.exe | powershell.exe  -NoProfile -ExecutionPolicy Bypass -File "C:\Users\analyst\AppData\Local\Temp\__PSScriptPolicyTest_homelab1.tst.ps1"
+05:04:43  cmd.exe | "C:\WINDOWS\system32\cmd.exe" /c "powershell.exe -NoProfile -Command "try { Invoke-WebRequest http://127.0.0.1:9/a.ps1 -OutFile $env:TEMP\homelab-dl.ps1 -TimeoutSec 3 } catch { 1 }""
+05:04:43  powershell.exe | powershell.exe  -NoProfile -Command "try { Invoke-WebRequest http://127.0.0.1:9/a.ps1 -OutFile $env:TEMP\homelab-dl.ps1 -TimeoutSec 3 } catch { 1 }"
+05:04:50  curl.exe | "C:\WINDOWS\system32\curl.exe" -s -m 3 -o NUL http://127.0.0.1:9/a.html
+05:04:51  findstr.exe | "C:\WINDOWS\system32\findstr.exe" "/c:curl https://www.example.com" C:\Windows\win.ini
+== 남은 시험 파일 0개
+== 끝 2026-12-29T05:04:53Z
+**********************
+Windows PowerShell transcript end
+End time: 20261229140453
+**********************

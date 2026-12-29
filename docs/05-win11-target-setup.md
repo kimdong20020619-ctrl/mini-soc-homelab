@@ -63,7 +63,7 @@ VM 안 명령은 전부 공유 폴더의 `.ps1`(UTF-8 BOM)을 관리자 PowerShe
 
 ### 발견 — 구축 중 L15 경보는 오탐
 
-에이전트를 붙이자마자 가장 높은 등급 경보 **92213 L15**("Executable file dropped in folder commonly used by malware")가 났다. 원인은 PowerShell이 실행 정책을 확인할 때 `%TEMP%`에 만드는 `__PSScriptPolicyTest_*.ps1`이다. 이 구축에서 `-ExecutionPolicy Bypass`로 스크립트를 돌릴 때마다 났다(조회 구간에서만 9건). 92205 L9도 같은 원인이다. 운영이라면 이 파일명만 제외하는 하위 룰로 조정할 대상이다(이번에는 기록만).
+에이전트를 붙이자마자 가장 높은 등급 경보 **92213 L15**("Executable file dropped in folder commonly used by malware")가 났다. 원인은 PowerShell이 실행 정책을 확인할 때 `%TEMP%`에 만드는 `__PSScriptPolicyTest_*.ps1`이다. 이 구축에서 `-ExecutionPolicy Bypass`로 스크립트를 돌릴 때마다 났다(조회 구간에서만 9건). 92205 L9도 같은 원인이다. 이때는 기록만 했고, 92213은 2026-12-29에 [하위 룰로 조정](../detections/T1059.001-powershell.md#92213-오탐-조정-2026-12-29)했다. 92205는 그대로 남아 있다.
 
 그 밖에 92031·92066(`net user`·`secedit`·`auditpol`)은 공격이 아니라 **에이전트의 SCA(보안 설정 점검)** 가 돈 흔적이고, 19005~19009가 그 결과다.
 
@@ -93,6 +93,5 @@ VM 안 명령은 전부 공유 폴더의 `.ps1`(UTF-8 BOM)을 관리자 PowerShe
 
 ## 6. 남은 것
 
-- 92213 오탐 조정 룰
 - wazuh-server 부팅 멈춤 원인(vCPU 1개 시험 등)
 - 다른 Windows 기법(T1053.005 등)을 VM에서 Atomic으로 재검증

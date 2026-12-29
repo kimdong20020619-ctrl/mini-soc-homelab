@@ -1,0 +1,106 @@
+manager active, 룰 파일 9c4b4bcdb9807d4c
+WEB 04:45:24 100120 L7 /?id=1'%20OR%20'1'='1
+WEB 04:45:26 100120 L7 /?id=1%27%20or%201%3D1--
+WEB 04:45:26 100120 L7 /?id=1'%20OR'1'='1
+WEB 04:45:28 100120 L7 /?id=1%3BDROP%20TABLE%20users
+WEB 04:45:28 100120 L7 /?id=1%20AND%20BENCHMARK%20(1000,MD5(1))
+WEB 04:45:30 100120 L7 /no-such?id=1'%20OR%20'1'='1
+EID1 04:48:05 61618 L12 svchost.exe 부모= | C:\\WINDOWS\\system32\\svchost.exe -k osprivacy -p -s camsvc
+EID1 04:48:05 61618 L12 svchost.exe 부모= | C:\\WINDOWS\\system32\\svchost.exe -k WSAIFabricSvcGroup -p -s WSAIFabricSvc
+EID1 04:48:06 92021 L3 powershell.exe 부모= | powershell secedit /export /cfg $env:TEMP\\secpol.cfg; Get-Content $env:TEMP\\secpol.cfg | Select-String \"PasswordHistorySize\"; Remove-Item $env:TEM
+EID11 04:48:24 92205 L9 powershell.exe | C:\\Windows\\SystemTemp\\__PSScriptPolicyTest_verzjzo2.yeo.ps1
+EID1 04:48:26 92021 L3 powershell.exe 부모= | powershell secedit /export /cfg $env:TEMP\\secpol.cfg; Get-Content $env:TEMP\\secpol.cfg | Select-String \"MaximumPasswordAge\"; Remove-Item $env:TEMP
+EID11 04:48:26 92205 L9 powershell.exe | C:\\Windows\\SystemTemp\\__PSScriptPolicyTest_ywkfpow0.a3o.ps1
+EID1 04:48:31 92066 L4 SecEdit.exe 부모=powershell.exe | \"C:\\WINDOWS\\system32\\SecEdit.exe\" /export /cfg C:\\WINDOWS\\TEMP\\secpol.cfg
+EID11 04:48:35 92205 L9 powershell.exe | C:\\Windows\\SystemTemp\\__PSScriptPolicyTest_nd0guucg.p0r.ps1
+EID1 04:48:35 92021 L3 powershell.exe 부모= | powershell secedit /export /cfg $env:TEMP\\secpol.cfg; Get-Content $env:TEMP\\secpol.cfg | Select-String \"MaximumPasswordAge\"; Remove-Item $env:TEMP
+EID1 04:48:38 92066 L4 SecEdit.exe 부모=powershell.exe | \"C:\\WINDOWS\\system32\\SecEdit.exe\" /export /cfg C:\\WINDOWS\\TEMP\\secpol.cfg
+EID1 04:48:41 92021 L3 powershell.exe 부모= | powershell secedit /export /cfg $env:TEMP\\secpol.cfg; Get-Content $env:TEMP\\secpol.cfg | Select-String \"MinimumPasswordAge\"; Remove-Item $env:TEMP
+EID11 04:48:41 92205 L9 powershell.exe | C:\\Windows\\SystemTemp\\__PSScriptPolicyTest_3rexerdm.dgk.ps1
+EID1 04:48:44 92066 L4 SecEdit.exe 부모=powershell.exe | \"C:\\WINDOWS\\system32\\SecEdit.exe\" /export /cfg C:\\WINDOWS\\TEMP\\secpol.cfg
+EID1 04:48:47 92021 L3 powershell.exe 부모= | powershell secedit /export /cfg $env:TEMP\\secpol.cfg; Get-Content $env:TEMP\\secpol.cfg | Select-String \"MinimumPasswordLength\"; Remove-Item $env:T
+EID11 04:48:47 92205 L9 powershell.exe | C:\\Windows\\SystemTemp\\__PSScriptPolicyTest_0bdek3fv.kxx.ps1
+EID1 04:48:51 92066 L4 SecEdit.exe 부모=powershell.exe | \"C:\\WINDOWS\\system32\\SecEdit.exe\" /export /cfg C:\\WINDOWS\\TEMP\\secpol.cfg
+EID1 04:48:56 92021 L3 powershell.exe 부모= | powershell secedit /export /cfg $env:TEMP\\secpol.cfg; Get-Content $env:TEMP\\secpol.cfg | Select-String \"LockoutDuration\"; Remove-Item $env:TEMP\\s
+EID11 04:48:56 92205 L9 powershell.exe | C:\\Windows\\SystemTemp\\__PSScriptPolicyTest_o2fctgih.3gf.ps1
+EID1 04:49:00 92066 L4 SecEdit.exe 부모=powershell.exe | \"C:\\WINDOWS\\system32\\SecEdit.exe\" /export /cfg C:\\WINDOWS\\TEMP\\secpol.cfg
+EID1 04:49:02 92021 L3 powershell.exe 부모= | powershell secedit /export /cfg $env:TEMP\\secpol.cfg; Get-Content $env:TEMP\\secpol.cfg | Select-String \"LockoutBadCount\"; Remove-Item $env:TEMP\\s
+EID11 04:49:04 92205 L9 powershell.exe | C:\\Windows\\SystemTemp\\__PSScriptPolicyTest_lq3hzuek.wdr.ps1
+EID1 04:49:11 92066 L4 SecEdit.exe 부모=powershell.exe | \"C:\\WINDOWS\\system32\\SecEdit.exe\" /export /cfg C:\\WINDOWS\\TEMP\\secpol.cfg
+EID1 04:49:27 92021 L3 powershell.exe 부모= | powershell secedit /export /cfg $env:TEMP\\secpol.cfg; Get-Content $env:TEMP\\secpol.cfg | Select-String \"ResetLockoutCount\"; Remove-Item $env:TEMP\
+EID11 04:49:29 92205 L9 powershell.exe | C:\\Windows\\SystemTemp\\__PSScriptPolicyTest_duwx41rq.cpa.ps1
+EID1 04:49:32 92066 L4 SecEdit.exe 부모=powershell.exe | \"C:\\WINDOWS\\system32\\SecEdit.exe\" /export /cfg C:\\WINDOWS\\TEMP\\secpol.cfg
+EID11 04:49:34 92205 L9 powershell.exe | C:\\Windows\\SystemTemp\\__PSScriptPolicyTest_iq3gfxlm.1ue.ps1
+EID11 04:49:38 92205 L9 powershell.exe | C:\\Windows\\SystemTemp\\__PSScriptPolicyTest_codckgtn.p4v.ps1
+EID1 04:49:42 92031 L3 net.exe 부모= | net user
+EID1 04:49:42 92031 L3 net1.exe 부모=net.exe | C:\\WINDOWS\\system32\\net1 user
+EID1 04:49:42 92031 L3 net.exe 부모= | net user
+EID1 04:49:42 92031 L3 net1.exe 부모=net.exe | C:\\WINDOWS\\system32\\net1 user
+EID1 04:54:34 61634 L12 backgroundTaskHost.exe 부모= | \"C:\\WINDOWS\\system32\\backgroundTaskHost.exe\" -ServerName:SettingsUXHostApp.AppXmv1c0pbdanavj7ad5gerdmazk0b9fmqa.mca
+EID1 04:54:36 61634 L12 backgroundTaskHost.exe 부모= | \"C:\\WINDOWS\\system32\\backgroundTaskHost.exe\" -ServerName:App.AppXapskvk16gk8da8kch5g4qxh42vxccved.mca
+EID11 04:58:47 92217 L6 svchost.exe | \\SoftwareDistribution\\Download\\Install\\AM_Engine_Patch_1.1.26110.10.exe
+EID11 04:58:50 92217 L6 svchost.exe | C:\\Windows\\SoftwareDistribution\\Download\\Install\\AM_Base_Patch1.exe
+EID11 04:58:50 92217 L6 svchost.exe | C:\\Windows\\SoftwareDistribution\\Download\\Install\\AM_Delta.exe
+EID11 04:58:51 92217 L6 MpSigStub.exe | emp\\A4C11F14-C3B5-4DC5-AE96-B1AC381DD9CC20e0.1dd97514d2b5cd4\\mpengine.dll
+EID1 04:59:46 61634 L12 backgroundTaskHost.exe 부모= | \"C:\\WINDOWS\\system32\\backgroundTaskHost.exe\" -ServerName:App.AppXapskvk16gk8da8kch5g4qxh42vxccved.mca
+EID1 04:59:46 61634 L12 backgroundTaskHost.exe 부모= | \"C:\\WINDOWS\\system32\\backgroundTaskHost.exe\" -ServerName:SettingsUXHostApp.AppXmv1c0pbdanavj7ad5gerdmazk0b9fmqa.mca
+EID1 05:03:38 61638 L12 dllhost.exe 부모= | \"C:\\WINDOWS\\system32\\DllHost.exe\" /Processid:{CA6CC9F1-867A-481E-951E-A28C5E4F01EA}
+EID1 05:03:59 92037 L3 net.exe 부모=powershell.exe | \"C:\\WINDOWS\\system32\\net.exe\" use S: \\\\VBoxSvr\\share
+EID1 05:04:10 92057 L12 cmd.exe 부모=powershell.exe | \"cmd.exe\" /c powershell.exe -e  JgAgACgAZwBjAG0AIAAoACcAaQBlAHsAMAB9ACcAIAAtAGYAIAAnAHgAJwApACkAIAAoACIAVwByACIAKwAiAGkAdAAiACsAIgBlAC0ASAAiACsAIgBv
+EID1 05:04:10 100101 L10 powershell.exe 부모=cmd.exe | powershell.exe  -e  JgAgACgAZwBjAG0AIAAoACcAaQBlAHsAMAB9ACcAIAAtAGYAIAAnAHgAJwApACkAIAAoACIAVwByACIAKwAiAGkAdAAiACsAIgBlAC0ASAAiACsAIgBvAHMAdAAgACcASA
+EID1 05:04:21 92052 L4 cmd.exe 부모=powershell.exe | \"cmd.exe\" /c
+EID1 05:04:31 92004 L4 cmd.exe 부모=powershell.exe | \"C:\\WINDOWS\\system32\\cmd.exe\" /c \"powershell.exe -NoProfile -Command Get-Date\"
+EID1 05:04:31 92032 L3 powershell.exe 부모=cmd.exe | powershell.exe  -NoProfile -Command Get-Date
+EID11 05:04:37 92213 L15 powershell.exe | C:\\Users\\analyst\\AppData\\Local\\Temp\\homelab-92213.ps1
+EID1 05:04:39 100141 L12 cmd.exe 부모=powershell.exe | \"C:\\WINDOWS\\system32\\cmd.exe\" /c \"echo Write-Output 'homelab'&gt; \"C:\\Users\\analyst\\AppData\\Local\\Temp\\__PSScriptPolicyTest_homelab2.tst.
+EID11 05:04:39 92213 L15 cmd.exe | Users\\analyst\\AppData\\Local\\Temp\\__PSScriptPolicyTest_homelab2.tst.ps1
+EID1 05:04:41 100141 L12 cmd.exe 부모=powershell.exe | \"C:\\WINDOWS\\system32\\cmd.exe\" /c \"powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"C:\\Users\\analyst\\AppData\\Local\\Temp\\__PSScript
+EID1 05:04:41 100142 L12 powershell.exe 부모=cmd.exe | powershell.exe  -NoProfile -ExecutionPolicy Bypass -File \"C:\\Users\\analyst\\AppData\\Local\\Temp\\__PSScriptPolicyTest_homelab1.tst.ps1\"
+EID1 05:04:47 92004 L4 cmd.exe 부모=powershell.exe | \"C:\\WINDOWS\\system32\\cmd.exe\" /c \"powershell.exe -NoProfile -Command \"try { Invoke-WebRequest http://127.0.0.1:9/a.ps1 -OutFile $env:TEMP\\home
+EID1 05:04:47 100106 L12 powershell.exe 부모=cmd.exe | powershell.exe  -NoProfile -Command \"try { Invoke-WebRequest http://127.0.0.1:9/a.ps1 -OutFile $env:TEMP\\homelab-dl.ps1 -TimeoutSec 3 } catch { 1 }\
+EID1 05:04:56 100103 L12 curl.exe 부모=powershell.exe | \"C:\\WINDOWS\\system32\\curl.exe\" -s -m 3 -o NUL http://127.0.0.1:9/a.html
+== 룰별 경보 수
+   target-web 100120 L7 x1 T1190 - SQL injection attempt (boolean/stacked/time-based): /?id=1%20A
+   target-web 100120 L7 x1 T1190 - SQL injection attempt (boolean/stacked/time-based): /?id=1%27%
+   target-web 100120 L7 x1 T1190 - SQL injection attempt (boolean/stacked/time-based): /?id=1%3BD
+   target-web 100120 L7 x2 T1190 - SQL injection attempt (boolean/stacked/time-based): /?id=1'%20
+   target-web 100120 L7 x1 T1190 - SQL injection attempt (boolean/stacked/time-based): /no-such?i
+   target-web 5501 L3 x2 PAM: Login session opened.
+   target-web 5502 L3 x1 PAM: Login session closed.
+   target-web 5715 L3 x1 sshd: authentication success.
+   win11-target 100101 L10 x1 T1059.001 - Encoded PowerShell command
+   win11-target 100103 L12 x1 T1105 - Suspicious download command (ingress tool transfer)
+   win11-target 100106 L12 x1 T1105 - Suspicious script download by PowerShell (ingress tool transfe
+   win11-target 100141 L12 x2 T1059.001 - Execution of a file named like a PowerShell policy test fi
+   win11-target 100142 L12 x1 T1059.001 - PowerShell ran a file named like its policy test file (pos
+   win11-target 19005 L9 x1 SCA summary: CIS Microsoft Windows 11 Enterprise Benchmark v3.0.0: Sco
+   win11-target 19009 L3 x2 CIS Microsoft Windows 11 Enterprise Benchmark v3.0.0: Ensure 'Enforce 
+   win11-target 19015 L3 x1 CIS Microsoft Windows 11 Enterprise Benchmark v3.0.0: Ensure 'Maximum 
+   win11-target 19015 L3 x1 CIS Microsoft Windows 11 Enterprise Benchmark v3.0.0: Ensure 'Minimum 
+   win11-target 503 L3 x1 Wazuh agent started.
+   win11-target 60118 L3 x2 Windows Workstation Logon Success
+   win11-target 60642 L3 x4 Software protection service scheduled successfully.
+   win11-target 60668 L3 x1 The Windows search service started.
+   win11-target 60775 L5 x1 SessionEnv was unavailable to handle a notification event.
+   win11-target 60776 L7 x1 SessionEnv was unavailable to handle a critical notification event.
+   win11-target 61102 L5 x2 Windows System error event
+   win11-target 61104 L3 x2 Service startup type was changed
+   win11-target 61602 L5 x1 Windows Sysmon error event
+   win11-target 61618 L12 x2 Sysmon - Suspicious Process - svchost.exe
+   win11-target 61634 L12 x4 Sysmon - Suspicious Process - taskhost.exe
+   win11-target 61638 L12 x1 Sysmon - Suspicious Process - dllhost.exe
+   win11-target 67028 L3 x1 Special privileges assigned to new logon.
+   win11-target 92004 L4 x2 Powershell process spawned Windows command shell instance
+   win11-target 92021 L3 x8 Powershell was used to delete files or directories
+   win11-target 92031 L3 x4 Discovery activity executed
+   win11-target 92032 L3 x1 Suspicious Windows cmd shell execution
+   win11-target 92037 L3 x1 A net.exe connection to a remote resource was started by C:\\Windows\\
+   win11-target 92052 L4 x1 Windows command prompt started by an abnormal process
+   win11-target 92057 L12 x1 Powershell.exe spawned a powershell process which executed a base64 en
+   win11-target 92066 L4 x7 C:\\Windows\\SysWOW64\\SecEdit.exe binary in a suspicious location lau
+   win11-target 92205 L9 x10 Powershell process created an executable file in Windows root folder
+   win11-target 92213 L15 x2 Executable file dropped in folder commonly used by malware
+   win11-target 92217 L6 x4 Executable dropped in Windows root folder
+   win11-target 92307 L3 x24 Evidence of new service creation found in registry under HKLM\\System\
+마지막 경보 2026-12-29T05:04:56 / 읽지 못한 줄 0
+SUMMARY | M-10 재현 조회 2026-12-29T04:45:00 ~ 2026-12-29T05:10:00

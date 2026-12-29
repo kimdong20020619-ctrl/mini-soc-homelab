@@ -39,7 +39,7 @@ CommandLine="C:\windows\system32\curl.exe" -s -o C:\Users\...\homelab-t1105-curl
 - PowerShell 별칭 `wget`·`curl`(Invoke-WebRequest의 별칭), `Start-BitsTransfer`, `bitsadmin`, 인코딩된 명령 안의 다운로드는 못 잡는다
   → 보완 후보: Sysmon EventID 3(네트워크 연결)·11(파일 생성) 상관 분석, PowerShell 스크립트 블록 로깅(4104)
 
-## 룰 보완 (2026-12-29, 서버 반영 전)
+## 룰 보완 (2026-12-29)
 
 | 문제 | 고친 것 |
 |---|---|
@@ -47,7 +47,7 @@ CommandLine="C:\windows\system32\curl.exe" -s -o C:\Users\...\homelab-t1105-curl
 | `certutil /urlcache`, `pwsh`, `Invoke-RestMethod`(`irm`)를 놓침 | 100103의 정규식에 더함 |
 | PowerShell로 `.ps1` 같은 스크립트를 받으면 기본 룰 92028이 먼저 걸려 100103까지 오지 못함 | 92028의 하위 룰 **100106**(L12)을 더함 |
 
-서버의 [룰 시험](../audit/results/ruletest-20261229T042926Z.txt)은 통과했다. 실제 명령으로 다시 재현하지는 않았다. 실행 파일 이름을 바꾸거나 .NET `WebClient`로 받으면 여전히 놓친다.
+[룰 시험](../audit/results/ruletest-20261229T044357Z.txt)을 통과한 뒤 서버에 반영하고 win11-target에서 [재현](../audit/results/m10-alerts-20261229T050637Z.txt)했다. `Invoke-WebRequest`로 `.ps1`을 받는 명령은 100106, `curl.exe`는 100103이 잡았고, `findstr`의 인자에 든 `curl https://` 글자에는 울리지 않았다. 내려받기는 VM 자신의 닫힌 포트로 시도해 실제로 받은 파일은 없다. `certutil`·`pwsh`·`irm`은 룰 시험으로만 확인했다. 실행 파일 이름을 바꾸거나 .NET `WebClient`로 받으면 여전히 놓친다.
 
 ## 완화책
 - 이그레스(외부 통신) 필터링·프록시, 애플리케이션 허용목록, LOLBin(certutil 등) 사용 감시
