@@ -1,0 +1,13 @@
+만료일 확인 wazuh-server 2026-12-30T06:00:40Z root
+OS | Ubuntu 22.04.5 LTS
+계정 | root | 마지막 변경 Sep 11, 2024 | 비밀번호 만료 never | 계정 만료 never | 최대 99999일 / 상태 L
+계정 | 로그인 계정 1 | 마지막 변경 Dec 02, 2026 | 비밀번호 만료 never | 계정 만료 never | 최대 99999일 / 상태 P
+인증서 | /etc/filebeat/certs/root-ca.pem | 2036-11-25
+인증서 | /etc/filebeat/certs/wazuh-server.pem | 2036-11-25
+인증서 | /etc/wazuh-dashboard/certs/root-ca.pem | 2036-11-25
+인증서 | /etc/wazuh-dashboard/certs/wazuh-dashboard.pem | 2036-11-25
+인증서 | /etc/wazuh-indexer/certs/admin.pem | 2036-11-25
+인증서 | /etc/wazuh-indexer/certs/root-ca.pem | 2036-11-25
+인증서 | /etc/wazuh-indexer/certs/wazuh-indexer.pem | 2036-11-25
+인증서 | /var/ossec/etc/sslmanager.cert | 2027-11-28
+SUMMARY | wazuh-server 로그인 계정 1개, 인증서 8개, 읽지 못한 계정 0개

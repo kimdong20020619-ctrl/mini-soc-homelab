@@ -1,0 +1,6 @@
+만료일 확인 target-web 2026-12-30T06:01:19Z root
+OS | Ubuntu 22.04.5 LTS
+계정 | root | 마지막 변경 Sep 11, 2024 | 비밀번호 만료 never | 계정 만료 never | 최대 99999일 / 상태 L
+계정 | 로그인 계정 1 | 마지막 변경 Dec 01, 2026 | 비밀번호 만료 Mar 01, 2027 | 계정 만료 never | 최대 90일 / 상태 P
+인증서 | /var/ossec/etc/wpk_root.pem | 2027-08-17
+SUMMARY | target-web 로그인 계정 1개, 인증서 1개, 읽지 못한 계정 0개
