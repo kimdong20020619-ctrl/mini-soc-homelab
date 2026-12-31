@@ -1,0 +1,4 @@
+#!/bin/sh
+# 스테이징한 내용에 공개하면 안 되는 정보가 있으면 커밋을 막는다(M-23)
+# python이 없거나 검사가 오류로 끝나도 막는다
+exec python -I -B -X utf8 "$(git rev-parse --show-toplevel)/isms/tools/check_push.py" --staged

@@ -1,0 +1,53 @@
+# 공개 정보 검사(isms/tools/check_push.py)가 지나칠 것. 줄마다 이유가 있어야 한다.
+# blob <내용 해시> <경로> : 이 내용 그대로일 때만 통과한다. 파일을 고치면 다시 검사한다.
+# 실행 결과 원자료는 고치지 않기로 했다(2026-12-24 결정). LICENSE의 이름은 저장소 주소에 있는 GitHub 아이디다.
+blob bd41531c43ff8b307f2639f2b5e184e94fb1cab6 LICENSE
+blob 079134cf44ee81d81d2b2d2f35c6bcca049e4b4c audit/results/after-restore-20261215T055519Z.txt
+blob 079134cf44ee81d81d2b2d2f35c6bcca049e4b4c audit/results/before-20261215T053042Z.txt
+blob 17bc946403f8e1ce3315554d400a30792449db17 audit/results/final-20261215T081712Z.txt
+blob 6f776d2466b03ecb501f1829dda357ca757c96aa audit/results/verify-20261215T053845Z.txt
+blob 2960e85a4424c16556125a646c4ff807ad82c7f6 audit/results/verify-final-20261216T051423Z.txt
+# value <값> <이유>
+value 1.1.1.1 방화벽 시험에 쓰는 공개 DNS
+value 8.8.8.8 검사기 시험 예시(공개 DNS)
+value 8.8.08.8 검사기 시험 예시
+value 1.1.0.1 Atomic 모듈 버전 번호
+value 4.0.0.0 .NET 버전 번호
+value 172.121.0.1 계획 문서의 예시 주소
+value 185.125.190.56 Ubuntu 시간 서버
+value 185.125.190.57 Ubuntu 시간 서버
+value 185.125.190.58 Ubuntu 시간 서버
+value 91.189.91.157 Ubuntu 시간 서버
+value 20.200.245.247 시험 때 접속한 공개 웹 서버
+value 172.66.147.243 시험 때 접속한 공개 웹 서버
+value 104.20.23.154 시험 때 접속한 공개 웹 서버
+value 239.255.255.250 SSDP 멀티캐스트 주소
+value user@example.com 검사기 시험 예시
+value 010-0000-0000 검사기 시험 예시
+value person@corp-mail.kr 검사기 시험 예시(없는 주소)
+value 1+tester@users.noreply.github.com 검사기 시험 예시
+value 203.0.114.7 검사기 시험 예시
+# 그림은 글자를 찾을 수 없어 눈으로 본다. 아래 23장은 2026-12-31에 축소한 화면으로 훑어봤고 계정명·이메일은 보이지 않았다.
+blob d410d86dc6e03f50f0a45fd7785f9a3a555796b2 screenshots/01-agents-active.png
+blob d25f2261628a576c42519d52e15215dc1f299e65 screenshots/02-alert-60122.png
+blob 7b3400afd49228b77fc2ed85e9b904528ef6155b screenshots/03-sysmon-ingest.png
+blob e839fbb016ecc7d6f7c72c5112e2a6ac3a37294e screenshots/T1053.005.png
+blob 3606f460fa6f69ef0cefba3cd19dbeb3bd94238c screenshots/T1059.001.png
+blob 9801c134fdf6d2de762bf806604b7975f3c19bf5 screenshots/T1070.004.png
+blob 6fd69300491ab3a88f0f1f0919369bfa79ad2d5d screenshots/T1105-before.png
+blob bc743b023132ea386eac24a5d0df71f5125bcfd9 screenshots/T1105-v2-fp.png
+blob e7f7124691e0dd6cc2e6216ae1aa6b733f07f3e9 screenshots/T1105.png
+blob 1d051efaf0e427dfc62c45e7969f512c5572fe02 screenshots/T1110.png
+blob d9f20bf85ffa788fcc9ea83ad912de89345aefa6 screenshots/T1190-web-alerts.png
+blob 234047c56c62d7934312bff68a86d7ba79d2d23c screenshots/T1505.003-fim-alerts.png
+blob e77e96b1daea730c0224ce22fd51c32662776002 screenshots/T1505.003-rule-100130.png
+blob cac403b84fd3f965ef708e6d970904eac19b681b screenshots/agent-target-web-active.png
+blob 08d8df9d8087e5d078c9e8fc97fab93c563bf610 screenshots/fw-chg001-applied.png
+blob bed87e111c8146ce404ce1d72e554269f5a9d8bf screenshots/fw-chg001-revoked.png
+blob 91d16015b6eba7dee9b90fd687316c078cabbe01 screenshots/fw-chg002-applied.png
+blob a345f768d8cfc3df961a36ca9ca1f82e9c255b7c screenshots/fw-chg002-revoked.png
+blob 1b7794e77710e31e7ff8e7e3d3e80e2426ed703e screenshots/fw-chg003-applied.png
+blob bbdd313b9ed28c6ea7f6b0d22409ca121f6c5181 screenshots/fw-chg003-revoked.png
+blob 2fb1f628d696c107d9c38d0dc4ae8f64c0739118 screenshots/fw-rules-corp.png
+blob bed87e111c8146ce404ce1d72e554269f5a9d8bf screenshots/fw-rules-lan.png
+blob 764cdf50bc55aedbba29ee15657108c1bc232f22 screenshots/fw-wazuh-alerts-100110.png

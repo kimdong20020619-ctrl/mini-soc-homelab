@@ -98,7 +98,7 @@ t_U03_commented_module() { fx_new; fx etc/pam.d/common-auth $'#auth required pam
 t_U03_missing_unknown() { fx_new; check t_U03_missing_unknown 점검불가 "$(fx_run check_U03)"; }
 
 # U-04 비밀번호 파일 보호
-t_U04_shadow_used() { fx_new; fx etc/passwd $'root:x:0:0:root:/root:/bin/bash\ndongwoo:x:1000:1000::/home/dongwoo:/bin/bash'; fx etc/shadow 'root:*:1::::::'
+t_U04_shadow_used() { fx_new; fx etc/passwd $'root:x:0:0:root:/root:/bin/bash\nwebadmin:x:1000:1000::/home/webadmin:/bin/bash'; fx etc/shadow 'root:*:1::::::'
   check t_U04_shadow_used 양호 "$(fx_run check_U04)"; }
 t_U04_hash_in_passwd() { fx_new; fx etc/passwd $'root:$6$abc$def:0:0:root:/root:/bin/bash'; fx etc/shadow 'root:*:1::::::'
   check t_U04_hash_in_passwd 취약 "$(fx_run check_U04)"; }
@@ -112,7 +112,7 @@ t_U05_extra_uid0() { fx_new; fx etc/passwd $'root:x:0:0:root:/root:/bin/bash\nto
 t_U05_missing_unknown() { fx_new; check t_U05_missing_unknown 점검불가 "$(fx_run check_U05)"; }
 
 # U-06 su 사용 제한
-U06_PW=$'root:x:0:0:root:/root:/bin/bash\ndongwoo:x:1000:1000::/home/dongwoo:/bin/bash'
+U06_PW=$'root:x:0:0:root:/root:/bin/bash\nwebadmin:x:1000:1000::/home/webadmin:/bin/bash'
 t_U06_wheel_enabled() { fx_new; fx etc/passwd "$U06_PW"; fx etc/pam.d/su 'auth       required   pam_wheel.so group=sudo'
   check t_U06_wheel_enabled 양호 "$(fx_run check_U06)"; }
 t_U06_wheel_commented() { fx_new; fx etc/passwd "$U06_PW"; fx etc/pam.d/su '# auth       required   pam_wheel.so'
@@ -141,7 +141,7 @@ t_U15_scan_fail() { fx_new; check t_U15_scan_fail 점검불가 "$(fx_run check_U
 # 단일 파일 소유자·권한 (U-16·18·19·21·22)
 t_U16_ok() { fx_new; fxo etc/passwd 'root:x:0:0::/root:/bin/bash' root 644; check t_U16_ok 양호 "$(fx_run check_U16)"; }
 t_U16_too_wide() { fx_new; fxo etc/passwd 'root:x:0:0::/root:/bin/bash' root 666; check t_U16_too_wide 취약 "$(fx_run check_U16)"; }
-t_U16_wrong_owner() { fx_new; fxo etc/passwd 'root:x:0:0::/root:/bin/bash' dongwoo 644; check t_U16_wrong_owner 취약 "$(fx_run check_U16)"; }
+t_U16_wrong_owner() { fx_new; fxo etc/passwd 'root:x:0:0::/root:/bin/bash' webadmin 644; check t_U16_wrong_owner 취약 "$(fx_run check_U16)"; }
 t_U16_missing() { fx_new; check t_U16_missing 점검불가 "$(fx_run check_U16)"; }
 t_U18_640_is_vuln() { fx_new; fxo etc/shadow 'root:*:1::::::' root 640; check t_U18_640_is_vuln 취약 "$(fx_run check_U18)"; }
 t_U18_400_ok() { fx_new; fxo etc/shadow 'root:*:1::::::' root 400; check t_U18_400_ok 양호 "$(fx_run check_U18)"; }
@@ -167,10 +167,10 @@ t_U23_found_manual() { fx_new; fxscan U23 $'/usr/bin/passwd\n/usr/bin/su'; check
 t_U23_scan_fail() { fx_new; check t_U23_scan_fail 점검불가 "$(fx_run check_U23)"; }
 
 # U-24 홈 환경변수 파일
-U24_PW=$'root:x:0:0::/root:/bin/bash\ndongwoo:x:1000:1000::/home/dongwoo:/bin/bash'
-t_U24_ok() { fx_new; fx etc/passwd "$U24_PW"; fxo home/dongwoo/.bashrc x dongwoo 644; fxo root/.profile x root 644; check t_U24_ok 양호 "$(fx_run check_U24)"; }
-t_U24_group_writable() { fx_new; fx etc/passwd "$U24_PW"; fxo home/dongwoo/.profile x dongwoo 664; check t_U24_group_writable 취약 "$(fx_run check_U24)"; }
-t_U24_foreign_owner() { fx_new; fx etc/passwd "$U24_PW"; fxo home/dongwoo/.bashrc x nobody 644; check t_U24_foreign_owner 취약 "$(fx_run check_U24)"; }
+U24_PW=$'root:x:0:0::/root:/bin/bash\nwebadmin:x:1000:1000::/home/webadmin:/bin/bash'
+t_U24_ok() { fx_new; fx etc/passwd "$U24_PW"; fxo home/webadmin/.bashrc x webadmin 644; fxo root/.profile x root 644; check t_U24_ok 양호 "$(fx_run check_U24)"; }
+t_U24_group_writable() { fx_new; fx etc/passwd "$U24_PW"; fxo home/webadmin/.profile x webadmin 664; check t_U24_group_writable 취약 "$(fx_run check_U24)"; }
+t_U24_foreign_owner() { fx_new; fx etc/passwd "$U24_PW"; fxo home/webadmin/.bashrc x nobody 644; check t_U24_foreign_owner 취약 "$(fx_run check_U24)"; }
 t_U24_no_passwd() { fx_new; check t_U24_no_passwd 점검불가 "$(fx_run check_U24)"; }
 
 # U-25 world writable (수동)
@@ -182,20 +182,20 @@ t_U26_none() { fx_new; fxscan U26 ''; check t_U26_none 양호 "$(fx_run check_U2
 t_U26_found_manual() { fx_new; fxscan U26 '/dev/abc'; check t_U26_found_manual 수동확인 "$(fx_run check_U26)"; }
 
 # U-27 .rhosts·hosts.equiv (+ r 서비스 3근거)
-U27_PW=$'root:x:0:0::/root:/bin/bash\ndongwoo:x:1000:1000::/home/dongwoo:/bin/bash'
+U27_PW=$'root:x:0:0::/root:/bin/bash\nwebadmin:x:1000:1000::/home/webadmin:/bin/bash'
 t_U27_absent_na() { fx_new; fx etc/passwd "$U27_PW"; fx _dpkg.txt 'openssh-server'; fx _units.txt 'ssh.service'; fx _ss_tuln.txt "$SS_HDR"
   check t_U27_absent_na 해당없음 "$(fx_run check_U27)"; }
 t_U27_service_plus_is_vuln() { fx_new; fx etc/passwd "$U27_PW"; fx _dpkg.txt 'rsh-server'; fx _units.txt ''; fx _ss_tuln.txt "$SS_HDR"
   fxo etc/hosts.equiv '+' root 600; check t_U27_service_plus_is_vuln 취약 "$(fx_run check_U27)"; }
 t_U27_socket_only_counts() { fx_new; fx etc/passwd "$U27_PW"; fx _dpkg.txt ''; fx _units.txt 'rlogin.socket'; fx _ss_tuln.txt "$SS_HDR"
-  fxo home/dongwoo/.rhosts 'host1 dongwoo' dongwoo 600; check t_U27_socket_only_counts 양호 "$(fx_run check_U27)"; }
+  fxo home/webadmin/.rhosts 'host1 webadmin' webadmin 600; check t_U27_socket_only_counts 양호 "$(fx_run check_U27)"; }
 t_U27_inventory_fail() { fx_new; fx etc/passwd "$U27_PW"; check t_U27_inventory_fail 점검불가 "$(fx_run check_U27)"; }
 
 
 # 부모 디렉터리에 못 들어가면 '없음'이 아니라 '못 읽음' — 숨은 가짜 양호 방지(12-15 -NoSudo 실측에서 발견)
 t_U14_unreadable_root_dir() { fx_new; fx etc/profile '# x'; fx root/.profile 'PATH=.:/bin'; chmod 000 "$FXR/root"
   check t_U14_unreadable_root_dir 점검불가 "$(fx_run check_U14)"; }
-t_U24_unreadable_home() { fx_new; fx etc/passwd "$U24_PW"; fxo home/dongwoo/.bashrc x dongwoo 644; mkdir -p "$FXR/root"; chmod 000 "$FXR/root"
+t_U24_unreadable_home() { fx_new; fx etc/passwd "$U24_PW"; fxo home/webadmin/.bashrc x webadmin 644; mkdir -p "$FXR/root"; chmod 000 "$FXR/root"
   check t_U24_unreadable_home 점검불가 "$(fx_run check_U24)"; }
 
 
@@ -225,7 +225,7 @@ t_U38_ntp_server_vuln() { svc_base; fx _ss_tuln.txt "$SVC_BASE_SS"$'\nudp UNCONN
 t_U37_ok() { fx_new; fxo usr/bin/crontab x root 750; fxo etc/crontab x root 640; mkdir -p "$FXR/etc/cron.daily"; chmod 700 "$FXR/etc/cron.daily"; printf root > "$FXR/etc/cron.daily.__owner"; check t_U37_ok 양호 "$(fx_run check_U37)"; }
 t_U37_crontab_other_exec() { fx_new; fxo usr/bin/crontab x root 2755; fxo etc/crontab x root 640; check t_U37_crontab_other_exec 취약 "$(fx_run check_U37)"; }
 t_U37_etc_crontab_644() { fx_new; fxo usr/bin/crontab x root 750; fxo etc/crontab x root 644; check t_U37_etc_crontab_644 취약 "$(fx_run check_U37)"; }
-t_U37_spool_wide() { fx_new; fxo usr/bin/crontab x root 750; fxo etc/crontab x root 640; fxo var/spool/cron/crontabs/dongwoo x dongwoo 644
+t_U37_spool_wide() { fx_new; fxo usr/bin/crontab x root 750; fxo etc/crontab x root 640; fxo var/spool/cron/crontabs/webadmin x webadmin 644
   check t_U37_spool_wide 취약 "$(fx_run check_U37)"; }
 t_U37_no_cron_na() { fx_new; check t_U37_no_cron_na 해당없음 "$(fx_run check_U37)"; }
 
@@ -253,7 +253,7 @@ t_svc_partial_inventory_unknown() {
 t_U03_faillock_conf_unreadable() { fx_new; fx etc/pam.d/common-auth 'auth requisite pam_faillock.so preauth'; fx etc/security/faillock.conf 'deny = 20'; chmod 000 "$FXR/etc/security/faillock.conf"
   check t_U03_faillock_conf_unreadable 점검불가 "$(fx_run check_U03)"; }
 # F4 디렉터리를 못 읽으면 glob이 비어 양호·해당없음이 되면 안 됨
-t_U37_spool_unreadable() { fx_new; fxo usr/bin/crontab x root 750; fxo etc/crontab x root 640; fxo var/spool/cron/crontabs/dongwoo x dongwoo 644; chmod 000 "$FXR/var/spool/cron/crontabs"
+t_U37_spool_unreadable() { fx_new; fxo usr/bin/crontab x root 750; fxo etc/crontab x root 640; fxo var/spool/cron/crontabs/webadmin x webadmin 644; chmod 000 "$FXR/var/spool/cron/crontabs"
   check t_U37_spool_unreadable 점검불가 "$(fx_run check_U37)"; }
 t_U20_xinetd_dir_unreadable() { fx_new; fxo etc/xinetd.d/x 'x' root 644; chmod 000 "$FXR/etc/xinetd.d"; check t_U20_xinetd_dir_unreadable 점검불가 "$(fx_run check_U20)"; }
 t_U14_profiled_unreadable() { fx_new; fx etc/profile '# x'; fx etc/profile.d/a.sh 'PATH=.:/bin'; chmod 000 "$FXR/etc/profile.d"; check t_U14_profiled_unreadable 점검불가 "$(fx_run check_U14)"; }
@@ -264,7 +264,7 @@ t_U02_pwqd_unreadable() { fx_new; fx etc/security/pwquality.conf "$U02_PWQ"; fx 
 t_U01_sshd_dir_unreadable() { fx_new; fx usr/sbin/sshd x; fx _ss_tuln.txt "$SS_HDR"; chmod 000 "$FXR/usr/sbin"; check t_U01_sshd_dir_unreadable 점검불가 "$(fx_run check_U01)"; }
 t_U01_include_unreadable() { fx_new; fx usr/sbin/sshd x; fx _ss_tuln.txt "$SS_HDR"; fx etc/ssh/sshd_config $'Include /etc/ssh/sshd_config.d/*.conf'
   fx etc/ssh/sshd_config.d/10.conf 'PermitRootLogin yes'; chmod 000 "$FXR/etc/ssh/sshd_config.d/10.conf"; check t_U01_include_unreadable 점검불가 "$(fx_run check_U01)"; }
-t_U27_rhosts_unreadable() { fx_new; fx etc/passwd "$U27_PW"; fx _dpkg.txt ''; fx _units.txt ''; fx _ss_tuln.txt "$SS_HDR"; fx home/dongwoo/.rhosts '+'; chmod 000 "$FXR/home/dongwoo"
+t_U27_rhosts_unreadable() { fx_new; fx etc/passwd "$U27_PW"; fx _dpkg.txt ''; fx _units.txt ''; fx _ss_tuln.txt "$SS_HDR"; fx home/webadmin/.rhosts '+'; chmod 000 "$FXR/home/webadmin"
   check t_U27_rhosts_unreadable 점검불가 "$(fx_run check_U27)"; }
 # F6 /etc/passwd 못 읽음·빈 파일
 t_U06_passwd_unreadable() { fx_new; fx etc/pam.d/su '# auth required pam_wheel.so'; fx etc/passwd "$U06_PW"; chmod 000 "$FXR/etc/passwd"; check t_U06_passwd_unreadable 점검불가 "$(fx_run check_U06)"; }
@@ -291,10 +291,10 @@ t_U02_non_numeric() { fx_new; fx etc/security/pwquality.conf "$U02_PWQ"; fx etc/
 t_U14_single_dot() { fx_new; fx etc/profile 'PATH="."'; check t_U14_single_dot 취약 "$(fx_run check_U14)"; }
 t_U14_double_colon_end() { fx_new; fx etc/profile 'PATH=/usr/bin::'; check t_U14_double_colon_end 취약 "$(fx_run check_U14)"; }
 # F11 정규식·경계
-t_U27_plus_second_field() { fx_new; fx etc/passwd "$U27_PW"; fx _dpkg.txt 'rsh-server'; fx _units.txt ''; fx _ss_tuln.txt "$SS_HDR"; fxo home/dongwoo/.rhosts 'host1 +' dongwoo 600
+t_U27_plus_second_field() { fx_new; fx etc/passwd "$U27_PW"; fx _dpkg.txt 'rsh-server'; fx _units.txt ''; fx _ss_tuln.txt "$SS_HDR"; fxo home/webadmin/.rhosts 'host1 +' webadmin 600
   check t_U27_plus_second_field 취약 "$(fx_run check_U27)"; }
 t_U37_crontab_other_write() { fx_new; fxo usr/bin/crontab x root 2752; fxo etc/crontab x root 640; check t_U37_crontab_other_write 취약 "$(fx_run check_U37)"; }
-t_U37_crontab_wrong_owner() { fx_new; fxo usr/bin/crontab x dongwoo 750; fxo etc/crontab x root 640; check t_U37_crontab_wrong_owner 취약 "$(fx_run check_U37)"; }
+t_U37_crontab_wrong_owner() { fx_new; fxo usr/bin/crontab x webadmin 750; fxo etc/crontab x root 640; check t_U37_crontab_wrong_owner 취약 "$(fx_run check_U37)"; }
 t_U03_multiple_deny() { fx_new; fx etc/pam.d/common-auth $'auth requisite pam_faillock.so preauth deny=5\nauth [default=die] pam_faillock.so authfail deny=20'
   check t_U03_multiple_deny 취약 "$(fx_run check_U03)"; }
 t_U03_negative_deny() { fx_new; fx etc/pam.d/common-auth 'auth required pam_faillock.so preauth deny=-1'; check t_U03_negative_deny 취약 "$(fx_run check_U03)"; }
@@ -309,7 +309,7 @@ t_emit_space_verdict() { check t_emit_space_verdict '점검불가' "$(run_in_aud
 t_U37_crontab_sgid_vuln() { fx_new; fxo usr/bin/crontab x root 2750; fxo etc/crontab x root 640; check t_U37_crontab_sgid_vuln 취약 "$(fx_run check_U37)"; }
 t_U37_cron_dir_755_vuln() { fx_new; fxo usr/bin/crontab x root 750; fxo etc/crontab x root 640; mkdir -p "$FXR/etc/cron.daily"; chmod 755 "$FXR/etc/cron.daily"; printf root > "$FXR/etc/cron.daily.__owner"
   check t_U37_cron_dir_755_vuln 취약 "$(fx_run check_U37)"; }
-t_U37_spool_user_owner_vuln() { fx_new; fxo usr/bin/crontab x root 750; fxo etc/crontab x root 640; fxo var/spool/cron/crontabs/dongwoo x dongwoo 600
+t_U37_spool_user_owner_vuln() { fx_new; fxo usr/bin/crontab x root 750; fxo etc/crontab x root 640; fxo var/spool/cron/crontabs/webadmin x webadmin 600
   check t_U37_spool_user_owner_vuln 취약 "$(fx_run check_U37)"; }
 
 # ---- agy 3차 코드 확인(2026-12-16) 재현 테스트 ----

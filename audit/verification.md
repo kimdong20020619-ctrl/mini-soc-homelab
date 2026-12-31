@@ -18,11 +18,11 @@
 | 항목 | 스크립트 판정·근거 | 독립 확인 방법 → 결과 | 일치 |
 |---|---|---|:-:|
 | U-01 | 취약 — `sshd -T` permitrootlogin without-password | 설정 파일 직접 열람 → PermitRootLogin 설정 없음 = OpenSSH 기본값 prohibit-password(without-password는 같은 값의 옛 이름) | ✅ |
-| U-02 | 취약 — pwquality·pwhistory 미적용, MAX 99999, MIN 0 | `chage -l dongwoo` 최대 99999·최소 0, libpam-pwquality 미설치, common-password에 해당 모듈 없음 | ✅ |
+| U-02 | 취약 — pwquality·pwhistory 미적용, MAX 99999, MIN 0 | `chage -l <계정>` 최대 99999·최소 0, libpam-pwquality 미설치, common-password에 해당 모듈 없음 | ✅ |
 | U-03 | 취약 — common-auth에 잠금 모듈 없음 | `/etc/pam.d/` 전체 검색 → faillock·tally 어디에도 없음 | ✅ |
 | U-04 | 양호 — 모든 계정 x | `getent passwd` 두 번째 필드 분포 → 35개 모두 x | ✅ |
 | U-05 | 양호 — UID 0은 root뿐 | `getent passwd` UID 0 → root | ✅ |
-| U-06 | 취약 — pam_wheel 미적용, su 4755, 일반 사용자 dongwoo | `ls -l /usr/bin/su` -rwsr-xr-x, `/etc/pam.d/su` pam_wheel 3줄 모두 주석 | ✅ |
+| U-06 | 취약 — pam_wheel 미적용, su 4755, 일반 사용자(관리자 계정) 있음 | `ls -l /usr/bin/su` -rwsr-xr-x, `/etc/pam.d/su` pam_wheel 3줄 모두 주석 | ✅ |
 | U-14 | 양호 — PATH 앞·중간 `.` 없음(파일 12개) | root 로그인 셸 실제 PATH(`su - root -c`) → `.`·빈 항목 없음 | ✅ |
 | U-15 | 양호 — 없음 | `find -printf`로 소유 UID 표시 → 0건 | ✅ |
 | U-16 | 양호 — root 644 | `ls -l` -rw-r--r-- root | ✅ |
@@ -59,7 +59,7 @@
 | 항목 | 최종 판정 | 독립 확인 → 결과 |
 |---|---|---|
 | U-01 | 양호 | 설정 파일 직접 열람 → `sshd_config.d/10-kisa.conf: PermitRootLogin no` |
-| U-02 | 양호 | `chage -l dongwoo` 최소 1·최대 90(만료 2027-03-01), libpam-pwquality 설치, common-password에 pwquality·pwhistory(remember=4)가 pam_unix 위, root는 `passwd -S` = L(잠김) |
+| U-02 | 양호 | `chage -l <계정>` 최소 1·최대 90(만료 2027-03-01), libpam-pwquality 설치, common-password에 pwquality·pwhistory(remember=4)가 pam_unix 위, root는 `passwd -S` = L(잠김) |
 | U-03 | 양호 | PAM 전체 검색 → common-auth preauth·authfail·authsucc, common-account faillock |
 | U-04·05 | 양호 | passwd 둘째 필드 35개 모두 x, UID 0은 root뿐 |
 | U-06 | 양호 | `/etc/pam.d/su` 15행 `auth required pam_wheel.so group=sudo` |
@@ -81,7 +81,7 @@
 - 조회: wazuh-server에서 `tests/sca-query.sh`(읽기 전용, `results/sca-20261215T071751Z.txt`). 비교 대상은 같은 시점의 점검 `results/after2-20261215T061515Z.txt`
 - 판정 근거 확인: Wazuh v4.14.11 공식 정책 파일 `ruleset/sca/ubuntu/cis_ubuntu22-04.yml`의 해당 점검 rules
 - **결과**: 주제가 겹치는 점검 중 KISA 양호·CIS 실패는 12건 — 기준 차이 5건, 당시 기존 계정 미적용 1건(28666), cron 디렉터리 4건(28627~28630)은 KISA 원문(p80~82) 대조 결과 **점검 스크립트의 범위 오류**여서 스크립트·조치를 고침, `/etc/cron.d` 디렉터리 1건(28631)은 KISA 대상 아님(CIS 맞춤 700), 28576 ufw 루프백 1건은 KISA 범위 밖. 나머지 실패(전체 93건 중 이 12건과 아래 '참고'의 대안 점검 외)는 KISA '상' 40개와 주제가 겹치지 않아 비교하지 않았다
-- 시점 주의: 이 스캔(06:17:57)은 보정2(08:16 — U-37 원문 조치, dongwoo 사용 기간 적용) **전**이다. 이후 cron 디렉터리는 700, dongwoo는 90/1이 돼 28627~28631·28666 결과가 달라질 수 있다(미확인 — SCA 12시간 주기)
+- 시점 주의: 이 스캔(06:17:57)은 보정2(08:16 — U-37 원문 조치, 관리자 계정 사용 기간 적용) **전**이다. 이후 cron 디렉터리는 700, 관리자 계정은 90/1이 돼 28627~28631·28666 결과가 달라질 수 있다(미확인 — SCA 12시간 주기)
 
 | KISA | KISA 판정(after2) | CIS 점검 | CIS 결과 | 비교 |
 |---|---|---|---|---|
@@ -89,7 +89,7 @@
 | U-02 | 양호 | 28661 libpam-pwquality 설치 · 28720 pam_pwquality · 28721 pam_pwhistory · 28726 최소 길이 · 28734 root 이력 적용 · 28735 use_authtok | passed | 일치 |
 | U-02 | 양호 | 28733 password history remember | failed | **기준 차이** — CIS는 `remember ≥ 24`, KISA 조치 기준은 4회 이상 |
 | U-02 | 양호 | 28731 password quality enforced | failed | **기준 차이** — CIS는 `enforcing` 값을 명시하라고 요구(미설정 시 pwquality 기본값은 적용 상태) |
-| U-02 | 양호(after2 시점: 기존 계정 미적용) | 28666 password expiration | failed | **당시 상태 기준 실패** — CIS는 login.defs ≤365에 더해 기존 계정 최대 사용 기간도 365 이하를 요구. 스캔(06:17) 당시 dongwoo·root는 99999였음. 이후 보정2(08:16)로 dongwoo에 90/1 적용, root는 비밀번호 잠김(`L`)이라 남음 — 다음 스캔에서 통과 여부 미확인(root 99999 줄 때문에 계속 실패할 수 있음) |
+| U-02 | 양호(after2 시점: 기존 계정 미적용) | 28666 password expiration | failed | **당시 상태 기준 실패** — CIS는 login.defs ≤365에 더해 기존 계정 최대 사용 기간도 365 이하를 요구. 스캔(06:17) 당시 관리자 계정·root는 99999였음. 이후 보정2(08:16)로 관리자 계정에 90/1 적용, root는 비밀번호 잠김(`L`)이라 남음 — 다음 스캔에서 통과 여부 미확인(root 99999 줄 때문에 계속 실패할 수 있음) |
 | U-03 | 양호 | 28662 lockout · 28722 pam_faillock · 28724 root 포함 | passed | 일치 |
 | U-04 | 양호 | 28678 shadowed passwords · 28679 빈 비밀번호 없음 | passed | 일치 |
 | U-06 | 양호 | 28660 su restricted | failed | **기준 차이** — CIS 규칙은 pam_wheel 줄에 `use_uid`와 `group=`을 함께 요구. 우리 설정은 `group=sudo`만 있어 KISA(특정 그룹만 su)는 충족, CIS는 미충족 |
@@ -154,7 +154,7 @@ agy에게 코드·보고서·토의 안건 8개를 읽기 전용으로 검토받
 | 안건 | agy 의견 | 처리 |
 |---|---|---|
 | U-01 prohibit-password 취약 판정 | 찬성 | 유지, 보고서에 추적성 위험 설명 추가 |
-| U-02 기존 계정 예외 | 반대 | 운영자 결정으로 agy 안 적용 — dongwoo `chage -M 90 -m 1`, root는 비밀번호 잠김(`L`) 증빙으로 예외 |
+| U-02 기존 계정 예외 | 반대 | 운영자 결정으로 agy 안 적용 — 관리자 계정 `chage -M 90 -m 1`, root는 비밀번호 잠김(`L`) 증빙으로 예외 |
 | U-28 아웃바운드 허용 | 조건부 | 유지, 보상 통제(외곽 OPNsense 이그레스·100110 탐지)와 잔여 위험을 보고서에 명시 |
 | U-37 범위 제외 표기 | 반대(수동확인으로) | 원문 대조로 해결 — 판정이 바뀜(위 3단 표) |
 | 조치 상태 유지 | 조건부(골든 스냅샷) | 최종 상태로 스냅샷 `after-hardening` 생성(2026-12-16 04:53:34 UTC, VM 끈 상태) |

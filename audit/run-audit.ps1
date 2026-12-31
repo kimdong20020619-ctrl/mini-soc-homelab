@@ -7,10 +7,14 @@ param(
   [ValidatePattern('^(U-\d{2}(,U-\d{2})*)?$')][string]$Only = '',   # 원격 명령에 그대로 들어가므로 형식을 강제(명령 주입 방지 — 12-15 '; id' 주입 재현)
   [ValidateSet('text', 'csv')][string]$Format = 'text',
   [string]$ScriptPath = '',
-  [string]$Target = 'dongwoo@10.10.10.20',   # 다른 대상(예: soc@192.168.56.10 — 키 없이 비밀번호 로그인)
+  [string]$Target = '',   # 비우면 target-web(아래 파일). 다른 대상(예: soc@192.168.56.10 — 키 없이 비밀번호 로그인)
   [switch]$NoSudo   # 실행 경로 시험용: sudo 없이 실행(권한이 필요한 항목은 점검불가로 나옴)
 )
 $ErrorActionPreference = 'Stop'
+# target-web 접속 주소(계정@10.10.10.20)는 공개하지 않으려고 레포 밖 파일에 둔다
+if (-not $Target) { $Target = (Get-Content -LiteralPath (Join-Path $HOME 'homelab-iso\target-web.txt') -TotalCount 1).Trim() }
+if ($Target -notmatch '^[a-z_][a-z0-9_-]*@[0-9.]+$') { [Console]::Error.WriteLine('접속 주소 형식이 계정@IP가 아닙니다.'); exit 5 }
+$account = ($Target -split '@')[0]
 # PS 5.1은 param 기본값에서 $PSScriptRoot가 비어 있어 여기서 정한다.
 if (-not $ScriptPath) { $ScriptPath = Join-Path $PSScriptRoot 'kisa-u-audit.sh' }
 # .NET 파일 API는 PowerShell 현재 위치가 아닌 프로세스 작업 폴더를 기준으로 하므로 절대 경로로 바꾼다
@@ -41,7 +45,7 @@ if ($remote.Length -gt 30000) {
 $key = Join-Path $HOME '.ssh\homelab_ed25519'
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
 if (-not $NoSudo) { Write-Host 'target-web의 sudo 비밀번호를 입력하세요(입력해도 화면에 안 보입니다).' }
-$sshArgs = @('-tt'); if ($Target -like 'dongwoo@*') { $sshArgs += @('-i', $key) }
+$sshArgs = @('-tt'); if ($Target -like '*@10.10.10.20') { $sshArgs += @('-i', $key) }
 # 출력을 실시간으로 보여 주면서(Tee) 저장용으로도 받는다
 & ssh @sshArgs $Target $remote | Tee-Object -Variable raw | ForEach-Object { Write-Host ($_ -replace "`r", '') }
 $rc = $LASTEXITCODE
@@ -60,6 +64,8 @@ if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir | Out-Null 
 $stamp = (Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmssZ')
 $ext = if ($Format -eq 'csv') { 'csv' } else { 'txt' }
 $out = Join-Path $dir "$Label-$stamp.$ext"
+# 결과 파일은 공개 저장소에 올라가므로 target-web의 계정명을 가린다(soc는 역할 이름이라 그대로 둔다)
+if ($account -ne 'soc') { $lines = @($lines | ForEach-Object { $_ -replace "(?<![A-Za-z0-9_])$([regex]::Escape($account))(?![A-Za-z0-9_])", '<계정>' }) }
 [System.IO.File]::WriteAllLines($out, [string[]]$lines, (New-Object System.Text.UTF8Encoding($false)))
 
 Write-Host "저장: $out (원격 종료코드 $rc, 원격 명령 길이 $($remote.Length)자)"

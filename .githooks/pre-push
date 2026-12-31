@@ -1,0 +1,4 @@
+#!/bin/sh
+# 새로 올라가는 커밋과 레포 전체에 공개하면 안 되는 정보가 있으면 푸시를 막는다(M-23)
+# git이 표준 입력으로 올릴 커밋 목록을 준다
+exec python -I -B -X utf8 "$(git rev-parse --show-toplevel)/isms/tools/check_push.py" --push "$1"

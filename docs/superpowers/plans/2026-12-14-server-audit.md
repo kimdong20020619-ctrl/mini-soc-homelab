@@ -66,7 +66,7 @@
 **Interfaces:**
 - Produces: 40개 항목별 분류(`자동`/`수동`/`해당없음 후보`), 원문 쪽 번호, 판단 기준 요약 — Task 3~5가 이 표를 기준으로 판정 로직을 짠다
 
-- [ ] VM을 하나씩 기동(fw-opnsense → wazuh-server → target-web). 확인: `ssh … dongwoo@10.10.10.20 hostname` = `target-web`, 에이전트 `active`
+- [ ] VM을 하나씩 기동(fw-opnsense → wazuh-server → target-web). 확인: `ssh … <계정>@10.10.10.20 hostname` = `target-web`, 에이전트 `active`
 - [ ] Wazuh SCA 동작 확인: target-web `/var/ossec/etc/ossec.conf`의 `<sca>` `enabled` 값(사용자 sudo), 대시보드 또는 서버 API에서 agent 002의 SCA 정책명·마지막 스캔 시각. 결과를 `verification.md` 3단 머리에 기록(미동작이면 "3단 대조 불가"로 적고 넘어감)
 - [ ] 원문 각 항목 쪽(아래)에서 판단 기준(양호/취약 조건)을 1~2줄로 요약해 표 작성 — 쪽: U-01 p12 · U-02 p15 · U-03 p21 · U-04 p25 · U-05 p27 · U-06 p29 · U-14 p39 · U-15 p40 · U-16 p41 · U-17 p42 · U-18 p44 · U-19 p45 · U-20 p46 · U-21 p48 · U-22 p49 · U-23 p50 · U-24 p51 · U-25 p52 · U-26 p53 · U-27 p54 · U-28 p56 · U-34 p68 · U-35 p70 · U-36 p77 · U-37 p80 · U-38 p83 · U-39 p86 · U-40 p89 · U-41 p93 · U-42 p96 · U-43 p99 · U-44 p102 · U-45 p105 · U-46 p111 · U-47 p113 · U-49 p118 · U-50 p121 · U-59 p143 · U-61 p148 · U-64 p160
 - [ ] target-web 읽기 명령(`dpkg -l`, `systemctl list-unit-files --state=enabled`, `ss -tulpn`, `ls /etc/xinetd.d /etc/inetd.conf`)으로 서비스 존재 여부 수집 → 각 항목 분류
@@ -92,7 +92,7 @@
 - [ ] 실행: target-web에서 `mktemp -d` 안으로 복사해 `bash run-tests.sh` (노트북에서 `ssh … 'd=$(mktemp -d); cat > $d/t.sh; …; rm -rf $d'` 형태로 표준입력 전달). Expected: FAIL(함수 없음)
 - [ ] `kisa-u-audit.sh`에 헬퍼·인자 처리 구현, check 함수 0개 상태. `set -u`, `set -o pipefail`(`-e`는 쓰지 않음 — 한 항목 실패가 전체를 멈추면 안 됨)
 - [ ] 다시 실행 → `PASS 6 / FAIL 0`
-- [ ] `run-audit.ps1 -Label <이름> [-Only U-01,...] [-Format text|csv]`: 스크립트에 CR(`\r`)이 있으면 중단(메시지 출력), base64 → `ssh -t -i $HOME\.ssh\homelab_ed25519 dongwoo@10.10.10.20 "echo <b64> | base64 -d | sudo bash -s -- <args>"` → 출력의 CR 제거 후 `audit/results/<Label>-<yyyyMMddTHHmmssZ>.txt`(UTF-8 BOM 없음) 저장
+- [ ] `run-audit.ps1 -Label <이름> [-Only U-01,...] [-Format text|csv]`: 스크립트에 CR(`\r`)이 있으면 중단(메시지 출력), base64 → `ssh -t -i $HOME\.ssh\homelab_ed25519 <계정>@10.10.10.20 "echo <b64> | base64 -d | sudo bash -s -- <args>"` → 출력의 CR 제거 후 `audit/results/<Label>-<yyyyMMddTHHmmssZ>.txt`(UTF-8 BOM 없음) 저장
 - [ ] `t_runner_crlf`(수동 시험): CRLF로 바꾼 사본으로 runner 실행 → 중단 메시지 확인 후 사본 삭제
 - [ ] 실제 경로 시험: `run-audit.ps1 -Label smoke` → SUMMARY 한 줄만 있는 파일 생성. 명령 길이가 Windows 한도(32,767자)를 넘는지 확인 — 최종 스크립트 크기 기준 base64 길이 기록. 넘으면 **멈추고** 대안(홈 디렉터리 임시 배치 후 삭제)을 사용자와 정함
 - Summary: `서버 점검 스크립트 뼈대(fail-closed 판정·실행기·테스트 6개)`

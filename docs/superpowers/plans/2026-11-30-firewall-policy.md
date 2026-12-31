@@ -91,7 +91,7 @@
 - 남은 Task 3: 웹 GUI 로그인 후 root 비밀번호 변경(사용자), OPT1 활성화 10.10.10.1/24. → 둘 다 사용자 완료. CORP 임시 Pass 규칙 추가(사용자). target-web 설치기 미러 시험 통과(kr.archive.ubuntu.com) = OPT1·임시 규칙 동작 확인.
 - 트러블슈팅: target-web 설치 화면 렉. VBox.log `HM: VT-x is not available → fall back to NEM` — Windows VBS(메모리 무결성)·Hyper-V가 VT-x 점유. Hyper-V 끄기는 WSL·Docker(캡스톤) 영향으로 보류. Ruling: 설치 동안 target-web 1 vCPU·1GB → 2 vCPU·2GB(사용자 선택), 설치 재시작. 설치 후 1GB 복귀 여부는 사용감 보고 결정.
 - 2 vCPU로 바꾸자 initramfs `Loading essential drivers`에서 정지(VBox.log 1:09 이후 무기록). 1 vCPU·2GB로 되돌리자 정상 부팅 → NEM 모드에서는 vCPU 1개 유지. Ruling: target-web 최종 1 vCPU·2GB.
-- Task 4 확인: 사용자 `dongwoo`, 키 접속(BatchMode) 성공, nginx active, `curl localhost | grep -c nginx` = 6, 노트북→http://10.10.10.20 응답.
+- Task 4 확인: 관리자 계정 생성, 키 접속(BatchMode) 성공, nginx active, `curl localhost | grep -c nginx` = 6, 노트북→http://10.10.10.20 응답.
 - Task 5 확인: `route -p add` 후 `route print`에 10.10.10.0/24 1줄 추가, 기본 경로 0.0.0.0 → 172.121.0.1 변화 없음. ping 10.10.10.1·.20 응답.
 - Task 6: 정책 `firewall/policy.md`. GUI 적용은 사용자(Playwright는 자체서명 인증서로 접속 거부, Chrome 확장 미연결). anti-lockout 위치는 26.7에서 Firewall → Settings → Advanced.
   - 트러블슈팅: CORP 차단 규칙이 전혀 안 먹음 → Rules 눈(👁) 보기에서 맨 위 **설명 없는 Pass any 규칙**(설치용 임시 규칙 잔존)만 19회 평가된 것 확인 → 삭제 후 해결. Sessions의 Rule 칸이 비었던 것도 이 규칙(설명 없음) 때문. pf 재시작은 효과 없었음(가설 기각).

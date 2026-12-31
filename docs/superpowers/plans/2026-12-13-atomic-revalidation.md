@@ -49,7 +49,7 @@
 **Interfaces:**
 - Produces: 경보 조회 방식(A: 서버 `alerts.json` / B: 대시보드), 실행 방식(Claude SSH / 사용자 터미널), 에이전트 수집 현황 3줄
 
-- [ ] VM 3대 기동 → 노트북에서 `ssh -i ~/.ssh/homelab_ed25519 dongwoo@10.10.10.20 hostname` = `target-web`
+- [ ] VM 3대 기동 → 노트북에서 `ssh -i ~/.ssh/homelab_ed25519 <계정>@10.10.10.20 hostname` = `target-web`
 - [ ] target-web `sudo -n true` 결과 기록 → 실패면 실행은 사용자 터미널, Claude는 명령 제공·결과 판독
 - [ ] target-web `/var/ossec/etc/ossec.conf`에서 `auth.log`·`syslog`·`journald` localfile 유무, syscheck `frequency`·`/etc` 감시 여부 기록 (읽기 권한 없으면 사용자가 `sudo grep` 실행)
 - [ ] wazuh-server 접속 가능 여부와 `alerts.json` 조회 가능 여부 확인 → 조회 방식 A/B 결정

@@ -33,9 +33,9 @@ t_u02_history_comment_not_blocking() { new_root; put etc/pam.d/common-password "
   check t_u02_history_comment_not_blocking 1 "$(grep -cE '^password[[:space:]]+required[[:space:]]+pam_pwhistory\.so remember=4' "$HRT/etc/pam.d/common-password")"; done_root; }
 t_u02_logindefs() { new_root; put etc/login.defs $'PASS_MAX_DAYS\t99999\nPASS_MIN_DAYS\t0'; hrun 'u02_logindefs'; local rc=$?
   check t_u02_logindefs "0:90:1" "$rc:$(awk '/^PASS_MAX_DAYS/{print $2}' "$HRT/etc/login.defs"):$(awk '/^PASS_MIN_DAYS/{print $2}' "$HRT/etc/login.defs")"; done_root; }
-t_u02_existing_lock_exempt() { new_root; put etc/passwd $'root:x:0:0::/root:/bin/bash\ndongwoo:x:1000:1000::/home/dongwoo:/bin/bash'
+t_u02_existing_lock_exempt() { new_root; put etc/passwd $'root:x:0:0::/root:/bin/bash\nwebadmin:x:1000:1000::/home/webadmin:/bin/bash'
   local out; out=$(hrun 'passwd() { case "$2" in root) echo "root L 12/01/2026";; *) echo "$2 P 12/01/2026";; esac; }; chage() { echo "chage $*"; }; u02_existing')
-  check t_u02_existing_lock_exempt "chage:예외" "$(grep -q 'chage -M 90 -m 1 dongwoo' <<<"$out" && echo chage):$(grep -q 'root: 비밀번호 상태 L' <<<"$out" && echo 예외)"; done_root; }
+  check t_u02_existing_lock_exempt "chage:예외" "$(grep -q 'chage -M 90 -m 1 webadmin' <<<"$out" && echo chage):$(grep -q 'root: 비밀번호 상태 L' <<<"$out" && echo 예외)"; done_root; }
 t_u03_order_idempotent() { new_root; put etc/pam.d/common-auth "$CA_DEF"; put etc/pam.d/common-account $'account\t[success=1 new_authtok_reqd=done default=ignore]\tpam_unix.so'
   put etc/security/faillock.conf $'# deny = 3\n# unlock_time = 600'
   hrun 'u03_faillock; u03_faillock' >/dev/null; local rc=$?
@@ -67,8 +67,8 @@ t_u28_aborts_outside_mgmt() { # 관리망 밖 SSH 연결이 있으면 ufw를 아
   local out; out=$(HARDEN_NO_MAIN=1 bash -c "source '$HSCRIPT'; ss() { echo '0 0 10.10.10.20:22 10.10.10.5:40000'; }; ufw() { echo UFW-CALLED; }; u28_ufw; echo rc=\$?")
   check t_u28_aborts_outside_mgmt "rc=1:no-ufw" "$(grep -o 'rc=[0-9]' <<<"$out"):$(grep -q UFW-CALLED <<<"$out" && echo ufw-called || echo no-ufw)"; }
 
-t_u02_existing_failure_propagates() { new_root; put etc/passwd $'dongwoo:x:1000:1000::/home/dongwoo:/bin/bash\nalice:x:1001:1001::/home/alice:/bin/bash'
-  local rc; hrun 'passwd() { echo "$2 P 12/01/2026"; }; chage() { [[ "$*" == *dongwoo* ]] && return 1; return 0; }; u02_existing' >/dev/null; rc=$?
+t_u02_existing_failure_propagates() { new_root; put etc/passwd $'webadmin:x:1000:1000::/home/webadmin:/bin/bash\nalice:x:1001:1001::/home/alice:/bin/bash'
+  local rc; hrun 'passwd() { echo "$2 P 12/01/2026"; }; chage() { [[ "$*" == *webadmin* ]] && return 1; return 0; }; u02_existing' >/dev/null; rc=$?
   check t_u02_existing_failure_propagates 1 "$rc"; done_root; }
 t_u37_dir_special_bits() { new_root; mkdir -p "$HRT/etc/cron.daily"; put etc/crontab x; chmod 2755 "$HRT/etc/cron.daily"
   hrun 'u37_cron'; check t_u37_dir_special_bits 700 "$(stat -c %a "$HRT/etc/cron.daily")"; chmod -R u+rwx "$HRT"; done_root; }

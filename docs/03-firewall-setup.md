@@ -38,7 +38,7 @@
 2. VM 생성(NIC 3개) → 설치(ZFS). UFS 빠른 설치는 "minimum size 4GB" 오류가 났다. 설치기는 RAM 3GB가 필요해서 설치 후 2GB로 내렸다.
 3. 콘솔 메뉴 1: 인터페이스 재할당(MAC으로 대조). 메뉴 2: LAN 192.168.56.2/24, DHCP 끔.
 4. 웹 GUI: root 비밀번호 변경(사용자 직접), OPT1 활성화 → 10.10.10.1/24.
-5. target-web 설치 → 사용자 `dongwoo`, SSH 키 접속, nginx.
+5. target-web 설치 → 관리자 계정 생성, SSH 키 접속, nginx.
 6. 별칭 3개(`MGMT_PC`, `TARGET_WEB`, `WEB_OUT`)와 규칙 10개 적용. 기본 허용 규칙과 anti-lockout 해제.
 7. 원격 로깅 → Wazuh syslog 수신 → 커스텀 룰 100110 → 시험 → 변경 절차 시연.
 

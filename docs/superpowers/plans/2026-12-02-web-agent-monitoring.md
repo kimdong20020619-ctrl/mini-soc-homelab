@@ -31,7 +31,7 @@
 
 ### Task 1: 사전 점검·스냅샷
 **Files:** 없음 (결과는 Task 7 문서에 반영)
-- [ ] fw-opnsense·target-web 기동(wazuh-server는 실행 중). 노트북에서 `Test-NetConnection 192.168.56.2 -Port 443`, `ssh dongwoo@10.10.10.20 hostname` 성공.
+- [ ] fw-opnsense·target-web 기동(wazuh-server는 실행 중). 노트북에서 `Test-NetConnection 192.168.56.2 -Port 443`, `ssh <계정>@10.10.10.20 hostname` 성공.
 - [ ] Wazuh 서버 `ss -ltn`에 `:1514`·`:1515` LISTEN 확인(soc, sudo 불필요).
 - [ ] target `sudo -n true` 결과로 sudo 비밀번호 필요 여부 확정 → Task 4·6 실행 주체 결정.
 - [ ] 스냅샷: `VBoxManage snapshot fw-opnsense take before-CHG-002`, `... target-web take before-wazuh-agent`. `snapshot list`에 각 1줄.
