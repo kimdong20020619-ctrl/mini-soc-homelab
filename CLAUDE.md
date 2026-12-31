@@ -3,7 +3,7 @@
 ## 명령
 - ISMS 문서 정합성: `python -I isms/tools/check_isms.py`
 - ISMS 검사기 시험: `python -I -m unittest discover -s isms/tools` (약 1분)
-- 공개 정보 검사: `python -I isms/tools/check_push.py --all`. 커밋·푸시 때는 훅이 자동으로 돌린다. 레포를 새로 받으면 `git config core.hooksPath .githooks`를 한 번 실행해야 켜진다.
+- 공개 정보 검사: `python -I isms/tools/check_push.py --all`. 커밋·푸시 때는 훅이 자동으로 돌린다. 레포를 새로 받으면 `git config core.hooksPath .githooks`를 한 번 실행해야 켜진다(Linux·macOS는 `chmod +x .githooks/pre-*`도 해야 한다).
 - 서버 점검 스크립트 시험: Git Bash에서 `bash audit/tests/remote-test.sh` (target-web VM이 켜져 있어야 한다. 접속 주소는 레포 밖 `~/homelab-iso/target-web.txt`에서 읽는다). `run-tests.sh`를 Windows에서 직접 돌리면 실패가 나오므로 그 결과로 판단하지 않는다.
 
 ## 안전

@@ -27,7 +27,7 @@ value 010-0000-0000 검사기 시험 예시
 value person@corp-mail.kr 검사기 시험 예시(없는 주소)
 value 1+tester@users.noreply.github.com 검사기 시험 예시
 value 203.0.114.7 검사기 시험 예시
-# 그림은 글자를 찾을 수 없어 눈으로 본다. 아래 23장은 2026-12-31에 축소한 화면으로 훑어봤고 계정명·이메일은 보이지 않았다.
+# 그림은 글자를 찾을 수 없어 눈으로 본다. 아래 23장은 2026-12-31에 모두 열어 보고 글자 인식도 돌렸다. 개인정보는 없었고 이메일 모양은 방화벽 기본 계정 표시뿐이었다.
 blob d410d86dc6e03f50f0a45fd7785f9a3a555796b2 screenshots/01-agents-active.png
 blob d25f2261628a576c42519d52e15215dc1f299e65 screenshots/02-alert-60122.png
 blob 7b3400afd49228b77fc2ed85e9b904528ef6155b screenshots/03-sysmon-ingest.png
