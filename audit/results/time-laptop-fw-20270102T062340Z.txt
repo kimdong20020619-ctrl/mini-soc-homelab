@@ -1,0 +1,17 @@
+# 노트북 시간원과 오차 (audit/pc/time-check.ps1 -Server time.google.com -Laptop)
+== 노트북 2027-01-02T06:23:24Z
+OK 시간원 설정 NTP time.windows.com,0x9
+OK 마지막 동기화 2027-01-02T04:58:53Z (14일 이내)
+OK time.google.com 상태 stratum 1 leap 0
+OK 차이(이 PC - time.google.com) +0.0364초, 기준 1초, 왕복 62.9ms
+SUMMARY | OK
+
+# 방화벽 시계와 인터넷 시각의 차이 (노트북에서 세 구간을 재서 계산)
+== 2027-01-02T06:23:40Z
+노트북 - time.google.com +0.0378초 (왕복 59.3ms)
+노트북 - target-web +0.0527초 (SSH 왕복 8.7ms, 오차 최대 그 절반)
+target-web - 방화벽 +0.0004초, 방화벽 stratum 3
+계산: 방화벽 - time.google.com -0.0153초
+
+# win11-target의 노트북 시계 맞춤 끔 설정 (VBoxManage getextradata, 1=끔)
+GetHostTimeDisabled Value: 1

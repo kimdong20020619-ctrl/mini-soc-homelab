@@ -1,0 +1,18 @@
+== wazuh-server -> 192.168.56.2 2027-01-02T05:46:45.004Z
+before: server=internet packets=7 offset(host-fw)=-0.0120s
+virtualbox time sync process: 0
+other routes to internet: 0
+synced 1s server=192.168.56.2 packets=1
+after: 2027-01-02T05:46:53.480Z offset(host-fw)=-0.0107s
+config:
+# M-02: time source is the firewall only
+[Time]
+NTP=192.168.56.2
+FallbackNTP=
+enabled
+active
+Stopped Network Time Synchronization.
+Starting Network Time Synchronization...
+Started Network Time Synchronization.
+Initial synchronization to time server 192.168.56.2:123 (192.168.56.2).
+SUMMARY | OK wazuh-server

@@ -1,0 +1,24 @@
+== target-web -> 10.10.10.1 2027-01-02T05:43:43.107Z
+before: server=internet packets=0 offset(host-fw)=-1.1034s
+virtualbox time sync process: 0
+other routes to internet: 1
+synced 1s server=10.10.10.1 packets=1
+after: 2027-01-02T05:43:52.538Z offset(host-fw)=+0.0001s
+== drill: clock +120s with time sync stopped
+wrong  4s: offset=+119.9998s
+wrong 12s: offset=+119.9998s
+synced 1s server=10.10.10.1 packets=1
+recovered: 2027-01-02T05:44:14.194Z offset=+0.0004s
+drill OK
+config:
+# M-02: time source is the firewall only
+[Time]
+NTP=10.10.10.1
+FallbackNTP=
+enabled
+active
+Stopped Network Time Synchronization.
+Starting Network Time Synchronization...
+Started Network Time Synchronization.
+Initial synchronization to time server 10.10.10.1:123 (10.10.10.1).
+SUMMARY | OK target-web

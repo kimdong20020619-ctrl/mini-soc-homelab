@@ -1,0 +1,6 @@
+== target-web 2027-01-02T06:13:53Z
+OK 시간원이 방화벽(10.10.10.1)
+OK 받은 응답 1개
+OK 방화벽 상태 stratum 3 leap 0
+OK 차이(이 서버 - 방화벽) +0.0019초, 기준 1초, 왕복 2.5ms
+SUMMARY | OK target-web

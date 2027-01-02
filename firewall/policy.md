@@ -32,6 +32,7 @@ OPNsense는 **패킷이 들어오는 인터페이스**의 규칙을 위에서부
 | 순서 | 정책# | 동작 | 프로토콜 | 출발 | 목적지 | 포트 | 로그 | 근거 |
 |:-:|:-:|:-:|---|---|---|---|:-:|---|
 | L1 | 1 | 허용 | TCP | `MGMT_PC` | This Firewall | 443 | – | 관리 GUI 접근은 지정 관리PC만 |
+| L1b | 12 | 허용 | UDP | `WAZUH_SRV` | This Firewall | 123 | – | wazuh-server의 시간원은 방화벽([CHG-006](change-log.md#chg-006-방화벽을-시간-서버로-사용)) |
 | L2 | 2 | **차단** | any | LAN net | This Firewall | any | ✅ | 관리 인터페이스 노출 최소화 |
 | L3 | 3 | 허용 | TCP | `MGMT_PC` | `TARGET_WEB` | 22 | – | 서버 관리는 관리PC에서만 |
 | L4 | 4 | 허용 | TCP | LAN net | `TARGET_WEB` | 80 | – | 사내 웹 서비스 이용 |
@@ -45,6 +46,7 @@ OPNsense는 **패킷이 들어오는 인터페이스**의 규칙을 위에서부
 | 순서 | 정책# | 동작 | 프로토콜 | 출발 | 목적지 | 포트 | 로그 | 근거 |
 |:-:|:-:|:-:|---|---|---|---|:-:|---|
 | C1 | 6 | 허용 | TCP/UDP | CORP net | This Firewall | 53 | – | target-web의 DNS 서버는 방화벽(Unbound) |
+| C1b | 11 | 허용 | UDP | CORP net | This Firewall | 123 | – | 업무망의 시간원은 방화벽([CHG-006](change-log.md#chg-006-방화벽을-시간-서버로-사용)) |
 | C2 | 9 | 허용 | TCP | `TARGET_WEB` | `WAZUH_SRV` | 1514 | – | Wazuh 에이전트 이벤트 전송([CHG-002](change-log.md)) |
 | C2b | 10 | 허용 | TCP | `WIN11_TARGET` | `WAZUH_SRV` | 1514 | – | Windows 타깃 Wazuh 에이전트 이벤트 전송([CHG-003](change-log.md)) |
 | C3 | 8 | **차단** | any | CORP net | LAN net | any | ✅ | 서버가 뚫려도 관리망으로 못 넘어오게(측면 이동 차단) |
@@ -59,6 +61,6 @@ OPNsense는 **패킷이 들어오는 인터페이스**의 규칙을 위에서부
 
 ## 알려진 영향
 
-- target-web의 시간 동기화(NTP, UDP 123)는 C6에 걸려 차단·기록된다. 업무망 서버의 시간원을 정하는 것은 이번 범위 밖이라 열지 않았고, 시험 때 차단 로그에 섞여 나올 수 있다.
+- 업무망 장비는 인터넷 시간 서버(UDP 123)에 직접 묻지 못한다(C6). 2027-01-02 전에는 이 때문에 target-web의 시간 동기화가 되지 않았고, 지금은 방화벽에 맞춘다(C1b, CHG-006).
 - 업무망 장비는 외부 DNS 서버(53)에 직접 묻지 못한다. DNS는 방화벽(10.10.10.1)으로만 쓴다(CHG-004).
 - 관리망 → 업무망 ping(ICMP)도 L5에 걸린다. 연결 확인은 포트(22·80)로 한다.

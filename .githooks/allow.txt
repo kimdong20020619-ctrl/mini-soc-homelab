@@ -48,6 +48,7 @@ blob 91d16015b6eba7dee9b90fd687316c078cabbe01 screenshots/fw-chg002-applied.png
 blob a345f768d8cfc3df961a36ca9ca1f82e9c255b7c screenshots/fw-chg002-revoked.png
 blob 1b7794e77710e31e7ff8e7e3d3e80e2426ed703e screenshots/fw-chg003-applied.png
 blob bbdd313b9ed28c6ea7f6b0d22409ca121f6c5181 screenshots/fw-chg003-revoked.png
+blob c489597a708e284839a02c71113fe0fc2c800e4c screenshots/fw-chg006-lan.png
 blob 2fb1f628d696c107d9c38d0dc4ae8f64c0739118 screenshots/fw-rules-corp.png
 blob bed87e111c8146ce404ce1d72e554269f5a9d8bf screenshots/fw-rules-lan.png
 blob 764cdf50bc55aedbba29ee15657108c1bc232f22 screenshots/fw-wazuh-alerts-100110.png

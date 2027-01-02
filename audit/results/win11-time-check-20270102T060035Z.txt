@@ -1,0 +1,5 @@
+== win11-target -> 10.10.10.1 (표준 시간대 Korea Standard Time)
+게스트 도구 서비스=Running
+재부팅 뒤: 2027-01-02T06:00:34.006Z 서비스=Running/Automatic 시간원=10.10.10.1,0x8 방화벽과 차이=0.3219초
+켜진 지 135초
+SUMMARY | OK win11-target 재부팅 확인

@@ -1,0 +1,47 @@
+== win11-target 2027-01-02T06:22:04Z
+OK 시간원 10.10.10.1,0x8
+OK 참조 주소 0x0A0A0A01
+OK 마지막으로 받은 지 369초
+  Leap Indicator: 0(no warning)
+  Stratum: 4 (secondary reference - syncd by (S)NTP)
+  Precision: -23 (119.209ns per tick)
+  Root Delay: 0.0119902s
+  Root Dispersion: 4.1171360s
+  ReferenceId: 0x0A0A0A01 (source IP:  10.10.10.1)
+  Last Successful Sync Time: 1/2/2027 3:15:55 PM
+  Source: 10.10.10.1,0x8 
+  Poll Interval: 10 (1024s)
+  Phase Offset: -0.3227015s
+  ClockRate: 0.0156250s
+  State Machine: 1 (Hold)
+  Time Source Flags: 0 (None)
+  Server Role: 0 (None)
+  Last Sync Error: 0 (The command completed successfully.)
+  Time since Last Good Sync Time: 369.3713582s
+OK 10.10.10.1 상태 stratum 3 leap 0
+OK 차이(이 PC - 10.10.10.1) +0.2860초, 기준 1초, 왕복 3.0ms
+SUMMARY | OK
+=== limit 0
+== win11-target 2027-01-02T06:22:22Z
+OK 시간원 10.10.10.1,0x8
+OK 참조 주소 0x0A0A0A01
+OK 마지막으로 받은 지 388초
+  Leap Indicator: 0(no warning)
+  Stratum: 4 (secondary reference - syncd by (S)NTP)
+  Precision: -23 (119.209ns per tick)
+  Root Delay: 0.0119902s
+  Root Dispersion: 4.1171360s
+  ReferenceId: 0x0A0A0A01 (source IP:  10.10.10.1)
+  Last Successful Sync Time: 1/2/2027 3:15:55 PM
+  Source: 10.10.10.1,0x8 
+  Poll Interval: 10 (1024s)
+  Phase Offset: -0.3227015s
+  ClockRate: 0.0156250s
+  State Machine: 1 (Hold)
+  Time Source Flags: 0 (None)
+  Server Role: 0 (None)
+  Last Sync Error: 0 (The command completed successfully.)
+  Time since Last Good Sync Time: 387.7085240s
+OK 10.10.10.1 상태 stratum 3 leap 0
+FAIL 차이(이 PC - 10.10.10.1) +0.2854초, 기준 0초, 왕복 3.2ms
+SUMMARY | FAIL
